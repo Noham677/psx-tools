@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PSX Skybox Maker: turn any 360° panorama into a PS1-style skybox</title>
+<meta name="description" content="Free browser tool. Drop in a 360° panorama and get a dithered, low-colour PS1-style skybox: cube faces, panorama and a Unity set, for Godot, Unity and three.js.">
+<link rel="canonical" href="https://noham677.github.io/psx-tools/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="PSX Skybox Maker: turn any 360° panorama into a PS1-style skybox">
+<meta property="og:description" content="Free browser tool. Drop in a 360° panorama and get a dithered, low-colour PS1-style skybox: cube faces, panorama and a Unity set, for Godot, Unity and three.js.">
+<meta property="og:url" content="https://noham677.github.io/psx-tools/">
+<meta property="og:image" content="https://noham677.github.io/psx-tools/img/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#14152a">
+<link rel="icon" href="img/icon.png">
+<link rel="stylesheet" href="style.css">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "PSX Skybox Maker", "url": "https://noham677.github.io/psx-tools/", "applicationCategory": "DeveloperApplication", "operatingSystem": "Any", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}}</script>
+</head>
+<body>
+<nav><div class="wrap">
+<a href="./" aria-current=page>PSX Skybox Maker</a>
+<a href="ps1-look/">The PS1 look</a>
+<a href="godot-ps1-skybox/">Godot guide</a>
+<a href="unity-ps1-skybox/">Unity guide</a>
+</div></nav>
+<div class="hero" role="img" aria-label="The same dusk sky, smooth on the left and dithered PS1-style on the right"><span style="left:16px">your panorama</span><span style="right:16px">PSX skybox</span></div>
+<main class="wrap">
+<h1>Turn any 360° panorama into a PS1-style skybox</h1>
+<p class="lead text">Drop in an image, pick a look, download a zip with the cube faces, the panorama and a set for Unity. It's free, there's no account, and your image never leaves your computer.</p>
+<iframe class="tool" id="tool" src="maker.html" title="PSX Skybox Maker" loading="lazy"></iframe>
+<p><a href="maker.html">Open the tool in a full window</a>. You can also save that page: it's a single file and it works offline.</p>
+
+<h2>What you get in the zip</h2>
+<div class="table"><table>
+<tr><th>File</th><th>What it's for</th></tr>
+<tr><td><code>name_panorama_1024x512.png</code></td><td>Godot, three.js and anything that takes an equirectangular sky</td></tr>
+<tr><td><code>cubemap/</code></td><td>6 faces from 64 to 512 px in the OpenGL layout, plus a 3x2 sheet</td></tr>
+<tr><td><code>unity_6_sided/</code></td><td>The faces for Unity's Skybox/6 Sided material, named after its slots</td></tr>
+<tr><td><code>palette.hex</code></td><td>The colours, one per line, to match your textures and your fog</td></tr>
+</table></div>
+
+<div class="text">
+<h2>What the tool does to your image</h2>
+<p>Shrinking a panorama and calling it retro leaves blurry edges and a different set of colours on each face. The tool works from the other end:</p>
+<ul>
+<li><strong>One palette for the whole sky.</strong> It picks 16 to 256 colours that suit your image and uses the same ones on all six faces, so no edge shows. By default they are rounded to 15-bit colour, the format of the console.</li>
+<li><strong>Ordered dither.</strong> Each pixel mixes the two closest palette colours with a 4x4 pattern. Gradients stay smooth from a distance and break into the pattern up close.</li>
+<li><strong>Repairs.</strong> If your panorama has a visible vertical seam, or a pinched spot at the top or the bottom, two checkboxes soften them.</li>
+<li><strong>Looks.</strong> Fog, Blood, Night and Toxic shift the colours before the palette is chosen, so the result still has clean tones.</li>
+</ul>
+<h2>Where to find free panoramas</h2>
+<p><a href="https://polyhaven.com/hdris/skies">Poly Haven</a> and <a href="https://ambientcg.com">ambientCG</a> publish 360° skies under CC0, so you can use them in a commercial game without credit. The tool reads JPG, PNG and WebP, not HDR or EXR. On Poly Haven, open the download menu of a sky and take the tonemapped JPG if there is one.</p>
+<p>A render from Blender works too: set the camera to Panoramic, type Equirectangular, and render at 2:1, for example 4096 x 2048.</p>
+
+<h2>Questions</h2>
+<h3>Can I use the result in a commercial game?</h3>
+<p>The tool adds no licence of its own. What you may do depends on the image you started from: your own render or a CC0 panorama is fine.</p>
+<h3>My image isn't 2:1. Does it still work?</h3>
+<p>Yes, but it gets stretched to a full sphere. A wide photo that isn't a real 360° image will look bent near the top and the bottom.</p>
+<h3>Which face size should I choose?</h3>
+<p>128 or 256 px for a game that runs at 240 lines. At 320 x 240 with a 60° view, one pixel of a 256 px face covers about 1.6 pixels on screen, and one of a 128 px face about 3.</p>
+<h3>The sky looks blurry in my engine. Why?</h3>
+<p>The engine is filtering or compressing the texture. Use nearest or point filtering, no mipmaps and no compression. The steps are in the <a href="godot-ps1-skybox/">Godot guide</a> and the <a href="unity-ps1-skybox/">Unity guide</a>.</p>
+
+<h2>Make the rest of the game match</h2>
+<p>A dithered sky looks odd above a sharp modern scene. <a href="ps1-look/">What makes a game look like PS1</a> shows one scene in seven steps, with the reason for each effect.</p>
+
+<h2>Skies that are already made</h2>
+<p>I also draw sky packs for retro 3D games. These have free samples:</p>
+<ul>
+<li><a href="https://noham677.itch.io/psx-horror-starter-pack-free">PSX Horror Starter Pack</a>, free, and the full sets: <a href="https://noham677.itch.io/psx-horror-skyboxes">Horror Skyboxes</a> and <a href="https://noham677.itch.io/psx-horror-skyboxes-2">Vol. 2</a>, 24 skies each</li>
+<li><a href="https://noham677.itch.io/space-skyboxes-free">Free Space Skyboxes</a>, and the full <a href="https://noham677.itch.io/psx-space-skyboxes">PSX Space Skyboxes</a></li>
+<li><a href="https://noham677.itch.io/psx-nature-skyboxes">PSX Nature Skyboxes</a>: 8 outdoor moods, each at day, dusk and night</li>
+</ul>
+</div>
+
+</main>
+<footer><div class="wrap">
+<p>Made by Noham677: <a href="https://noham677.itch.io">asset packs on itch.io</a>, <a href="https://noham677.gumroad.com">Gumroad</a>, <a href="https://bsky.app/profile/noham677.bsky.social">Bluesky</a>.</p>
+<p>No cookies and no trackers on these pages. The tool, the skies and the code were written with the help of an AI; no AI image model was used.</p>
+</div></footer>
+<script>
+document.querySelectorAll(".copy").forEach(b => b.onclick = async () => {
+  await navigator.clipboard.writeText(b.parentNode.nextElementSibling.textContent);
+  b.textContent = "Copied"; setTimeout(() => b.textContent = "Copy", 1500);
+});
+</script>
+</body>
+</html>

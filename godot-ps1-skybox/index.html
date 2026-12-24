@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PS1-style skybox in Godot 4: sky, fog, 240p, vertex snapping and dither</title>
+<meta name="description" content="Step by step, with tested code: a pixelated PanoramaSky, fog that doesn&#x27;t hide it, 320x240 rendering, a vertex snapping and affine texture shader, and the PS1 dither for Godot 4.">
+<link rel="canonical" href="https://noham677.github.io/psx-tools/godot-ps1-skybox/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="PS1-style skybox in Godot 4: sky, fog, 240p, vertex snapping and dither">
+<meta property="og:description" content="Step by step, with tested code: a pixelated PanoramaSky, fog that doesn&#x27;t hide it, 320x240 rendering, a vertex snapping and affine texture shader, and the PS1 dither for Godot 4.">
+<meta property="og:url" content="https://noham677.github.io/psx-tools/godot-ps1-skybox/">
+<meta property="og:image" content="https://noham677.github.io/psx-tools/img/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#14152a">
+<link rel="icon" href="../img/icon.png">
+<link rel="stylesheet" href="../style.css">
+
+</head>
+<body>
+<nav><div class="wrap">
+<a href="../">PSX Skybox Maker</a>
+<a href="../ps1-look/">The PS1 look</a>
+<a href="../godot-ps1-skybox/" aria-current=page>Godot guide</a>
+<a href="../unity-ps1-skybox/">Unity guide</a>
+</div></nav>
+<main class="wrap">
+<h1>A PS1-style skybox in Godot 4</h1>
+<p class="lead text">A dithered sky, the fog that goes with it, and the three effects that make the rest of the scene match: low resolution, shaking vertices and 15-bit dither.</p>
+<figure><img src="../img/godot-final.png" width="320" height="240" alt="A corridor of brick and rusty metal blocks under a dithered violet dusk sky, at 320 by 240 pixels"><figcaption>The finished scene at 320 x 240. All the code below was run to make this picture, in Godot 4.8, with the Compatibility and Forward+ renderers.</figcaption></figure>
+
+<div class="text">
+<h2>1. Import the panorama</h2>
+<p>Make a sky with the <a href="../">skybox maker</a>, or take any dithered panorama, and copy <code>name_panorama_1024x512.png</code> into your project. Select it and check the Import dock:</p>
+<ul>
+<li><strong>Compress &gt; Mode: Lossless.</strong> VRAM compression smears the dither.</li>
+<li><strong>Mipmaps &gt; Generate: off.</strong></li>
+<li><strong>Detect 3D &gt; Compress To: Disabled</strong>, so that Godot doesn't change the first two when it sees the texture in a 3D scene.</li>
+</ul>
+<h2>2. Put it in the sky</h2>
+<p>Add a <code>WorldEnvironment</code> node, attach this script and drop the panorama in the inspector:</p>
+</div>
+<div class="file"><span>ps1_sky.gd</span><button class="copy" type="button">Copy</button></div>
+<pre tabindex="0"><code class="gdscript"># ps1_sky.gd: put it on a WorldEnvironment node and drop your panorama in the inspector.
+extends WorldEnvironment
+
+@export var panorama: Texture2D
+## In degrees. 180 brings the middle of the image in front of a camera that looks towards -Z.
+@export var turn := 180.0
+@export var fog_color := Color("6f5a72")
+@export_range(0.0, 0.2, 0.001) var fog_density := 0.03
+
+func _ready() -&gt; void:
+	var mat := PanoramaSkyMaterial.new()
+	mat.panorama = panorama
+	mat.filter = false  # hard pixels
+
+	var env := Environment.new()
+	env.background_mode = Environment.BG_SKY
+	env.sky = Sky.new()
+	env.sky.sky_material = mat
+	env.sky_rotation.y = deg_to_rad(turn)
+	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	env.ambient_light_color = Color.WHITE
+	env.ambient_light_energy = 0.6
+	env.fog_enabled = true
+	env.fog_light_color = fog_color
+	env.fog_density = fog_density
+	env.fog_sky_affect = 0.0  # the default (1.0) paints the fog over the sky
+	environment = env</code></pre>
+<div class="text">
+<p>The sky appears when you run the scene, not in the editor. Three of these lines save you a search:</p>
+<ul>
+<li><code>mat.filter = false</code>: the sky material has its own filter setting. The one in the project settings doesn't change it.</li>
+<li><code>sky_rotation</code>: the middle of a panorama ends up behind a new camera. Half a turn brings it in front.</li>
+<li><code>fog_sky_affect = 0.0</code>: the default is 1.0, and then the fog can cover the whole sky.</li>
+</ul>
+</div>
+<div class="pair">
+<figure><img src="../img/godot-fogsky.png" width="320" height="240" alt="The same scene with a flat violet sky: the fog hides the panorama"><figcaption><code>fog_sky_affect = 1.0</code>, the default: the sky is gone.</figcaption></figure>
+<figure><img src="../img/godot-filter.png" width="320" height="240" alt="The same scene with a smooth, blurred sky"><figcaption><code>filter = true</code>, the default: the dither is blurred.</figcaption></figure>
+</div>
+<div class="text">
+<p>For the fog colour, pick a tone near the horizon of your sky. The zip has a <code>palette.hex</code> file with every colour in it.</p>
+
+<h2>3. Render at 320 x 240</h2>
+<p>In <strong>Project Settings &gt; Display &gt; Window</strong>:</p>
+<ul>
+<li>Viewport Width <code>320</code>, Viewport Height <code>240</code></li>
+<li>Window Width Override <code>960</code>, Window Height Override <code>720</code> (turn on Advanced Settings if you don't see them)</li>
+<li>Stretch &gt; Mode <code>viewport</code>, Aspect <code>keep</code>, Scale Mode <code>integer</code></li>
+</ul>
+<p>The game is now drawn on 320 x 240 pixels and enlarged by whole numbers, so every pixel has the same size.</p>
+
+<h2>4. Shaking vertices and warped textures</h2>
+<p>The console had no sub-pixel positions, so vertices jumped from one pixel to the next. It also ignored depth when it drew a texture, which bends it. Create a <code>ShaderMaterial</code> with this shader for your walls and props:</p>
+</div>
+<div class="file"><span>ps1_surface.gdshader</span><button class="copy" type="button">Copy</button></div>
+<pre tabindex="0"><code class="glsl">// ps1_surface.gdshader: vertex snapping, texture warp and hard pixels.
+shader_type spatial;
+render_mode vertex_lighting, specular_disabled;
+
+uniform sampler2D albedo_texture : source_color, filter_nearest, repeat_enable;
+uniform vec2 snap_grid = vec2(160.0, 120.0); // half of 320 x 240
+varying vec3 warped_uv;
+
+void vertex() {
+	vec4 clip = PROJECTION_MATRIX * (MODELVIEW_MATRIX * vec4(VERTEX, 1.0));
+	clip.xy = floor(clip.xy / clip.w * snap_grid + 0.5) / snap_grid * clip.w; // snapping
+	POSITION = clip;
+	warped_uv = vec3(UV * clip.w, clip.w); // cancels the perspective correction
+}
+
+void fragment() {
+	ALBEDO = texture(albedo_texture, warped_uv.xy / warped_uv.z).rgb;
+}</code></pre>
+<div class="text">
+<p>The warp grows with the size of the triangles. PS1 developers cut large surfaces into small pieces, and you need to do the same: give your planes and boxes some subdivisions, or build the floor from tiles.</p>
+</div>
+<div class="pair">
+<figure><img src="../img/godot-bigfloor.png" width="320" height="240" alt="The floor texture is stretched into long grey streaks"><figcaption>One 60 m floor: the texture is unreadable.</figcaption></figure>
+<figure><img src="../img/godot-tiles.png" width="320" height="240" alt="The floor texture shows as concrete, with slight bends"><figcaption>The same floor made of 2 m tiles.</figcaption></figure>
+</div>
+<div class="text">
+<h2>5. 15-bit colour and dither</h2>
+<p>Last step: the whole picture goes down to 32 levels per channel, with the console's own dither pattern. Add a <code>CanvasLayer</code>, put a <code>ColorRect</code> in it with the Full Rect anchor preset, and give it this shader:</p>
+</div>
+<div class="file"><span>ps1_dither.gdshader</span><button class="copy" type="button">Copy</button></div>
+<pre tabindex="0"><code class="glsl">// ps1_dither.gdshader: 15-bit colour with the 4x4 dither of the console.
+// Put it on a ColorRect that fills the screen, inside a CanvasLayer, with Mouse &gt; Filter on Ignore.
+shader_type canvas_item;
+
+uniform sampler2D screen : hint_screen_texture, filter_nearest;
+const float DITHER[16] = float[](
+	-4.0, 0.0, -3.0, 1.0,
+	2.0, -2.0, 3.0, -1.0,
+	-3.0, 1.0, -4.0, 0.0,
+	3.0, -1.0, 2.0, -2.0);
+
+void fragment() {
+	ivec2 p = ivec2(FRAGCOORD.xy) % 4;
+	vec3 c = texture(screen, SCREEN_UV).rgb * 255.0 + DITHER[p.y * 4 + p.x];
+	COLOR = vec4(floor(clamp(c, 0.0, 255.0) / 8.0) / 31.0, 1.0);
+}</code></pre>
+<div class="text">
+<p>Then set <strong>Mouse &gt; Filter</strong> to <code>Ignore</code> on the ColorRect. By default it stops every mouse event, so mouse look in <code>_unhandled_input</code> no longer works and your buttons below it don't react.</p>
+<p>To keep your menus clean, put them in another <code>CanvasLayer</code> with a higher layer number.</p>
+<h2>If something looks wrong</h2>
+<div class="table"><table>
+<tr><th>What you see</th><th>What to change</th></tr>
+<tr><td>Blurry sky</td><td><code>filter</code> on the PanoramaSkyMaterial, then the import settings of step 1</td></tr>
+<tr><td>One flat colour instead of the sky</td><td><code>fog_sky_affect</code> to 0</td></tr>
+<tr><td>The sun is behind you</td><td>The <code>turn</code> value of the script</td></tr>
+<tr><td>Dither squares of different sizes</td><td>Stretch Scale Mode to <code>integer</code></td></tr>
+<tr><td>Mouse look or buttons stopped working</td><td>Mouse &gt; Filter to <code>Ignore</code> on the dither ColorRect</td></tr>
+<tr><td>Textures stretched into streaks</td><td>More subdivisions, smaller pieces</td></tr>
+</table></div>
+<p>You can use this code in any project, free or paid, without credit.</p>
+</div>
+
+</main>
+<footer><div class="wrap">
+<p>Made by Noham677: <a href="https://noham677.itch.io">asset packs on itch.io</a>, <a href="https://noham677.gumroad.com">Gumroad</a>, <a href="https://bsky.app/profile/noham677.bsky.social">Bluesky</a>.</p>
+<p>No cookies and no trackers on these pages. The tool, the skies and the code were written with the help of an AI; no AI image model was used.</p>
+</div></footer>
+<script>
+document.querySelectorAll(".copy").forEach(b => b.onclick = async () => {
+  await navigator.clipboard.writeText(b.parentNode.nextElementSibling.textContent);
+  b.textContent = "Copied"; setTimeout(() => b.textContent = "Copy", 1500);
+});
+</script>
+</body>
+</html>

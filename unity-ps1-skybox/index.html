@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PS1-style skybox in Unity: 6 Sided material, point filtering and 240p</title>
+<meta name="description" content="Import a dithered PS1-style skybox in Unity without blur, seams or mirrored faces. Includes an editor script that builds the 6 Sided material, and 240-line rendering for Built-in and URP.">
+<link rel="canonical" href="https://noham677.github.io/psx-tools/unity-ps1-skybox/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="PS1-style skybox in Unity: 6 Sided material, point filtering and 240p">
+<meta property="og:description" content="Import a dithered PS1-style skybox in Unity without blur, seams or mirrored faces. Includes an editor script that builds the 6 Sided material, and 240-line rendering for Built-in and URP.">
+<meta property="og:url" content="https://noham677.github.io/psx-tools/unity-ps1-skybox/">
+<meta property="og:image" content="https://noham677.github.io/psx-tools/img/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#14152a">
+<link rel="icon" href="../img/icon.png">
+<link rel="stylesheet" href="../style.css">
+
+</head>
+<body>
+<nav><div class="wrap">
+<a href="../">PSX Skybox Maker</a>
+<a href="../ps1-look/">The PS1 look</a>
+<a href="../godot-ps1-skybox/">Godot guide</a>
+<a href="../unity-ps1-skybox/" aria-current=page>Unity guide</a>
+</div></nav>
+<main class="wrap">
+<h1>A PS1-style skybox in Unity</h1>
+<p class="lead text">Six small images, one material, and the import settings that keep the dither sharp. An editor script does the boring part.</p>
+<figure><img src="../img/unity-low.png" width="320" height="240" alt="Rusty metal and brick blocks under a dithered violet dusk sky, drawn on 240 lines"><figcaption>The scene on 240 lines, made with the two scripts below in Unity 2022.3 (Built-in render pipeline).</figcaption></figure>
+
+<div class="text">
+<h2>1. Use faces made for Unity</h2>
+<p>Unity's <code>Skybox/6 Sided</code> shader shows each image the way you see it from inside the box. Cubemap faces in the common OpenGL layout (<code>px</code>, <code>nx</code>, <code>py</code>...) are stored the other way round. Put them straight in the slots and each face is mirrored, so the edges don't line up.</p>
+<p>The <a href="../">skybox maker</a> writes a <code>unity_6_sided</code> folder where the faces are already flipped and named after the slots: <code>_Front</code>, <code>_Back</code>, <code>_Left</code>, <code>_Right</code>, <code>_Up</code>, <code>_Down</code>. Copy that folder into <code>Assets</code>.</p>
+
+<h2>2. Build the material</h2>
+<p>Save this script as <code>Assets/Editor/PS1Sky.cs</code>. Select the six images, then <strong>Assets &gt; Create &gt; PS1 Skybox</strong>. It fixes the import settings, makes the material and sets it as the sky of the open scene.</p>
+</div>
+<div class="file"><span>PS1Sky.cs</span><button class="copy" type="button">Copy</button></div>
+<pre tabindex="0"><code class="csharp">// Assets/Editor/PS1Sky.cs
+// Select the 6 images of a unity_6_sided folder, then use Assets &gt; Create &gt; PS1 Skybox.
+using System.IO;
+using System.Linq;
+using UnityEditor;
+using UnityEngine;
+
+public static class PS1Sky
+{
+    [MenuItem("Assets/Create/PS1 Skybox")]
+    static void Create()
+    {
+        var paths = Selection.objects.OfType&lt;Texture2D&gt;().Select(AssetDatabase.GetAssetPath).ToArray();
+        var material = Build(paths);
+        if (material != null) RenderSettings.skybox = material;
+    }
+
+    public static Material Build(string[] paths)
+    {
+        var material = new Material(Shader.Find("Skybox/6 Sided"));
+        foreach (var slot in new[] { "Front", "Back", "Left", "Right", "Up", "Down" })
+        {
+            var path = paths.FirstOrDefault(p =&gt; Path.GetFileNameWithoutExtension(p).EndsWith("_" + slot));
+            if (path == null) { Debug.LogError("Select the 6 images. Missing: " + slot); return null; }
+            var importer = (TextureImporter)AssetImporter.GetAtPath(path);
+            importer.filterMode = FilterMode.Point;                                // hard pixels
+            importer.wrapMode = TextureWrapMode.Clamp;                             // no line between the faces
+            importer.mipmapEnabled = false;
+            importer.npotScale = TextureImporterNPOTScale.None;
+            importer.textureCompression = TextureImporterCompression.Uncompressed; // keeps the dither
+            importer.SaveAndReimport();
+            material.SetTexture("_" + slot + "Tex", AssetDatabase.LoadAssetAtPath&lt;Texture2D&gt;(path));
+        }
+        AssetDatabase.CreateAsset(material, Path.GetDirectoryName(paths[0]) + "/PS1 Skybox.mat");
+        return material;
+    }
+}</code></pre>
+<div class="text">
+<p>By hand, these are the settings to change on the six textures:</p>
+<div class="table"><table>
+<tr><th>Setting</th><th>Value</th><th>If you skip it</th></tr>
+<tr><td>Filter Mode</td><td>Point (no filter)</td><td>The dither turns into a blur</td></tr>
+<tr><td>Wrap Mode</td><td>Clamp</td><td>Thin lines can show between the faces</td></tr>
+<tr><td>Mip maps</td><td>Off</td><td>The sky can switch to a smaller, blurry copy</td></tr>
+<tr><td>Compression</td><td>None</td><td>Coloured blocks in the gradients</td></tr>
+</table></div>
+<p>Then create a material with the shader <code>Skybox/6 Sided</code>, fill the slots, and choose it in <strong>Window &gt; Rendering &gt; Lighting &gt; Environment &gt; Skybox Material</strong>.</p>
+
+<h2>3. Draw the game on 240 lines</h2>
+<h3>Built-in render pipeline</h3>
+<p>Put this component on the camera. The picture is drawn small, then enlarged without smoothing:</p>
+</div>
+<div class="file"><span>LowRes.cs</span><button class="copy" type="button">Copy</button></div>
+<pre tabindex="0"><code class="csharp">// LowRes.cs: put it on the camera (Built-in render pipeline).
+using UnityEngine;
+
+[ExecuteInEditMode, RequireComponent(typeof(Camera))]
+public class LowRes : MonoBehaviour
+{
+    public int lines = 240;
+
+    void OnRenderImage(RenderTexture source, RenderTexture target)
+    {
+        int width = Mathf.RoundToInt(lines * (float)source.width / source.height);
+        var small = RenderTexture.GetTemporary(width, lines);
+        source.filterMode = small.filterMode = FilterMode.Point;
+        Graphics.Blit(source, small);
+        Graphics.Blit(small, target);
+        RenderTexture.ReleaseTemporary(small);
+    }
+}</code></pre>
+<div class="text">
+<h3>URP</h3>
+<p>URP never calls <code>OnRenderImage</code>, so the script above does nothing there. You don't need one, only three settings.</p>
+<p>On your URP asset, in the Quality section:</p>
+<ul>
+<li><strong>Render Scale</strong>: 240 divided by the height of your screen. For 1080 lines, that's <code>0.222</code>.</li>
+<li><strong>Upscaling Filter</strong>: <code>Nearest-Neighbor</code>.</li>
+</ul>
+<p>On the camera, in the Rendering section:</p>
+<ul>
+<li><strong>Post Processing</strong>: on, even if you use no effect.</li>
+</ul>
+<p>The last one is easy to miss. URP applies the upscaling filter in its final post-processing pass. Without it, the picture is enlarged with a smooth filter, whatever the asset says.</p>
+</div>
+<div class="pair">
+<figure><img src="../img/urp-nopost.png" width="400" height="240" alt="A sphere and a cube with soft, blurred edges"><figcaption>Nearest-Neighbor with Post Processing off: still blurry.</figcaption></figure>
+<figure><img src="../img/urp-post.png" width="400" height="240" alt="The same sphere and cube with hard square pixels"><figcaption>The same settings with Post Processing on. Tested in URP 14 (Unity 2022.3).</figcaption></figure>
+</div>
+<div class="text">
+<p>Your interface keeps its full resolution if its canvas is in Screen Space - Overlay mode.</p>
+
+<h2>4. Match the fog to the horizon</h2>
+<p>In <strong>Lighting &gt; Environment</strong>, turn on Fog and choose Linear. Unity doesn't draw fog over the skybox, so objects fade towards the fog colour in front of a sky that stays sharp. Take a colour from the horizon, and they seem to vanish into it. In the picture above the fog is <code>#6f5a72</code>, from 8 to 45 metres.</p>
+
+<h2>If something looks wrong</h2>
+<div class="table"><table>
+<tr><th>What you see</th><th>What to change</th></tr>
+<tr><td>The edges of the faces don't match</td><td>Use the <code>unity_6_sided</code> faces, not the ones in <code>cubemap</code></td></tr>
+<tr><td>Thin lines along the edges of the box</td><td>Wrap Mode to Clamp</td></tr>
+<tr><td>Blurry or blocky sky</td><td>Filter Mode to Point, Compression to None</td></tr>
+<tr><td>Low resolution but smooth edges in URP</td><td>Post Processing on, on the camera</td></tr>
+<tr><td>"Missing: Left" in the console</td><td>Select all six images before using the menu</td></tr>
+</table></div>
+<p>You can use this code in any project, free or paid, without credit.</p>
+<h2>The rest of the look</h2>
+<p>Vertex snapping and warped textures need a shader for your objects. If you'd rather start from something that works, my <a href="https://noham677.gumroad.com/l/retro-horror-template">Retro Horror Template</a> (paid) has them for Built-in and URP, in a small finished horror game with full source. The <a href="https://noham677.gumroad.com/l/retro-horror-template-demo">Windows demo</a> is free.</p>
+</div>
+
+</main>
+<footer><div class="wrap">
+<p>Made by Noham677: <a href="https://noham677.itch.io">asset packs on itch.io</a>, <a href="https://noham677.gumroad.com">Gumroad</a>, <a href="https://bsky.app/profile/noham677.bsky.social">Bluesky</a>.</p>
+<p>No cookies and no trackers on these pages. The tool, the skies and the code were written with the help of an AI; no AI image model was used.</p>
+</div></footer>
+<script>
+document.querySelectorAll(".copy").forEach(b => b.onclick = async () => {
+  await navigator.clipboard.writeText(b.parentNode.nextElementSibling.textContent);
+  b.textContent = "Copied"; setTimeout(() => b.textContent = "Copy", 1500);
+});
+</script>
+</body>
+</html>

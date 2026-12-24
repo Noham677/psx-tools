@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>What makes a game look like PS1? Seven steps, one scene</title>
+<meta name="description" content="See the same scene go from modern to PS1 one effect at a time: 240 lines, unfiltered textures, vertex snapping, affine warp, fog and 15-bit dither, and why the console did it.">
+<link rel="canonical" href="https://noham677.github.io/psx-tools/ps1-look/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="What makes a game look like PS1? Seven steps, one scene">
+<meta property="og:description" content="See the same scene go from modern to PS1 one effect at a time: 240 lines, unfiltered textures, vertex snapping, affine warp, fog and 15-bit dither, and why the console did it.">
+<meta property="og:url" content="https://noham677.github.io/psx-tools/ps1-look/">
+<meta property="og:image" content="https://noham677.github.io/psx-tools/img/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#14152a">
+<link rel="icon" href="../img/icon.png">
+<link rel="stylesheet" href="../style.css">
+
+</head>
+<body>
+<nav><div class="wrap">
+<a href="../">PSX Skybox Maker</a>
+<a href="../ps1-look/" aria-current=page>The PS1 look</a>
+<a href="../godot-ps1-skybox/">Godot guide</a>
+<a href="../unity-ps1-skybox/">Unity guide</a>
+</div></nav>
+<main class="wrap">
+<h1>What makes a game look like PS1?</h1>
+<p class="lead text">Mostly things the console couldn't do. Here is one scene, with one limit added at each step.</p>
+<figure class="steps">
+<div class="row" role="group" aria-label="Steps">
+<button type="button" data-t="A modern render: 720 lines, smooth textures, anti-aliasing.">0</button>
+<button type="button" data-t="240 lines, no anti-aliasing. Edges turn into stairs.">1</button>
+<button type="button" data-t="No texture filtering, and a sky with few colours. Texture pixels become visible.">2</button>
+<button type="button" data-t="Vertices snap to whole pixels. It's subtle on a still picture, but obvious in motion.">3</button>
+<button type="button" data-t="Affine textures: the bricks and the floor bend inside each triangle.">4</button>
+<button type="button" data-t="Fog hides the end of the corridor and ties everything to the colours of the sky.">5</button>
+<button type="button" data-t="15-bit colour with a 4x4 dither. The gradients break into a pattern.">6</button>
+</div>
+<img id="shot" src="../img/look-0.png" width="640" height="480" alt="The scene at step 0">
+<figcaption id="cap" aria-live="polite">Click the numbers, or use the left and right arrow keys.</figcaption>
+</figure>
+<noscript><p>The step buttons need JavaScript. The effects are explained below.</p></noscript>
+
+<div class="text">
+<h2>240 lines</h2>
+<p>Most games ran at 320 x 240 or close to it. This step does more for the look than all the others, and it's the easiest: render small, then enlarge by a whole number with no smoothing. If you enlarge 240 lines to a height that isn't a multiple of 240, some pixels end up bigger than others.</p>
+
+<h2>Hard textures with few colours</h2>
+<p>The console didn't filter textures and had no mipmaps. Its textures were small, 256 x 256 at most, and usually stored with a palette of 16 or 256 colours. So don't just switch the filter off on a 2K texture: make it 64 or 128 px, and cut its colours too.</p>
+<p>The sky follows the same rules. You can convert a 360° panorama with the <a href="../">skybox maker</a> on this site.</p>
+
+<h2>Shaking vertices</h2>
+<p>The chip that placed the vertices gave whole pixel positions, with nothing in between. When the camera moves slowly, each corner waits, then jumps to the next pixel. Neighbouring corners don't jump at the same time, so walls seem to breathe.</p>
+</div>
+<div class="pair">
+<figure><picture><source media="(prefers-reduced-motion: reduce)" srcset="../img/snap-off.png"><img src="../img/snap-off.webp" width="160" height="120" alt="Slow camera move: the edges of the blocks slide smoothly"></picture><figcaption>Normal vertices, slow camera.</figcaption></figure>
+<figure><picture><source media="(prefers-reduced-motion: reduce)" srcset="../img/snap-on.png"><img src="../img/snap-on.webp" width="160" height="120" alt="Slow camera move: the corners of the blocks jump from pixel to pixel"></picture><figcaption>Snapped to a 320 x 240 grid.</figcaption></figure>
+</div>
+<div class="text">
+<p>Snap to the grid of your real render resolution. A coarser grid gives a stronger shake than the console had, and it gets tiring in a game you play for an hour.</p>
+
+<h2>Warped textures</h2>
+<p>To draw a texture on a surface that goes away from you, a modern GPU corrects for depth. The PS1 didn't: it spread the texture evenly over the triangle on screen. Lines bend, and they bend more on large triangles seen at an angle.</p>
+<p>Developers fought this by cutting floors and walls into small pieces. Copy that part as well, or your floor will be unreadable: the <a href="../godot-ps1-skybox/">Godot guide</a> has a picture of what happens.</p>
+
+<h2>Fog</h2>
+<p>Drawing far was expensive, and the console could fade colours towards a far colour. Fog hid the place where the world stopped. For a horror game it's a gift: it also hides what is coming.</p>
+<p>Pick the fog colour from the horizon of your sky, and keep the sky itself out of the fog.</p>
+
+<h2>15-bit colour and dither</h2>
+<p>The picture had 32 levels each of red, green and blue. To soften the bands, the console added a small 4x4 pattern before rounding:</p>
+<pre tabindex="0"><code>-4   0  -3   1
+ 2  -2   3  -1
+-3   1  -4   0
+ 3  -1   2  -2</code></pre>
+<p>It did this while drawing shaded polygons. Doing it once on the whole screen, as in step 6, is the usual shortcut and looks very close.</p>
+
+<h2>What most remakes leave out</h2>
+<p>The console had no depth buffer. The game sorted its triangles from back to front, and when it got the order wrong, one popped in front of another. It's authentic, but players read it as a bug.</p>
+
+<h2>Cheat sheet</h2>
+<div class="table"><table>
+<tr><th>What</th><th>Value to start from</th></tr>
+<tr><td>Resolution</td><td>320 x 240, enlarged 3x, 4x...</td></tr>
+<tr><td>Textures</td><td>64 to 128 px, 16 to 256 colours, no filter, no mipmaps</td></tr>
+<tr><td>Vertices</td><td>Rounded to the render grid</td></tr>
+<tr><td>Texture mapping</td><td>Affine, on pieces of about 2 m</td></tr>
+<tr><td>Light</td><td>Per vertex</td></tr>
+<tr><td>Sky</td><td>128 to 256 px faces, 64 colours, dithered</td></tr>
+<tr><td>Colour</td><td>5 bits per channel, 4x4 dither</td></tr>
+</table></div>
+<p>The code for all of this is in the <a href="../godot-ps1-skybox/">Godot guide</a>. For Unity, the <a href="../unity-ps1-skybox/">Unity guide</a> covers the sky, the fog and the 240 lines.</p>
+</div>
+<script>
+{
+  const b = [...document.querySelectorAll(".steps button")], img = document.getElementById("shot"), cap = document.getElementById("cap");
+  let n = -1;
+  const go = i => {
+    n = (i + b.length) % b.length;
+    img.src = `../img/look-${n}.png`; img.alt = `The scene at step ${n}: ${b[n].dataset.t}`;
+    b.forEach((x, k) => x.setAttribute("aria-pressed", k === n));
+    cap.textContent = b[n].dataset.t;
+  };
+  b.forEach((x, i) => { x.onclick = () => go(i); new Image().src = `../img/look-${i}.png`; });
+  b[0].setAttribute("aria-pressed", true);
+  addEventListener("keydown", e => {
+    if (e.target.closest("pre") || e.ctrlKey || e.altKey || e.metaKey) return;
+    if (e.key === "ArrowRight") go(Math.max(n, 0) + 1);
+    if (e.key === "ArrowLeft") go(Math.max(n, 0) - 1);
+  });
+}
+</script>
+
+</main>
+<footer><div class="wrap">
+<p>Made by Noham677: <a href="https://noham677.itch.io">asset packs on itch.io</a>, <a href="https://noham677.gumroad.com">Gumroad</a>, <a href="https://bsky.app/profile/noham677.bsky.social">Bluesky</a>.</p>
+<p>No cookies and no trackers on these pages. The tool, the skies and the code were written with the help of an AI; no AI image model was used.</p>
+</div></footer>
+<script>
+document.querySelectorAll(".copy").forEach(b => b.onclick = async () => {
+  await navigator.clipboard.writeText(b.parentNode.nextElementSibling.textContent);
+  b.textContent = "Copied"; setTimeout(() => b.textContent = "Copy", 1500);
+});
+</script>
+</body>
+</html>
