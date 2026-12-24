@@ -1,0 +1,469 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Day/night cycle with a PS1 skybox in Godot 4 and Unity (free scripts)</title>
+<meta name="description" content="Free scripts that fade a day, a dusk and a night skybox into each other, drive the fog and the ambient light from the horizon, and run on a clock you can stop. Godot 4 and Unity.">
+<link rel="canonical" href="https://noham677.github.io/psx-tools/day-night-skybox/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Day/night cycle with a PS1 skybox in Godot 4 and Unity (free scripts)">
+<meta property="og:description" content="Free scripts that fade a day, a dusk and a night skybox into each other, drive the fog and the ambient light from the horizon, and run on a clock you can stop. Godot 4 and Unity.">
+<meta property="og:url" content="https://noham677.github.io/psx-tools/day-night-skybox/">
+<meta property="og:image" content="https://noham677.github.io/psx-tools/img/og-daynight.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#14152a">
+<link rel="icon" href="../img/icon.png">
+<link rel="stylesheet" href="../style.css">
+
+</head>
+<body>
+<nav><div class="wrap">
+<a href="../">PSX Skybox Maker</a>
+<a href="../texture-maker/">Texture maker</a>
+<a href="../ps1-look/">PS1 look</a>
+<a href="../godot-ps1-skybox/">Godot</a>
+<a href="../unity-ps1-skybox/">Unity</a>
+<a href="../day-night-skybox/" aria-current=page>Day/night</a>
+<a href="../free-psx-skyboxes/">Free skyboxes</a>
+</div></nav>
+<main class="wrap">
+<h1>Day/night cycle with a PS1 skybox</h1>
+<p class="lead text">Three pictures of the same place, one small shader and a clock. The sky fades from day to dusk to night, and the fog and the light follow it.</p>
+<figure><picture><source media="(prefers-reduced-motion: reduce)" srcset="../img/daynight-dusk.png"><img src="../img/daynight.webp" width="320" height="240" alt="A mansion on a hill at 320 by 240 pixels: the grey day turns into an orange dusk, the windows light up, then a full moon appears in a blue night"></picture><figcaption>Captured in Godot 4.8 at 320 x 240. The script was tested with the Compatibility and Forward+ renderers.</figcaption></figure>
+
+<div class="text">
+<h2>Why three pictures and not one</h2>
+<p>You can fake a night by darkening a day sky, but the windows don't light up, the stars don't come out and the sun is still there. With one picture per time of day, each one is right, and the only job left is to blend them. A mix of two dithered pictures stays dithered, so it still looks like a console sky.</p>
+<p>The three pictures must show the same place from the same point: same hills, same buildings. If the skyline moves between two of them, you'll see it double during the fade.</p>
+<h2>What you need</h2>
+<ul>
+<li>Three panoramas (2:1) of one place: day, dusk and night. Any size works, as long as the three are the same.</li>
+<li>If you have three renders of your own, the <a href="../">skybox maker</a> turns each one into a PS1-style panorama.</li>
+</ul>
+<p>No sky at hand? The free <a href="https://noham677.itch.io/psx-nature-skyboxes-free">PSX Nature Skyboxes sampler</a> has a full set: the same mountains at day, dusk and night, with these scripts in the zip.</p>
+
+<h2>Godot 4</h2>
+<ol>
+<li>Copy the two files below into one folder of your project, with the three panoramas.</li>
+<li>In the Import dock, set the panoramas to <strong>Compress &gt; Mode: Lossless</strong> and <strong>Detect 3D &gt; Compress To: Disabled</strong>.</li>
+<li>Add a <code>WorldEnvironment</code> node, attach <code>day_night_sky.gd</code> and drop the pictures in Day, Dusk and Night. The sky shows up in the editor too.</li>
+<li>Press play. <code>minutes_per_day</code> is the length of a full day in real minutes.</li>
+</ol>
+</div>
+<div class="file"><span>day_night_sky.gd</span><button class="copy" type="button">Copy</button></div>
+<pre tabindex="0"><code class="gdscript">@tool
+class_name DayNightSky
+extends WorldEnvironment
+## Day/night cycle for skies that come as day, dusk and night (Godot 4).
+## 1. Add this script to a WorldEnvironment node.  2. Drop the 3 panoramas of one place in Day, Dusk and Night.  3. Press play.
+
+@export var day: Texture2D: set = _set_day
+@export var dusk: Texture2D: set = _set_dusk
+@export var night: Texture2D: set = _set_night
+@export_range(0.0, 24.0, 0.01) var hour := 17.0: set = _set_hour
+## Real minutes for one full day. 0 stops the clock: set "hour" yourself, for example when the player finds a key.
+@export var minutes_per_day := 4.0
+## Off: smooth fade. On: old-school pixel dissolve between two skies.
+@export var dither_fade := false: set = _set_dither
+## Turns the sky around. At 180, the centre of the picture is in front (-Z).
+@export_range(0.0, 360.0) var sky_turn := 180.0: set = _set_turn
+## Fog and ambient light take the colour of the horizon.
+@export var drive_fog_and_ambient := true
+@export var ambient_energy := Vector3(1.0, 0.7, 0.45)  ## day, dusk, night
+## Optional: a DirectionalLight3D that dims with the sky.
+@export var sun: DirectionalLight3D
+@export var sun_energy := Vector3(1.0, 0.4, 0.05)      ## day, dusk, night
+
+const NIGHT_ENDS := 5.0
+const DAWN := 6.5
+const DAY_STARTS := 8.0
+const DAY_ENDS := 17.0
+const DUSK := 18.5
+const NIGHT_STARTS := 20.0
+
+var _material := ShaderMaterial.new()
+var _horizon: Array[Color] = [Color.GRAY, Color.GRAY, Color.BLACK]
+
+
+func _ready() -&gt; void:
+	_material.shader = load(get_script().resource_path.get_base_dir().path_join("day_night_sky.gdshader"))
+	if environment == null:
+		environment = Environment.new()
+	environment.background_mode = Environment.BG_SKY
+	environment.fog_sky_affect = 0.0  # the default (1.0) lets the fog hide the sky
+	var sky := Sky.new()
+	sky.sky_material = _material
+	sky.radiance_size = Sky.RADIANCE_SIZE_32
+	environment.sky = sky
+	_set_turn(sky_turn)
+	_set_day(day)
+	_set_dusk(dusk)
+	_set_night(night)
+	_set_dither(dither_fade)
+	_apply()
+
+
+func _process(delta: float) -&gt; void:
+	if Engine.is_editor_hint() or minutes_per_day &lt;= 0.0:
+		return
+	hour = fmod(hour + delta * 24.0 / (minutes_per_day * 60.0), 24.0)
+
+
+## 0 = day, 1 = dusk or dawn, 2 = night.
+func phase() -&gt; float:
+	if hour &lt; NIGHT_ENDS or hour &gt;= NIGHT_STARTS:
+		return 2.0
+	if hour &lt; DAWN:
+		return 2.0 - smoothstep(NIGHT_ENDS, DAWN, hour)
+	if hour &lt; DAY_STARTS:
+		return 1.0 - smoothstep(DAWN, DAY_STARTS, hour)
+	if hour &lt; DAY_ENDS:
+		return 0.0
+	if hour &lt; DUSK:
+		return smoothstep(DAY_ENDS, DUSK, hour)
+	return 1.0 + smoothstep(DUSK, NIGHT_STARTS, hour)
+
+
+func is_night() -&gt; bool:
+	return phase() &gt; 1.5
+
+
+func _apply() -&gt; void:
+	var p := phase()
+	_material.set_shader_parameter("phase", p)
+	if environment == null:
+		return
+	var i := 0 if p &lt; 1.0 else 1
+	var k := p - i
+	if drive_fog_and_ambient:
+		var c := _horizon[i].lerp(_horizon[i + 1], k)
+		environment.fog_light_color = c
+		environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+		environment.ambient_light_color = c
+		environment.ambient_light_energy = lerpf(ambient_energy[i], ambient_energy[i + 1], k)
+	if sun:
+		sun.light_energy = lerpf(sun_energy[i], sun_energy[i + 1], k)
+
+
+func _set_sky(i: int, key: String, t: Texture2D) -&gt; void:
+	_material.set_shader_parameter(key, t)
+	if t:
+		_horizon[i] = _horizon_colour(t)
+	_apply()
+
+
+## Average colour just above the horizon.
+func _horizon_colour(t: Texture2D) -&gt; Color:
+	var img := t.get_image()
+	if img == null:
+		return Color.GRAY
+	if img.is_compressed():
+		img.decompress()
+	var c := Color(0, 0, 0)
+	var y := int(img.get_height() * 0.45)
+	for i in 64:
+		c += img.get_pixel(i * img.get_width() / 64, y) / 64.0
+	c.a = 1.0
+	return c
+
+
+func _set_day(t: Texture2D) -&gt; void:
+	day = t
+	_set_sky(0, "day_sky", t)
+
+
+func _set_dusk(t: Texture2D) -&gt; void:
+	dusk = t
+	_set_sky(1, "dusk_sky", t)
+
+
+func _set_night(t: Texture2D) -&gt; void:
+	night = t
+	_set_sky(2, "night_sky", t)
+
+
+func _set_hour(h: float) -&gt; void:
+	hour = h
+	_apply()
+
+
+func _set_turn(degrees: float) -&gt; void:
+	sky_turn = degrees
+	if environment:
+		environment.sky_rotation.y = deg_to_rad(degrees)
+
+
+func _set_dither(on: bool) -&gt; void:
+	dither_fade = on
+	_material.set_shader_parameter("dither_fade", on)</code></pre>
+<div class="file"><span>day_night_sky.gdshader</span><button class="copy" type="button">Copy</button></div>
+<pre tabindex="0"><code class="glsl">shader_type sky;
+// Day, dusk and night panoramas of one place, blended. "phase": 0 = day, 1 = dusk, 2 = night.
+// The script day_night_sky.gd drives it; you can also set "phase" yourself.
+
+uniform sampler2D day_sky : source_color, filter_nearest, repeat_disable;
+uniform sampler2D dusk_sky : source_color, filter_nearest, repeat_disable;
+uniform sampler2D night_sky : source_color, filter_nearest, repeat_disable;
+uniform float phase : hint_range(0.0, 2.0) = 0.0;
+uniform bool dither_fade = false;   // true: old-school pixel dissolve, false: smooth fade
+uniform float brightness : hint_range(0.0, 4.0) = 1.0;
+
+float bayer(ivec2 p) {   // 4x4 ordered dither, 0..1
+	int x = p.x &amp; 3, y = p.y &amp; 3;
+	int a = x ^ y;
+	return (float(((a &amp; 1) &lt;&lt; 3) | ((y &amp; 1) &lt;&lt; 2) | (a &amp; 2) | ((y &amp; 2) &gt;&gt; 1)) + 0.5) / 16.0;
+}
+
+void sky() {
+	vec2 uv = SKY_COORDS;
+	vec3 a = phase &lt; 1.0 ? texture(day_sky, uv).rgb : texture(dusk_sky, uv).rgb;
+	vec3 b = phase &lt; 1.0 ? texture(dusk_sky, uv).rgb : texture(night_sky, uv).rgb;
+	float k = phase &lt; 1.0 ? phase : phase - 1.0;
+	if (dither_fade) {
+		k = step(bayer(ivec2(uv * vec2(textureSize(day_sky, 0)))), k);   // one threshold per sky pixel
+	}
+	COLOR = mix(a, b, k) * brightness;
+}</code></pre>
+<div class="text">
+<h2>Unity</h2>
+<ol>
+<li>Copy the two files below into your project, with the three panoramas. You don't need to turn them into cubemaps.</li>
+<li>Add an empty GameObject, put <strong>Day Night Sky</strong> on it and drop the pictures in Day, Dusk and Night.</li>
+<li>Press Play. For fog, turn it on in <strong>Window &gt; Rendering &gt; Lighting &gt; Environment</strong>; the script picks its colour.</li>
+</ol>
+<p>Set the texture <strong>Compression</strong> to None: the default compression changes the colours of small dithered pictures. It works with the Built-in pipeline and with URP. I tested it in Unity 2022.3.</p>
+</div>
+<div class="file"><span>DayNightSky.cs</span><button class="copy" type="button">Copy</button></div>
+<pre tabindex="0"><code class="csharp">using UnityEngine;
+
+/// Day/night cycle for skies that come as day, dusk and night (Unity 2021.3 or newer, Built-in or URP).
+/// 1. Put this on an empty GameObject.  2. Drop the 3 panoramas of one place in Day, Dusk and Night.  3. Press Play.
+[ExecuteAlways]
+public class DayNightSky : MonoBehaviour
+{
+    public Texture2D day, dusk, night;
+    [Range(0, 24)] public float hour = 17;
+    [Tooltip("Real minutes for one full day. 0 stops the clock: set 'hour' yourself, for example when the player finds a key.")]
+    public float minutesPerDay = 4;
+    [Tooltip("Off: smooth fade. On: old-school pixel dissolve between two skies.")]
+    public bool ditherFade;
+    [Tooltip("Hard pixels. Turn it off with the 4K panoramas.")]
+    public bool pixelated = true;
+    [Range(0, 360)] public float rotation;
+    [Tooltip("Fog and ambient light take the colour of the horizon. Fog still has to be turned on in the Lighting window.")]
+    public bool driveFogAndAmbient = true;
+    [Tooltip("Ambient light at day, dusk and night.")] public Vector3 ambient = new Vector3(1f, 0.7f, 0.45f);
+    [Tooltip("Optional: a directional light that dims with the sky.")] public Light sun;
+    [Tooltip("Sun intensity at day, dusk and night.")] public Vector3 sunIntensity = new Vector3(1f, 0.4f, 0.05f);
+    [HideInInspector] public Shader shader;   // kept here so that builds include it
+
+    const float NightEnds = 5f, Dawn = 6.5f, DayStarts = 8f, DayEnds = 17f, Dusk = 18.5f, NightStarts = 20f;
+    Material mat;
+    readonly Color[] horizon = new Color[3];
+    readonly Texture2D[] known = new Texture2D[3];
+
+    /// 0 = day, 1 = dusk or dawn, 2 = night.
+    public float Phase
+    {
+        get
+        {
+            if (hour &lt; NightEnds || hour &gt;= NightStarts) return 2;
+            if (hour &lt; Dawn) return 2 - Ease(NightEnds, Dawn);
+            if (hour &lt; DayStarts) return 1 - Ease(Dawn, DayStarts);
+            if (hour &lt; DayEnds) return 0;
+            return hour &lt; Dusk ? Ease(DayEnds, Dusk) : 1 + Ease(Dusk, NightStarts);
+        }
+    }
+
+    public bool IsNight =&gt; Phase &gt; 1.5f;
+
+    float Ease(float a, float b) =&gt; Mathf.SmoothStep(0, 1, Mathf.InverseLerp(a, b, hour));
+
+    void Reset() =&gt; shader = Shader.Find("Noham677/Day Night Sky");
+
+    void OnEnable() =&gt; Apply();
+
+    void Update()
+    {
+        if (Application.isPlaying &amp;&amp; minutesPerDay &gt; 0) hour = Mathf.Repeat(hour + Time.deltaTime * 24 / (minutesPerDay * 60), 24);
+        Apply();
+    }
+
+    void OnDestroy()
+    {
+        if (mat == null) return;
+        if (RenderSettings.skybox == mat) RenderSettings.skybox = null;
+        if (Application.isPlaying) Destroy(mat); else DestroyImmediate(mat);
+    }
+
+    public void Apply()
+    {
+        if (shader == null) shader = Shader.Find("Noham677/Day Night Sky");
+        if (shader == null || day == null || dusk == null || night == null) return;
+        if (mat == null) mat = new Material(shader) { hideFlags = HideFlags.DontSave };
+        if (RenderSettings.skybox != mat) RenderSettings.skybox = mat;
+        Texture2D[] skies = { day, dusk, night };
+        for (int n = 0; n &lt; 3; n++)
+            if (known[n] != skies[n]) { known[n] = skies[n]; horizon[n] = HorizonColour(skies[n]); }
+
+        float p = Phase;
+        mat.SetTexture("_Day", day);
+        mat.SetTexture("_Dusk", dusk);
+        mat.SetTexture("_Night", night);
+        mat.SetFloat("_Phase", p);
+        mat.SetFloat("_DitherFade", ditherFade ? 1 : 0);
+        mat.SetFloat("_Pixelated", pixelated ? 1 : 0);
+        mat.SetFloat("_Rotation", rotation);
+
+        int i = p &lt; 1 ? 0 : 1;
+        float k = p - i;
+        if (driveFogAndAmbient)
+        {
+            Color c = Color.Lerp(horizon[i], horizon[i + 1], k);
+            RenderSettings.fogColor = c;
+            RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Flat;
+            RenderSettings.ambientLight = c * Mathf.Lerp(ambient[i], ambient[i + 1], k);
+        }
+        if (sun) sun.intensity = Mathf.Lerp(sunIntensity[i], sunIntensity[i + 1], k);
+    }
+
+    /// Average colour just above the horizon. Goes through the GPU, so the texture doesn't need Read/Write.
+    static Color HorizonColour(Texture2D t)
+    {
+        var rt = RenderTexture.GetTemporary(64, 32, 0, RenderTextureFormat.ARGB32, RenderTextureReadWrite.sRGB);
+        var before = RenderTexture.active;
+        Graphics.Blit(t, rt);
+        RenderTexture.active = rt;
+        var px = new Texture2D(64, 1, TextureFormat.RGBA32, false);
+        px.ReadPixels(new Rect(0, 17, 64, 1), 0, 0);
+        RenderTexture.active = before;
+        RenderTexture.ReleaseTemporary(rt);
+        Color sum = Color.black;
+        foreach (var c in px.GetPixels()) sum += c / 64f;
+        if (Application.isPlaying) Destroy(px); else DestroyImmediate(px);
+        sum.a = 1;
+        return sum;
+    }
+}</code></pre>
+<div class="file"><span>DayNightSky.shader</span><button class="copy" type="button">Copy</button></div>
+<pre tabindex="0"><code class="glsl">// Day, dusk and night panoramas of one place, blended. _Phase: 0 = day, 1 = dusk, 2 = night.
+// DayNightSky.cs drives it. Works in the Built-in pipeline and in URP (skybox materials are shared by both).
+Shader "Noham677/Day Night Sky"
+{
+    Properties
+    {
+        [NoScaleOffset] _Day ("Day panorama", 2D) = "grey" {}
+        [NoScaleOffset] _Dusk ("Dusk panorama", 2D) = "grey" {}
+        [NoScaleOffset] _Night ("Night panorama", 2D) = "black" {}
+        _Phase ("Phase (0 day, 1 dusk, 2 night)", Range(0, 2)) = 0
+        [Toggle] _DitherFade ("Pixel dissolve", Float) = 0
+        [Toggle] _Pixelated ("Hard pixels", Float) = 1
+        _Rotation ("Rotation", Range(0, 360)) = 0
+        _Exposure ("Brightness", Range(0, 4)) = 1
+    }
+    SubShader
+    {
+        Tags { "Queue" = "Background" "RenderType" = "Background" "PreviewType" = "Skybox" }
+        Cull Off ZWrite Off
+        Pass
+        {
+            CGPROGRAM
+            #pragma vertex vert
+            #pragma fragment frag
+            #pragma target 3.0
+            #include "UnityCG.cginc"
+
+            sampler2D _Day, _Dusk, _Night;
+            float4 _Day_TexelSize;
+            float _Phase, _DitherFade, _Pixelated, _Rotation, _Exposure;
+
+            struct v2f { float4 pos : SV_POSITION; float3 dir : TEXCOORD0; };
+
+            v2f vert (appdata_base v)
+            {
+                v2f o;
+                o.pos = UnityObjectToClipPos(v.vertex);
+                o.dir = v.vertex.xyz;
+                return o;
+            }
+
+            float bayer (float2 p)   // 4x4 ordered dither, 0..1
+            {
+                static const float m[16] = { 0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5 };
+                p = fmod(p, 4);
+                return (m[(int)p.y * 4 + (int)p.x] + 0.5) / 16;
+            }
+
+            fixed4 frag (v2f i) : SV_Target
+            {
+                float3 d = normalize(i.dir);
+                float2 uv = float2(0.5 + atan2(d.x, d.z) / UNITY_TWO_PI + _Rotation / 360, 0.5 + asin(d.y) / UNITY_PI);
+                uv.x = frac(uv.x);
+                float2 size = _Day_TexelSize.zw;
+                float2 cell = floor(uv * size);
+                if (_Pixelated &gt; 0.5) uv = (cell + 0.5) / size;   // texel centres: no blur, whatever the import settings
+                float4 at = float4(uv, 0, 0);                     // mip 0: no line where the two edges meet
+                float k = _Phase &lt; 1 ? _Phase : _Phase - 1;
+                if (_DitherFade &gt; 0.5) k = step(bayer(cell), k);
+                float3 a = _Phase &lt; 1 ? tex2Dlod(_Day, at).rgb : tex2Dlod(_Dusk, at).rgb;
+                float3 b = _Phase &lt; 1 ? tex2Dlod(_Dusk, at).rgb : tex2Dlod(_Night, at).rgb;
+                return fixed4(lerp(a, b, k) * _Exposure, 1);
+            }
+            ENDCG
+        }
+    }
+    Fallback Off
+}</code></pre>
+<div class="text">
+<h2>The clock</h2>
+</div>
+<div class="pair">
+<figure><img src="../img/daynight-day.png" width="320" height="240" alt="The mansion under a flat grey sky"><figcaption>12:00, day</figcaption></figure>
+<figure><img src="../img/daynight-dusk.png" width="320" height="240" alt="The mansion against an orange horizon, with lit windows"><figcaption>18:30, dusk</figcaption></figure>
+</div>
+<div class="pair">
+<figure><img src="../img/daynight-fade.png" width="320" height="240" alt="A dim violet sky, with the moon half visible"><figcaption>19:15, halfway between two pictures</figcaption></figure>
+<figure><img src="../img/daynight-night.png" width="320" height="240" alt="The mansion in front of a full moon, in a dark blue sky"><figcaption>22:00, night</figcaption></figure>
+</div>
+<div class="text">
+<div class="table"><table>
+<tr><th>Hour</th><th>Sky</th></tr>
+<tr><td>20:00 to 5:00</td><td>Night</td></tr>
+<tr><td>5:00 to 8:00</td><td>Night, then the dusk picture at 6:30 as a dawn, then day</td></tr>
+<tr><td>8:00 to 17:00</td><td>Day</td></tr>
+<tr><td>17:00 to 20:00</td><td>Day, then dusk at 18:30, then night</td></tr>
+</table></div>
+<p>The hours are constants at the top of each script, so you can make the night as long as you like.</p>
+<h2>Ideas for a horror game</h2>
+<ul>
+<li><strong>Stop the clock.</strong> Set the minutes per day to 0 and move <code>hour</code> forward each time the player finds a key item. The night falls because of what they do.</li>
+<li><strong>Ask the script.</strong> <code>is_night()</code> in Godot and <code>IsNight</code> in Unity tell you when to release the monster.</li>
+<li><strong>Bring the fog closer.</strong> The script only sets the colour of the fog. Raise its density with the hour and the skyline disappears first.</li>
+</ul>
+<h2>If something looks wrong</h2>
+<div class="table"><table>
+<tr><th>What you see</th><th>What to change</th></tr>
+<tr><td>The sky looks blurry</td><td>Godot: the import settings above. Unity: leave <code>Pixelated</code> ticked</td></tr>
+<tr><td>Double skyline during the fade</td><td>The three pictures aren't from the same point</td></tr>
+<tr><td>The wrong part of the sky is in front</td><td><code>sky_turn</code> in Godot, <code>rotation</code> in Unity</td></tr>
+<tr><td>4K pictures shimmer</td><td>Godot: <code>filter_linear</code> in the three sampler lines. Unity: untick <code>Pixelated</code></td></tr>
+<tr><td>Things on the ground stay bright at night</td><td>Drop your directional light in <code>sun</code>, and lower your other lights yourself</td></tr>
+</table></div>
+<p>For the rest of the look, see the <a href="../godot-ps1-skybox/">Godot guide</a>, the <a href="../unity-ps1-skybox/">Unity guide</a> and <a href="../ps1-look/">What makes a game look like PS1</a>.</p>
+<p>You can use this code in any project, free or paid, without credit.</p>
+</div>
+
+</main>
+<footer><div class="wrap">
+<p>Made by Noham677: <a href="https://noham677.itch.io">asset packs on itch.io</a>, <a href="https://noham677.gumroad.com">Gumroad</a>, <a href="https://bsky.app/profile/noham677.bsky.social">Bluesky</a>.</p>
+<p>No cookies and no trackers on these pages. The tools, the skies and the code were written with the help of an AI; no AI image model was used.</p>
+</div></footer>
+<script>
+document.querySelectorAll(".copy").forEach(b => b.onclick = async () => {
+  await navigator.clipboard.writeText(b.parentNode.nextElementSibling.textContent);
+  b.textContent = "Copied"; setTimeout(() => b.textContent = "Copy", 1500);
+});
+</script>
+</body>
+</html>

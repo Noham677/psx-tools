@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PSX Texture Maker: turn any picture into a seamless PS1-style texture</title>
+<meta name="description" content="Free browser tool. Drop in a photo of a wall or a floor and get a seamless, dithered 16-colour texture from 32 to 256 px. Preview it in a PS1-style corridor, export PNG.">
+<link rel="canonical" href="https://noham677.github.io/psx-tools/texture-maker/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="PSX Texture Maker: turn any picture into a seamless PS1-style texture">
+<meta property="og:description" content="Free browser tool. Drop in a photo of a wall or a floor and get a seamless, dithered 16-colour texture from 32 to 256 px. Preview it in a PS1-style corridor, export PNG.">
+<meta property="og:url" content="https://noham677.github.io/psx-tools/texture-maker/">
+<meta property="og:image" content="https://noham677.github.io/psx-tools/img/og-texture.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#14152a">
+<link rel="icon" href="../img/icon.png">
+<link rel="stylesheet" href="../style.css">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "PSX Texture Maker", "url": "https://noham677.github.io/psx-tools/texture-maker/", "applicationCategory": "DeveloperApplication", "operatingSystem": "Any", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}}</script>
+</head>
+<body>
+<nav><div class="wrap">
+<a href="../">PSX Skybox Maker</a>
+<a href="../texture-maker/" aria-current=page>Texture maker</a>
+<a href="../ps1-look/">PS1 look</a>
+<a href="../godot-ps1-skybox/">Godot</a>
+<a href="../unity-ps1-skybox/">Unity</a>
+<a href="../day-night-skybox/">Day/night</a>
+<a href="../free-psx-skyboxes/">Free skyboxes</a>
+</div></nav>
+<div class="hero tex" role="img" aria-label="The same brick wall, smooth on the left and dithered PS1-style on the right"><span style="left:16px">your picture</span><span style="right:16px">PSX texture</span></div>
+<main class="wrap">
+<h1>Turn any picture into a seamless PS1-style texture</h1>
+<p class="lead text">Drop in a photo of a wall, a floor or a door. You get a small texture that repeats without a seam, with few colours and a dither, and you see it in a corridor straight away. It's free, there's no account, and your pictures never leave your computer.</p>
+<iframe class="tool" id="tool" src="../texture.html" title="PSX Texture Maker" loading="lazy"></iframe>
+<p><a href="../texture.html">Open the tool in a full window</a>. You can also save that page: it's a single file and it works offline.</p>
+
+<div class="text">
+<h2>What the tool does to your picture</h2>
+<ul>
+<li><strong>It makes it tile.</strong> The left and right edges overlap, and so do the top and bottom. The cut follows the path where both sides look most alike, so there is no straight blurry band.</li>
+<li><strong>It lines up bricks, tiles and planks.</strong> A brick wall only repeats well if a whole number of bricks fits in the texture. The tool looks for the rhythm of the pattern and trims the picture to match. You can switch this off.</li>
+<li><strong>It evens out the light.</strong> A photo is often brighter on one side. Once repeated, that turns into stripes, so the slow changes of light are removed and the detail stays.</li>
+<li><strong>It cuts the colours.</strong> You choose 8 to 256. They're picked for your picture, rounded to 15-bit colour like on the console, and mixed with a 4x4 ordered dither.</li>
+</ul>
+<p>Then you can add grime, or pick a look: Rusty, Cold, Sewer or Blood.</p>
+
+<h2>Which size should I use?</h2>
+<p>Bigger isn't better here. On a 240-line screen, a 256 px texture has more detail than the screen can show from a few steps away. Without mipmaps, that extra detail turns into flicker when you move.</p>
+<p>The table is for a texture that covers 2 m of wall, seen at 320 x 240 with a 60° vertical view. The last column is the distance where one texture pixel fills exactly one screen pixel. Closer than that you see the pixels, and further away they start to flicker.</p>
+</div>
+<div class="table"><table>
+<tr><th>Texture</th><th>Detail</th><th>One to one at</th></tr>
+<tr><td>64 px</td><td>32 px per metre</td><td>6.5 m</td></tr>
+<tr><td>128 px</td><td>64 px per metre</td><td>3.2 m</td></tr>
+<tr><td>256 px</td><td>128 px per metre</td><td>1.6 m</td></tr>
+</table></div>
+<div class="text">
+<p>For corridors and rooms, 128 px on 2 m is a good start. Use 64 px for ceilings and for things the player never gets close to.</p>
+
+<h2>What the console could hold</h2>
+<p>The PS1 had 1 MB of video memory, and the picture itself had to fit in it. Two 320 x 240 images, one on screen and one being drawn, take 300 KB. That leaves about 724 KB for every texture, character and letter on screen.</p>
+<p>So textures were stored as numbers that point to a palette of 16 or 256 colours, and none could be larger than 256 x 256:</p>
+</div>
+<div class="table"><table>
+<tr><th>Texture</th><th>16 colours (4-bit)</th><th>256 colours (8-bit)</th></tr>
+<tr><td>64 x 64</td><td>2 KB</td><td>4 KB</td></tr>
+<tr><td>128 x 128</td><td>8 KB</td><td>16 KB</td></tr>
+<tr><td>256 x 256</td><td>32 KB</td><td>64 KB</td></tr>
+</table></div>
+<div class="text">
+<p>With 16 colours, at most 90 textures of 128 x 128 fit in those 724 KB. That's why 16 is the default in the tool, and why old games used the same wall everywhere.</p>
+
+<h2>Keep the pixels sharp in your engine</h2>
+<ul>
+<li><strong>Godot 4:</strong> in the material, set Sampling &gt; Filter to Nearest and keep Repeat on. In the Import tab, use Lossless and leave mipmaps off.</li>
+<li><strong>Unity:</strong> set Filter Mode to Point, Wrap Mode to Repeat and Compression to None, and untick Generate Mip Maps.</li>
+<li><strong>Blender:</strong> in the Image Texture node, change Linear to Closest.</li>
+</ul>
+<p>The preview has a button called PS1 screen. It shows your texture with 240 lines, shaking vertices and warped textures. <a href="../ps1-look/">What makes a game look like PS1</a> explains each of these effects, and the <a href="../godot-ps1-skybox/">Godot guide</a> has the code.</p>
+
+<h2>Questions</h2>
+<h3>Can I use the result in a commercial game?</h3>
+<p>The tool adds no licence of its own. What you may do depends on the picture: your own photo is fine, and so is a CC0 texture from <a href="https://ambientcg.com">ambientCG</a> or <a href="https://polyhaven.com/textures">Poly Haven</a>.</p>
+<h3>How do I take a good photo?</h3>
+<p>Stand straight in front of the wall, in the shade or under a cloudy sky, and fill the frame. The tool can fix uneven light, but not a wall seen at an angle or a hard shadow.</p>
+<h3>Why do I see the same stain again and again?</h3>
+<p>That's the texture repeating. Move the square to a calmer part of the picture, or lower Grime. In your game, break it up with a second texture or a prop every few metres.</p>
+<h3>Can several textures share one palette?</h3>
+<p>Yes, tick "One palette for all the textures" and raise the number of colours to 64 or more. With only 16 colours for a whole room, the red bricks tint the grey floor.</p>
+
+<h2>Do the sky too</h2>
+<p>The <a href="../">PSX Skybox Maker</a> does the same job for 360° panoramas.</p>
+
+<h2>Textures that are already made</h2>
+<p>I also make packs for retro horror games. The first one is free:</p>
+<ul>
+<li><a href="https://noham677.itch.io/psx-horror-starter-pack-free">PSX Horror Starter Pack</a>: textures and skies, free</li>
+<li><a href="https://noham677.itch.io/psx-horror-textures">PSX Horror Textures</a> and <a href="https://noham677.itch.io/psx-horror-textures-2">Vol. 2</a></li>
+<li><a href="https://noham677.itch.io/psx-horror-animated-textures">PSX Horror Animated Textures</a>: static, flames, blood and more, as sprite sheets</li>
+<li><a href="https://noham677.itch.io/psx-horror-signs">PSX Horror Signs</a> and <a href="https://noham677.itch.io/psx-jhorror-textures">PSX J-Horror Textures</a></li>
+</ul>
+</div>
+
+</main>
+<footer><div class="wrap">
+<p>Made by Noham677: <a href="https://noham677.itch.io">asset packs on itch.io</a>, <a href="https://noham677.gumroad.com">Gumroad</a>, <a href="https://bsky.app/profile/noham677.bsky.social">Bluesky</a>.</p>
+<p>No cookies and no trackers on these pages. The tools, the skies and the code were written with the help of an AI; no AI image model was used.</p>
+</div></footer>
+<script>
+document.querySelectorAll(".copy").forEach(b => b.onclick = async () => {
+  await navigator.clipboard.writeText(b.parentNode.nextElementSibling.textContent);
+  b.textContent = "Copied"; setTimeout(() => b.textContent = "Copy", 1500);
+});
+</script>
+</body>
+</html>

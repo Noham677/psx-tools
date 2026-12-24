@@ -20,9 +20,12 @@
 <body>
 <nav><div class="wrap">
 <a href="../">PSX Skybox Maker</a>
-<a href="../ps1-look/" aria-current=page>The PS1 look</a>
-<a href="../godot-ps1-skybox/">Godot guide</a>
-<a href="../unity-ps1-skybox/">Unity guide</a>
+<a href="../texture-maker/">Texture maker</a>
+<a href="../ps1-look/" aria-current=page>PS1 look</a>
+<a href="../godot-ps1-skybox/">Godot</a>
+<a href="../unity-ps1-skybox/">Unity</a>
+<a href="../day-night-skybox/">Day/night</a>
+<a href="../free-psx-skyboxes/">Free skyboxes</a>
 </div></nav>
 <main class="wrap">
 <h1>What makes a game look like PS1?</h1>
@@ -47,7 +50,7 @@
 <p>Most games ran at 320 x 240 or close to it. This step does more for the look than all the others, and it's the easiest: render small, then enlarge by a whole number with no smoothing. If you enlarge 240 lines to a height that isn't a multiple of 240, some pixels end up bigger than others.</p>
 
 <h2>Hard textures with few colours</h2>
-<p>The console didn't filter textures and had no mipmaps. Its textures were small, 256 x 256 at most, and usually stored with a palette of 16 or 256 colours. So don't just switch the filter off on a 2K texture: make it 64 or 128 px, and cut its colours too.</p>
+<p>The console didn't filter textures and had no mipmaps. Its textures were small, 256 x 256 at most, and usually stored with a palette of 16 or 256 colours. So don't just switch the filter off on a 2K texture: make it 64 or 128 px, and cut its colours too. The <a href="../texture-maker/">texture maker</a> does both, and it removes the seam.</p>
 <p>The sky follows the same rules. You can convert a 360° panorama with the <a href="../">skybox maker</a> on this site.</p>
 
 <h2>Shaking vertices</h2>
@@ -115,7 +118,7 @@
 </main>
 <footer><div class="wrap">
 <p>Made by Noham677: <a href="https://noham677.itch.io">asset packs on itch.io</a>, <a href="https://noham677.gumroad.com">Gumroad</a>, <a href="https://bsky.app/profile/noham677.bsky.social">Bluesky</a>.</p>
-<p>No cookies and no trackers on these pages. The tool, the skies and the code were written with the help of an AI; no AI image model was used.</p>
+<p>No cookies and no trackers on these pages. The tools, the skies and the code were written with the help of an AI; no AI image model was used.</p>
 </div></footer>
 <script>
 document.querySelectorAll(".copy").forEach(b => b.onclick = async () => {

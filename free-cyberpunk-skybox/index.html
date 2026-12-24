@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Free cyberpunk skybox, PS1 style: a neon city at day, dusk and night</title>
+<meta name="description" content="A free PSX-style cyberpunk city skybox for Godot, Unity and Unreal: the same skyline at day, dusk and night, as dithered panoramas, cube faces and 4K. Direct download, free for commercial games.">
+<link rel="canonical" href="https://noham677.github.io/psx-tools/free-cyberpunk-skybox/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Free cyberpunk skybox, PS1 style: a neon city at day, dusk and night">
+<meta property="og:description" content="A free PSX-style cyberpunk city skybox for Godot, Unity and Unreal: the same skyline at day, dusk and night, as dithered panoramas, cube faces and 4K. Direct download, free for commercial games.">
+<meta property="og:url" content="https://noham677.github.io/psx-tools/free-cyberpunk-skybox/">
+<meta property="og:image" content="https://noham677.github.io/psx-tools/img/og-cyber.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#14152a">
+<link rel="icon" href="../img/icon.png">
+<link rel="stylesheet" href="../style.css">
+
+</head>
+<body>
+<nav><div class="wrap">
+<a href="../">PSX Skybox Maker</a>
+<a href="../texture-maker/">Texture maker</a>
+<a href="../ps1-look/">PS1 look</a>
+<a href="../godot-ps1-skybox/">Godot</a>
+<a href="../unity-ps1-skybox/">Unity</a>
+<a href="../day-night-skybox/">Day/night</a>
+<a href="../free-psx-skyboxes/">Free skyboxes</a>
+</div></nav>
+<main class="wrap">
+<h1>Free cyberpunk skybox, PS1 style</h1>
+<p class="lead text">One city, seen from its rooftops, at three hours of the day. The buildings never move, so you can fade from one sky to the next and watch the signs light up.</p>
+<div class="trio">
+<figure><img src="../img/cyber-day.png" width="320" height="240" alt="Grey daytime skyline with water tanks and unlit signs"><figcaption>Day</figcaption></figure>
+<figure><img src="../img/cyber-dusk.png" width="320" height="240" alt="The same skyline at dusk, with windows and neon signs lit"><figcaption>Dusk</figcaption></figure>
+<figure><img src="../img/cyber-night.png" width="320" height="240" alt="The same skyline at night, with bright neon signs"><figcaption>Night</figcaption></figure>
+</div>
+<div class="text">
+<p><a class="cta" href="../files/psx-cyberpunk-city-free.zip" download>Download the city (zip, 2.2 MB)</a></p>
+<p>No account and no e-mail. The pictures above are 320 x 240, with a 75° view and no filtering: what your player would see.</p>
+<h2>What's in the zip</h2>
+<div class="table"><table>
+<tr><th>File</th><th>Use it for</th></tr>
+<tr><td>3 panoramas, 1024 x 512, PNG, 64 colours</td><td>Godot's PanoramaSky, Unity's Skybox/Panoramic, a sky sphere in Unreal or Blender</td></tr>
+<tr><td>6 cube faces of 256 px per sky, PNG</td><td>Cubemaps, Unity's 6 Sided skybox, three.js</td></tr>
+<tr><td>3 panoramas, 4096 x 2048, JPG</td><td>The same city without the PS1 look</td></tr>
+<tr><td>Day/night cycle, scripts</td><td>Fades between the three skies in Godot 4 and Unity</td></tr>
+</table></div>
+<h2>Put it in your game</h2>
+<ul>
+<li>Godot 4: <a href="../godot-ps1-skybox/">import settings, sky and fog</a></li>
+<li>Unity, Built-in or URP: <a href="../unity-ps1-skybox/">panorama or 6 Sided</a></li>
+<li>Make night fall: <a href="../day-night-skybox/">day/night cycle in both engines</a></li>
+</ul>
+<p>Use <strong>nearest (point) filtering</strong> and <strong>no texture compression</strong>, or the dither turns into mush. For a street level, hide the lower half of the sky with your own buildings: the city is drawn to sit above them.</p>
+<h2>Licence</h2>
+<p>Free for commercial and personal games, changed or not, with no credit. The one thing you can't do is sell or share the sky files themselves as an asset pack. The signs use invented symbols, so there is no brand and no real language in them. The city was drawn by code, and no AI image model was used.</p>
+<h2>More free skies</h2>
+<p>There are <a href="../free-psx-skyboxes/">11 other free PS1-style skies</a>: mountains, a blood moon, nebulas. And the <a href="../">PSX Skybox Maker</a> turns any 360° picture into one, in your browser.</p>
+</div>
+
+</main>
+<footer><div class="wrap">
+<p>Made by Noham677: <a href="https://noham677.itch.io">asset packs on itch.io</a>, <a href="https://noham677.gumroad.com">Gumroad</a>, <a href="https://bsky.app/profile/noham677.bsky.social">Bluesky</a>.</p>
+<p>No cookies and no trackers on these pages. The tools, the skies and the code were written with the help of an AI; no AI image model was used.</p>
+</div></footer>
+<script>
+document.querySelectorAll(".copy").forEach(b => b.onclick = async () => {
+  await navigator.clipboard.writeText(b.parentNode.nextElementSibling.textContent);
+  b.textContent = "Copied"; setTimeout(() => b.textContent = "Copy", 1500);
+});
+</script>
+</body>
+</html>
