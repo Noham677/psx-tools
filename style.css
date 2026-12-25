@@ -23,6 +23,7 @@ nav a:first-child{color:var(--rose);margin-right:auto}
 .hero{height:300px;background:#29295a url(img/hero.jpg) center/auto 300px;image-rendering:pixelated;border-bottom:4px solid var(--line);position:relative}
 .hero::after{content:"";position:absolute;inset:0 auto 0 calc(50% - 1px);width:2px;background:var(--cream)}
 .hero.tex{background-image:url(img/hero-tex.jpg)}
+.hero.mod{background-image:url(img/hero-mod.jpg)}
 .hero span{position:absolute;bottom:12px;font:16px "Retro Pixel",sans-serif;color:#fff;text-shadow:2px 2px 0 #000}
 .lead{font-size:19px;color:var(--cream)}
 .btn{display:inline-block;background:var(--rose);color:#211018;border:0;padding:12px 18px;font-size:16px;text-decoration:none;cursor:pointer;margin:0 10px 10px 0}
@@ -33,6 +34,7 @@ figure{margin:24px 0}
 figure img,figure video{display:block;width:100%;max-width:640px;height:auto;image-rendering:pixelated;border:2px solid var(--line)}
 figcaption{color:var(--dim);font-size:15px;margin-top:8px}
 .pair{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.smooth img{image-rendering:auto}
 .pair figure,.trio figure{margin:8px 0 24px}
 .trio{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
 .quad{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}

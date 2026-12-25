@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Free anime skybox for Godot, Unity and Unreal: day, sunset and night</title>
+<meta name="description" content="A free stylized skybox with swirling cartoon wind and puffy clouds, at day, sunset and night. 4K panoramas and cube faces, with a day/night script for Godot 4 and Unity. Free for commercial games.">
+<link rel="canonical" href="https://noham677.github.io/psx-tools/free-anime-skybox/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Free anime skybox for Godot, Unity and Unreal: day, sunset and night">
+<meta property="og:description" content="A free stylized skybox with swirling cartoon wind and puffy clouds, at day, sunset and night. 4K panoramas and cube faces, with a day/night script for Godot 4 and Unity. Free for commercial games.">
+<meta property="og:url" content="https://noham677.github.io/psx-tools/free-anime-skybox/">
+<meta property="og:image" content="https://noham677.github.io/psx-tools/img/og-anime.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#14152a">
+<link rel="icon" href="../img/icon.png">
+<link rel="stylesheet" href="../style.css">
+
+</head>
+<body>
+<nav><div class="wrap">
+<a href="../">PSX Skybox Maker</a>
+<a href="../texture-maker/">Texture maker</a>
+<a href="../model-maker/">Model maker</a>
+<a href="../ps1-look/">PS1 look</a>
+<a href="../godot-ps1-skybox/">Godot</a>
+<a href="../unity-ps1-skybox/">Unity</a>
+<a href="../blender-ps1-look/">Blender</a>
+<a href="../free-psx-skyboxes/">Free skyboxes</a>
+<a href="../free-psx-horror-textures/">Free textures</a>
+</div></nav>
+<main class="wrap">
+<h1>Free anime skybox</h1>
+<p class="lead text">Puffy clouds and curls of wind, all around the player, at three hours of the day. Nothing moves between the three skies, so you can fade from one to the next.</p>
+<div class="trio smooth">
+<figure><img src="../img/anime-day.jpg" width="640" height="480" alt="Blue cartoon sky with white curls of wind over a hill and a windmill"><figcaption>Day</figcaption></figure>
+<figure><img src="../img/anime-sunset.jpg" width="640" height="480" alt="The same sky at sunset, orange and pink"><figcaption>Sunset</figcaption></figure>
+<figure><img src="../img/anime-night.jpg" width="640" height="480" alt="The same sky at night, with stars"><figcaption>Night</figcaption></figure>
+</div>
+<div class="text">
+<p><a class="cta" href="../files/stylized-anime-skyboxes-free.zip" download>Download the three skies (zip, 2.9 MB)</a></p>
+<p>No account and no e-mail. The hill and the windmill are only there to show the sky: they aren't in the zip.</p>
+<h2>What's in the zip</h2>
+<div class="table"><table>
+<tr><th>File</th><th>Use it for</th></tr>
+<tr><td>3 panoramas, 4096 x 2048, JPG</td><td>Godot's PanoramaSky, Unity's Skybox/Panoramic, a sky sphere in Unreal or Blender</td></tr>
+<tr><td>6 cube faces per sky, JPG</td><td>Cubemaps, Unity's 6 Sided skybox, three.js</td></tr>
+<tr><td>Day/night cycle, scripts</td><td>Fades between the three skies in Godot 4 and Unity</td></tr>
+</table></div>
+<h2>Make your level match the sky</h2>
+<ul>
+<li><strong>Tint the shadows, don't blacken them.</strong> Cartoon shadows look blue at noon and purple at sunset. In Godot and Unity that is the ambient light: pick its colour from the top of the sky.</li>
+<li><strong>Take the fog colour from the horizon.</strong> Far hills then melt into the sky, and the world looks bigger than it is.</li>
+<li><strong>Put the sun lamp where the light comes from in the picture.</strong> The bright side of the clouds tells you where. A shadow that falls the wrong way is the first thing people notice.</li>
+</ul>
+<p>Keep <strong>linear filtering</strong> on: unlike the PS1 skies of this site, this one is meant to be smooth. The <a href="../day-night-skybox/">day/night guide</a> shows how to set up the scripts.</p>
+<h2>Licence</h2>
+<p>Free for commercial and personal games, changed or not, with no credit. The one thing you can't do is sell or share the sky files themselves as an asset pack. The clouds are 3D shapes lit in Blender, then coloured by code. No AI image model was used.</p>
+<h2>More anime skies</h2>
+<p>Seven more places at day, sunset and night (summer towers, a sea of clouds, floating puffs, a thunder front, a candy dream, northern lights, a ringed planet) are in <a href="https://noham677.gumroad.com/l/stylized-anime-skyboxes">Stylized Anime Skyboxes</a>, $6.99.</p>
+<p>Making something older-looking? There are <a href="../free-psx-skyboxes/">11 free PS1 skies</a> here, and the <a href="../">PSX Skybox Maker</a> turns any 360° picture into one, this sky too.</p>
+</div>
+
+</main>
+<footer><div class="wrap">
+<p>Made by Noham677: <a href="https://noham677.itch.io">asset packs on itch.io</a>, <a href="https://noham677.gumroad.com">Gumroad</a>, <a href="https://bsky.app/profile/noham677.bsky.social">Bluesky</a>.</p>
+<p>No cookies and no trackers on these pages. The tools, the assets and the code were written with the help of an AI; no AI image, sound or 3D generator was used.</p>
+</div></footer>
+<script>
+document.querySelectorAll(".copy").forEach(b => b.onclick = async () => {
+  await navigator.clipboard.writeText(b.parentNode.nextElementSibling.textContent);
+  b.textContent = "Copied"; setTimeout(() => b.textContent = "Copy", 1500);
+});
+</script>
+</body>
+</html>

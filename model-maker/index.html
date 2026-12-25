@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PSX Model Maker: turn any GLB model into a PS1-style low-poly model</title>
+<meta name="description" content="Free browser tool. Drop in a GLB model and get a PS1-style one: 200 to 2,000 triangles, textures of 128 px and 16 colours. Skeletons, animations and shape keys are kept.">
+<link rel="canonical" href="https://noham677.github.io/psx-tools/model-maker/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="PSX Model Maker: turn any GLB model into a PS1-style low-poly model">
+<meta property="og:description" content="Free browser tool. Drop in a GLB model and get a PS1-style one: 200 to 2,000 triangles, textures of 128 px and 16 colours. Skeletons, animations and shape keys are kept.">
+<meta property="og:url" content="https://noham677.github.io/psx-tools/model-maker/">
+<meta property="og:image" content="https://noham677.github.io/psx-tools/img/og-model.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#14152a">
+<link rel="icon" href="../img/icon.png">
+<link rel="stylesheet" href="../style.css">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "PSX Model Maker", "url": "https://noham677.github.io/psx-tools/model-maker/", "applicationCategory": "DeveloperApplication", "operatingSystem": "Any", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}}</script>
+</head>
+<body>
+<nav><div class="wrap">
+<a href="../">PSX Skybox Maker</a>
+<a href="../texture-maker/">Texture maker</a>
+<a href="../model-maker/" aria-current=page>Model maker</a>
+<a href="../ps1-look/">PS1 look</a>
+<a href="../godot-ps1-skybox/">Godot</a>
+<a href="../unity-ps1-skybox/">Unity</a>
+<a href="../blender-ps1-look/">Blender</a>
+<a href="../free-psx-skyboxes/">Free skyboxes</a>
+<a href="../free-psx-horror-textures/">Free textures</a>
+</div></nav>
+<div class="hero mod" role="img" aria-label="The same teddy bear, smooth on the left and low-poly PS1-style on the right"><span style="left:16px">your model</span><span style="right:16px">PSX model</span></div>
+<main class="wrap">
+<h1>Turn any 3D model into a PS1-style one</h1>
+<p class="lead text">Drop in a GLB file and pick a number of triangles. You get a low-poly model with a small 16-colour texture, and you see it on a PS1-style screen straight away. The skeleton and the animations still work. It's free, there's no account, and your files never leave your computer.</p>
+<iframe class="tool" id="tool" src="../model.html" title="PSX Model Maker" loading="lazy"></iframe>
+<p><a href="../model.html">Open the tool in a full window</a>. You can also save that page: it's a single file and it works offline.</p>
+
+<h2>The same bear, with fewer and fewer triangles</h2>
+<div class="quad">
+<figure><img src="../img/model-orig.png" width="320" height="240" alt="A smooth teddy bear with stitches on its belly"><figcaption>Original: 20,216 triangles, 512 px texture</figcaption></figure>
+<figure><img src="../img/model-2000.png" width="320" height="240" alt="The same bear with 2,000 triangles, dithered"><figcaption>2,000 triangles, 128 px, 16 colours</figcaption></figure>
+<figure><img src="../img/model-600.png" width="320" height="240" alt="The same bear with 600 triangles"><figcaption>600 triangles</figcaption></figure>
+<figure><img src="../img/model-200.png" width="320" height="240" alt="The same bear with 200 triangles, angular"><figcaption>200 triangles</figcaption></figure>
+</div>
+
+<div class="text">
+<h2>What the tool does to your model</h2>
+<ul>
+<li><strong>It removes triangles.</strong> Edges are collapsed one by one, starting with those that change the shape the least. A flat wall loses its extra triangles first, and a nose goes last.</li>
+<li><strong>It keeps what's attached to the points.</strong> A point always moves onto a neighbour that already exists, so texture coordinates, bone weights and shape keys stay correct. That's why the animations still play.</li>
+<li><strong>It protects the seams.</strong> The lines where the texture is cut only shrink along themselves, unless your number is too low for that.</li>
+<li><strong>It shrinks the textures.</strong> 128 px and 16 colours to start with, picked for your model and mixed with a 4x4 ordered dither. The empty areas between the pieces are filled first, so no black line shows up on the seams.</li>
+<li><strong>It drops the modern maps.</strong> Normal, metal, roughness and occlusion maps go, because the console had none of them. Colour and emission stay.</li>
+</ul>
+
+<h2>How many triangles should I use?</h2>
+<p>There's no official number. Fans who counted report 500 to 750 triangles for characters like Crash Bandicoot or Solid Snake on the first PlayStation. These budgets work well for a horror game with that look:</p>
+</div>
+<div class="table"><table>
+<tr><th>Model</th><th>Triangles</th><th>Texture</th></tr>
+<tr><td>Bottle, book, lamp</td><td>20 to 100</td><td>32 or 64 px</td></tr>
+<tr><td>Chair, bed, cupboard</td><td>50 to 300</td><td>64 or 128 px</td></tr>
+<tr><td>Character or monster</td><td>400 to 800</td><td>128 px</td></tr>
+<tr><td>Weapon or hands in first person</td><td>300 to 600</td><td>128 px</td></tr>
+</table></div>
+<div class="pair">
+<figure><img src="../img/model-wire-orig.png" width="640" height="480" loading="lazy" alt="The original bear covered by a dense mesh of triangles"><figcaption>20,216 triangles</figcaption></figure>
+<figure><img src="../img/model-wire-600.png" width="640" height="480" loading="lazy" alt="The reduced bear with large visible triangles"><figcaption>600 triangles: large on the belly, small around the face</figcaption></figure>
+</div>
+
+<div class="text">
+<h2>Get a better result</h2>
+<ul>
+<li><strong>Remove the tiny parts.</strong> Screws, stitches and buttons cost at least 4 triangles each. Under 300 triangles, "Tiny parts: Remove under 6%" gives them back to the big shapes.</li>
+<li><strong>Try flat shading</strong> on rocks, furniture and robots. Keep it off for skin and cloth.</li>
+<li><strong>The vertex grid</strong> moves every point onto a coarse 3D grid. 128 steps make straight edges slightly wrong, like many old models. The shaking you know from PS1 games is something else: it happens on screen, and a <a href="../ps1-look/">shader</a> does it.</li>
+<li><strong>Raise the contrast</strong> a little if the texture looks grey after the reduction.</li>
+</ul>
+
+<h2>Use it in your engine</h2>
+<ul>
+<li><strong>Godot 4:</strong> drop the GLB in your project. The file already asks for unfiltered textures. For the shaking vertices and the warped textures, take the shader from the free <a href="../godot-ps1-starter/">Godot starter project</a>.</li>
+<li><strong>Unity:</strong> it doesn't read GLB by itself. Add Unity's glTFast package, or open the file in Blender and export an FBX.</li>
+<li><strong>Unreal 5:</strong> import the GLB, then set the texture filter to Nearest.</li>
+<li><strong>Blender:</strong> File &gt; Import &gt; glTF 2.0. The free <a href="../blender-ps1-look/">PS1 look script</a> does the rest.</li>
+</ul>
+
+<h2>Questions</h2>
+<h3>My model is an FBX, an OBJ or a .blend file</h3>
+<p>Open it in Blender and choose File &gt; Export &gt; glTF 2.0 (.glb). Leave "Compression" off, because the tool doesn't read compressed meshes.</p>
+<h3>Can I use the result in a commercial game?</h3>
+<p>The tool adds no licence of its own. What you may do depends on the model: a CC0 model is fine, and a CC BY one needs a credit. If the file holds the name of its author and its licence, they stay inside.</p>
+<h3>Is there a size limit?</h3>
+<p>1.5 million triangles. Above 100,000, wait a few seconds after each change.</p>
+
+<h2>Models and textures that are ready</h2>
+<ul>
+<li><a href="../free-psx-props/">10 free PS1-style props</a>: school and hospital, GLB and FBX</li>
+<li><a href="https://noham677.gumroad.com/l/psx-hotel-kit">PSX Abandoned Hotel Kit</a>: 78 low-poly models, with a <a href="https://noham677.gumroad.com/l/psx-hotel-kit-free">free sampler</a></li>
+<li><a href="https://noham677.gumroad.com/l/psx-school-kit">PSX Abandoned School Kit</a>: 57 models that snap on the same grid</li>
+<li><a href="../texture-maker/">PSX Texture Maker</a>: your own photos as seamless PS1 textures</li>
+</ul>
+</div>
+
+</main>
+<footer><div class="wrap">
+<p>Made by Noham677: <a href="https://noham677.itch.io">asset packs on itch.io</a>, <a href="https://noham677.gumroad.com">Gumroad</a>, <a href="https://bsky.app/profile/noham677.bsky.social">Bluesky</a>.</p>
+<p>No cookies and no trackers on these pages. The tools, the assets and the code were written with the help of an AI; no AI image, sound or 3D generator was used.</p>
+</div></footer>
+<script>
+document.querySelectorAll(".copy").forEach(b => b.onclick = async () => {
+  await navigator.clipboard.writeText(b.parentNode.nextElementSibling.textContent);
+  b.textContent = "Copied"; setTimeout(() => b.textContent = "Copy", 1500);
+});
+</script>
+</body>
+</html>

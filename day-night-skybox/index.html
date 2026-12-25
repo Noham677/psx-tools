@@ -21,6 +21,7 @@
 <nav><div class="wrap">
 <a href="../">PSX Skybox Maker</a>
 <a href="../texture-maker/">Texture maker</a>
+<a href="../model-maker/">Model maker</a>
 <a href="../ps1-look/">PS1 look</a>
 <a href="../godot-ps1-skybox/">Godot</a>
 <a href="../unity-ps1-skybox/">Unity</a>
@@ -203,9 +204,9 @@ func _set_dither(on: bool) -&gt; void:
 // Day, dusk and night panoramas of one place, blended. "phase": 0 = day, 1 = dusk, 2 = night.
 // The script day_night_sky.gd drives it; you can also set "phase" yourself.
 
-uniform sampler2D day_sky : source_color, filter_nearest, repeat_disable;
-uniform sampler2D dusk_sky : source_color, filter_nearest, repeat_disable;
-uniform sampler2D night_sky : source_color, filter_nearest, repeat_disable;
+uniform sampler2D day_sky : source_color, filter_linear, repeat_disable;
+uniform sampler2D dusk_sky : source_color, filter_linear, repeat_disable;
+uniform sampler2D night_sky : source_color, filter_linear, repeat_disable;
 uniform float phase : hint_range(0.0, 2.0) = 0.0;
 uniform bool dither_fade = false;   // true: old-school pixel dissolve, false: smooth fade
 uniform float brightness : hint_range(0.0, 4.0) = 1.0;
@@ -218,11 +219,14 @@ float bayer(ivec2 p) {   // 4x4 ordered dither, 0..1
 
 void sky() {
 	vec2 uv = SKY_COORDS;
+	vec2 size = vec2(textureSize(day_sky, 0));
+	vec2 cell = floor(uv * size);
+	if (size.x &lt;= 1024.0) uv = (cell + 0.5) / size;   // small (PSX) panoramas: hard pixels. 4K ones: smooth
 	vec3 a = phase &lt; 1.0 ? texture(day_sky, uv).rgb : texture(dusk_sky, uv).rgb;
 	vec3 b = phase &lt; 1.0 ? texture(dusk_sky, uv).rgb : texture(night_sky, uv).rgb;
 	float k = phase &lt; 1.0 ? phase : phase - 1.0;
 	if (dither_fade) {
-		k = step(bayer(ivec2(uv * vec2(textureSize(day_sky, 0)))), k);   // one threshold per sky pixel
+		k = step(bayer(ivec2(cell)), k);   // one threshold per sky pixel
 	}
 	COLOR = mix(a, b, k) * brightness;
 }</code></pre>
@@ -249,7 +253,7 @@ public class DayNightSky : MonoBehaviour
     public float minutesPerDay = 4;
     [Tooltip("Off: smooth fade. On: old-school pixel dissolve between two skies.")]
     public bool ditherFade;
-    [Tooltip("Hard pixels. Turn it off with the 4K panoramas.")]
+    [Tooltip("Hard pixels for the small PSX panoramas (1024 px wide or less). The 4K ones are always smooth.")]
     public bool pixelated = true;
     [Range(0, 360)] public float rotation;
     [Tooltip("Fog and ambient light take the colour of the horizon. Fog still has to be turned on in the Lighting window.")]
@@ -314,7 +318,7 @@ public class DayNightSky : MonoBehaviour
         mat.SetTexture("_Night", night);
         mat.SetFloat("_Phase", p);
         mat.SetFloat("_DitherFade", ditherFade ? 1 : 0);
-        mat.SetFloat("_Pixelated", pixelated ? 1 : 0);
+        mat.SetFloat("_Pixelated", pixelated &amp;&amp; day.width &lt;= 1024 ? 1 : 0);
         mat.SetFloat("_Rotation", rotation);
 
         int i = p &lt; 1 ? 0 : 1;
