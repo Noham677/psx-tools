@@ -1,6 +1,6 @@
 # PSX tools
 
-Two free browser tools and guides for Godot and Unity. One turns a 360° panorama into a PS1-style skybox, the other turns any picture into a seamless PS1-style texture:
+Three free browser tools and guides for Godot and Unity. One turns a 360° panorama into a PS1-style skybox, one turns any picture into a seamless PS1-style texture, and one turns a GLB model into a low-poly PS1-style one:
 https://noham677.github.io/psx-tools/
 
-`maker.html` (skies) and `texture.html` (textures) are the whole tools, one file each, and work offline. The code in the guides can be used in any project, free or paid, without credit.
+`maker.html` (skies), `texture.html` (textures) and `model.html` (models) are the whole tools, one file each, and work offline. The code in the guides can be used in any project, free or paid, without credit.
