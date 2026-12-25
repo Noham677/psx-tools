@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Free PS1-style horror starter project for Godot 4 (first person)</title>
+<meta name="description" content="A free Godot 4 project with the PS1 look already set up: 320 x 240, vertex snapping, affine warp, 15-bit dither, fog, three skies, a first-person player with a flashlight, a corridor and props. Press F5 and walk.">
+<link rel="canonical" href="https://noham677.github.io/psx-tools/godot-ps1-starter/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Free PS1-style horror starter project for Godot 4 (first person)">
+<meta property="og:description" content="A free Godot 4 project with the PS1 look already set up: 320 x 240, vertex snapping, affine warp, 15-bit dither, fog, three skies, a first-person player with a flashlight, a corridor and props. Press F5 and walk.">
+<meta property="og:url" content="https://noham677.github.io/psx-tools/godot-ps1-starter/">
+<meta property="og:image" content="https://noham677.github.io/psx-tools/img/og-starter.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#14152a">
+<link rel="icon" href="../img/icon.png">
+<link rel="stylesheet" href="../style.css">
+
+</head>
+<body>
+<nav><div class="wrap">
+<a href="../">PSX Skybox Maker</a>
+<a href="../texture-maker/">Texture maker</a>
+<a href="../ps1-look/">PS1 look</a>
+<a href="../godot-ps1-skybox/">Godot</a>
+<a href="../unity-ps1-skybox/">Unity</a>
+<a href="../blender-ps1-look/">Blender</a>
+<a href="../free-psx-skyboxes/">Free skyboxes</a>
+<a href="../free-psx-horror-textures/">Free textures</a>
+</div></nav>
+<main class="wrap">
+<h1>PS1-style horror starter for Godot 4</h1>
+<p class="lead text">Unzip, open, press F5. You're in a hospital corridor with a flashlight, and there's a graveyard at the end of it.</p>
+<figure><video src="../img/starter-walk.mp4" poster="../img/starter-door.png" width="640" height="480" controls playsinline preload="none" aria-label="Walk down the corridor to the graveyard, then the sky changes from night to day and dusk"></video><figcaption>The whole starter in 15 seconds, with sound.</figcaption></figure>
+<div class="pair">
+<figure><img src="../img/starter-corridor.png" width="320" height="240" alt="Hospital corridor with a bed, a locker and a red bin, the lit chapel far away"><figcaption>Where you start.</figcaption></figure>
+<figure><img src="../img/starter-door.png" width="320" height="240" alt="The end of the corridor opens on a yard, with a chapel and graves under a green night sky"><figcaption>The way out.</figcaption></figure>
+</div>
+<div class="text">
+<p><a class="cta" href="../files/ps1-godot-starter.zip" download>Download the project (zip, 3.5 MB)</a></p>
+<p>No account and no e-mail. Made and tested in Godot 4.8, on Windows.</p>
+<div class="table"><table>
+<tr><th>Key</th><th>What it does</th></tr>
+<tr><td>WASD (ZQSD on a French keyboard)</td><td>Walk</td></tr>
+<tr><td>Mouse</td><td>Look. Esc frees the pointer</td></tr>
+<tr><td>F</td><td>Flashlight</td></tr>
+<tr><td>N</td><td>Next hour: night, day, dusk</td></tr>
+</table></div>
+<h2>What's already set up</h2>
+<ul>
+<li><strong>The picture:</strong> 320 x 240, enlarged by whole numbers, with 15-bit colour and the console's 4 x 4 dither.</li>
+<li><strong>One material shader:</strong> vertices snap to pixels, textures warp, light is worked out per vertex.</li>
+<li><strong>The sky:</strong> three panoramas of the same graveyard, each with its own fog and ambient light.</li>
+<li><strong>A player:</strong> walking, mouse look, flashlight, collisions. About 30 lines of script.</li>
+<li><strong>Import defaults:</strong> new pictures come in without compression or mipmaps, so your own textures stay sharp.</li>
+</ul>
+</div>
+<div class="trio">
+<figure><img src="../img/starter-yard_day.png" width="320" height="240" alt="The yard in grey daylight"><figcaption>Day</figcaption></figure>
+<figure><img src="../img/starter-yard_dusk.png" width="320" height="240" alt="The yard at dusk, orange light behind the graves"><figcaption>Dusk</figcaption></figure>
+<figure><img src="../img/starter-yard_night.png" width="320" height="240" alt="The yard at night, chapel windows lit"><figcaption>Night</figcaption></figure>
+</div>
+<div class="text">
+<h2>Make it yours</h2>
+<ol>
+<li><strong>New wall:</strong> duplicate a file in <code>materials</code>, drop your texture in <code>albedo_texture</code>, then put it on a tile. A 128 px texture for 2 metres looks right.</li>
+<li><strong>New room:</strong> copy the tiles of the corridor (hold Ctrl to snap them to 2 m) and add a box to <code>Collision</code> for each wall.</li>
+<li><strong>New prop:</strong> drag a <code>.glb</code> into the scene and attach <code>ps1_prop.gd</code> with a material. Your model then shakes like the rest.</li>
+</ol>
+<p>Keep surfaces in small pieces. The tiles are cut into 50 cm squares, because the warp and the light only have the vertices to work with. The <a href="../godot-ps1-skybox/">Godot guide</a> explains each shader, and shows what one big floor looks like.</p>
+<h2>Licence</h2>
+<p>The code, the shaders and the scene are free for any project, with no credit. So are the textures, the sky, the models and the sounds, with one limit: don't sell or share those files on their own or in an asset pack.</p>
+<h2>When you need a monster</h2>
+<p>The starter has no enemy, no keys and no menus. <a href="https://noham677.gumroad.com/l/retro-horror-template">Retro Horror Template</a> ($14.99) is the complete game: a monster that hunts by sight and sound, hiding spots, locked doors, a keypad, notes, saves and menus, for Godot and Unity. There's a <a href="https://noham677.gumroad.com/l/retro-horror-template-demo">free Windows demo</a>.</p>
+<p>More free pieces: <a href="../free-psx-horror-textures/">12 textures</a>, <a href="../free-psx-props/">10 props</a>, <a href="../free-horror-sounds/">8 sounds</a>, <a href="../free-psx-skyboxes/">11 skies</a>.</p>
+</div>
+
+</main>
+<footer><div class="wrap">
+<p>Made by Noham677: <a href="https://noham677.itch.io">asset packs on itch.io</a>, <a href="https://noham677.gumroad.com">Gumroad</a>, <a href="https://bsky.app/profile/noham677.bsky.social">Bluesky</a>.</p>
+<p>No cookies and no trackers on these pages. The tools, the assets and the code were written with the help of an AI; no AI image, sound or 3D generator was used.</p>
+</div></footer>
+<script>
+document.querySelectorAll(".copy").forEach(b => b.onclick = async () => {
+  await navigator.clipboard.writeText(b.parentNode.nextElementSibling.textContent);
+  b.textContent = "Copied"; setTimeout(() => b.textContent = "Copy", 1500);
+});
+</script>
+</body>
+</html>

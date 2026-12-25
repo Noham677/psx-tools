@@ -1,0 +1,280 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PS1 look in Blender: one free script (vertex snap, affine warp, dither)</title>
+<meta name="description" content="Turn a Blender scene into a PS1-style render with one free Python script: 320 x 240, unfiltered textures, vertices snapped to pixels, affine texture warp and 15-bit dither. Blender 4.5 LTS.">
+<link rel="canonical" href="https://noham677.github.io/psx-tools/blender-ps1-look/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="PS1 look in Blender: one free script (vertex snap, affine warp, dither)">
+<meta property="og:description" content="Turn a Blender scene into a PS1-style render with one free Python script: 320 x 240, unfiltered textures, vertices snapped to pixels, affine texture warp and 15-bit dither. Blender 4.5 LTS.">
+<meta property="og:url" content="https://noham677.github.io/psx-tools/blender-ps1-look/">
+<meta property="og:image" content="https://noham677.github.io/psx-tools/img/og-blender.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#14152a">
+<link rel="icon" href="../img/icon.png">
+<link rel="stylesheet" href="../style.css">
+
+</head>
+<body>
+<nav><div class="wrap">
+<a href="../">PSX Skybox Maker</a>
+<a href="../texture-maker/">Texture maker</a>
+<a href="../ps1-look/">PS1 look</a>
+<a href="../godot-ps1-skybox/">Godot</a>
+<a href="../unity-ps1-skybox/">Unity</a>
+<a href="../blender-ps1-look/" aria-current=page>Blender</a>
+<a href="../free-psx-skyboxes/">Free skyboxes</a>
+<a href="../free-psx-horror-textures/">Free textures</a>
+</div></nav>
+<main class="wrap">
+<h1>PS1 look in Blender, with one script</h1>
+<p class="lead text">Paste it, run it, press F12. It works on your whole scene, with your own camera, lights and materials.</p>
+<figure class="steps">
+<div class="row" role="group" aria-label="Steps">
+<button type="button" data-t="A normal EEVEE render, with smooth textures.">0</button>
+<button type="button" data-t="320 x 240, no texture filtering, no anti-aliasing.">1</button>
+<button type="button" data-t="Vertices snap to whole pixels. Look at the desks: thin edges move by up to half a pixel.">2</button>
+<button type="button" data-t="Affine textures. Small objects barely change; big flat ones bend.">3</button>
+<button type="button" data-t="15-bit colour with the console's 4x4 dither.">4</button>
+</div>
+<img id="shot" src="../img/blender-0.png" width="640" height="480" alt="The classroom at step 0">
+<figcaption id="cap" aria-live="polite">Click the numbers, or use the left and right arrow keys.</figcaption>
+</figure>
+<noscript><p>The step buttons need JavaScript. The effects are explained below.</p></noscript>
+<div class="text">
+<h2>Run it</h2>
+<ol>
+<li><strong>Save your file</strong>, or work on a copy. The script edits every material that has an image texture.</li>
+<li>Open the Scripting tab, click New, paste the script, then Run.</li>
+<li>Press F12. The dither only shows in the final render, not in the viewport.</li>
+</ol>
+<p><a class="cta" href="../files/ps1_look.py" download>Download ps1_look.py</a></p>
+<p>It needs <strong>Blender 4.5 LTS</strong>, the version it was tested in, with EEVEE. In another version it stops with a message and changes nothing.</p>
+</div>
+<div class="file"><span>ps1_look.py</span><button class="copy" type="button">Copy</button></div>
+<pre tabindex="0"><code class="python"># PS1 look for the whole scene. Scripting tab &gt; New &gt; paste &gt; Run. Tested in Blender 4.5 LTS (EEVEE).
+# Free to use in any project, no credit needed. Save your file first: it edits every material that has a texture.
+import bpy
+
+W, H = 320, 240          # render size, also the grid the vertices snap to
+SNAP, AFFINE, DITHER = True, True, True
+
+if not (4, 5, 0) &lt;= bpy.app.version &lt; (5, 0, 0):
+    raise RuntimeError("This script was written for Blender 4.5 LTS")
+if bpy.context.scene.camera is None:
+    raise RuntimeError("Add a camera first: the vertices snap to its pixels")
+
+scene = bpy.context.scene
+r = scene.render
+r.engine = "BLENDER_EEVEE_NEXT"
+r.resolution_x, r.resolution_y, r.resolution_percentage = W, H, 100
+r.filter_size = 0                                   # no anti-aliasing
+scene.view_settings.view_transform = "Standard"     # AgX and Filmic would wash out the colours
+
+
+def link(tree, a, b):
+    tree.links.new(a, b)
+
+
+def math(tree, kind, op, a, b=None):
+    n = tree.nodes.new(kind)
+    n.operation = op
+    for sock, v in zip(n.inputs, (a, b)):
+        if isinstance(v, (int, float)):
+            sock.default_value = v
+        elif v is not None:
+            link(tree, v, sock)
+    return n.outputs[0]
+
+
+def geometry_group():
+    """Moves each vertex to a whole pixel, and stores uv * depth for the affine warp."""
+    g = bpy.data.node_groups.new("PS1 look", "GeometryNodeTree")
+    for name, way in (("Geometry", "INPUT"), ("Geometry", "OUTPUT")):
+        g.interface.new_socket(name, in_out=way, socket_type="NodeSocketGeometry")
+    g.interface.new_socket("UV map", in_out="INPUT", socket_type="NodeSocketString")
+    new = g.nodes.new
+    gin, gout = new("NodeGroupInput"), new("NodeGroupOutput")
+    cam, info = new("GeometryNodeInputActiveCamera"), new("GeometryNodeObjectInfo")
+    info.transform_space = "RELATIVE"
+    link(g, cam.outputs[0], info.inputs["Object"])
+    view = new("FunctionNodeInvertMatrix")
+    link(g, info.outputs["Transform"], view.inputs[0])
+    lens = new("GeometryNodeCameraInfo")
+    link(g, cam.outputs[0], lens.inputs[0])
+    clip = new("FunctionNodeMatrixMultiply")                    # object space to screen space
+    link(g, lens.outputs["Projection Matrix"], clip.inputs[0])
+    link(g, view.outputs[0], clip.inputs[1])
+    back = new("FunctionNodeInvertMatrix")
+    link(g, clip.outputs[0], back.inputs[0])
+
+    pos = new("GeometryNodeInputPosition").outputs[0]
+    geo = gin.outputs["Geometry"]
+    if SNAP:
+        screen = new("FunctionNodeProjectPoint")
+        link(g, pos, screen.inputs[0])
+        link(g, clip.outputs[0], screen.inputs[1])
+        snap = new("ShaderNodeVectorMath")
+        snap.operation = "SNAP"
+        link(g, screen.outputs[0], snap.inputs[0])
+        snap.inputs[1].default_value = (2 / W, 2 / H, 1e-7)     # the screen goes from -1 to 1
+        world = new("FunctionNodeProjectPoint")
+        link(g, snap.outputs[0], world.inputs[0])
+        link(g, back.outputs[0], world.inputs[1])
+        move = new("GeometryNodeSetPosition")
+        link(g, geo, move.inputs["Geometry"])
+        link(g, world.outputs[0], move.inputs["Position"])
+        geo = move.outputs[0]
+    if AFFINE:
+        local = new("FunctionNodeTransformPoint")
+        link(g, pos, local.inputs[0])
+        link(g, view.outputs[0], local.inputs[1])
+        xyz = new("ShaderNodeSeparateXYZ")
+        link(g, local.outputs[0], xyz.inputs[0])
+        depth = math(g, "ShaderNodeMath", "MAXIMUM", math(g, "ShaderNodeMath", "MULTIPLY", xyz.outputs[2], -1), 0.01)
+        uv = new("GeometryNodeInputNamedAttribute")
+        uv.data_type = "FLOAT_VECTOR"
+        link(g, gin.outputs["UV map"], uv.inputs["Name"])
+        part = new("ShaderNodeSeparateXYZ")
+        link(g, uv.outputs[0], part.inputs[0])
+        join = new("ShaderNodeCombineXYZ")
+        link(g, math(g, "ShaderNodeMath", "MULTIPLY", part.outputs[0], depth), join.inputs[0])
+        link(g, math(g, "ShaderNodeMath", "MULTIPLY", part.outputs[1], depth), join.inputs[1])
+        link(g, depth, join.inputs[2])
+        store = new("GeometryNodeStoreNamedAttribute")
+        store.data_type, store.domain = "FLOAT_VECTOR", "CORNER"
+        store.inputs["Name"].default_value = "ps1_uvw"
+        link(g, geo, store.inputs["Geometry"])
+        link(g, join.outputs[0], store.inputs["Value"])
+        geo = store.outputs[0]
+    link(g, geo, gout.inputs[0])
+    return g
+
+
+def fix_material(mat):
+    """No filtering, and in the affine mode uv * depth / depth, which removes the perspective correction."""
+    t = mat.node_tree
+    for tex in [n for n in t.nodes if n.type == "TEX_IMAGE"]:
+        tex.interpolation = "Closest"
+        if AFFINE and not tex.inputs["Vector"].is_linked:
+            at = t.nodes.new("ShaderNodeAttribute")
+            at.attribute_name = "ps1_uvw"
+            s, c = t.nodes.new("ShaderNodeSeparateXYZ"), t.nodes.new("ShaderNodeCombineXYZ")
+            link(t, at.outputs["Vector"], s.inputs[0])
+            for k in (0, 1):
+                link(t, math(t, "ShaderNodeMath", "DIVIDE", s.outputs[k], s.outputs[2]), c.inputs[k])
+            link(t, c.outputs[0], tex.inputs["Vector"])
+
+
+def dither():
+    """15-bit colour with the console's 4x4 table, in the compositor."""
+    table = ((-4, 0, -3, 1), (2, -2, 3, -1), (-3, 1, -4, 0), (3, -1, 2, -2))
+    img = bpy.data.images.new("PS1 dither", W, H, float_buffer=True, is_data=True)
+    img.pixels = [c for y in range(H) for x in range(W) for c in (*(table[(H - 1 - y) % 4][x % 4],) * 3, 1)]
+    img.pack()
+    scene.use_nodes = True
+    t = scene.node_tree
+    t.nodes.clear()
+    new, m = t.nodes.new, "CompositorNodeMath"
+    layer, pattern, out = new("CompositorNodeRLayers"), new("CompositorNodeImage"), new("CompositorNodeComposite")
+    pattern.image = img
+    to, back = new("CompositorNodeConvertColorSpace"), new("CompositorNodeConvertColorSpace")
+    to.from_color_space, to.to_color_space = "Linear Rec.709", "sRGB"
+    back.from_color_space, back.to_color_space = "sRGB", "Linear Rec.709"
+    split, d, join = new("CompositorNodeSeparateColor"), new("CompositorNodeSeparateColor"), new("CompositorNodeCombineColor")
+    link(t, layer.outputs["Image"], to.inputs[0])
+    link(t, to.outputs[0], split.inputs[0])
+    link(t, pattern.outputs["Image"], d.inputs[0])
+    for k in range(3):
+        v = math(t, m, "MULTIPLY", split.outputs[k], 255)
+        v = math(t, m, "FLOOR", math(t, m, "DIVIDE", math(t, m, "ADD", v, d.outputs[0]), 8))
+        v = math(t, m, "DIVIDE", math(t, m, "MINIMUM", math(t, m, "MAXIMUM", v, 0), 31), 31)
+        link(t, v, join.inputs[k])
+    link(t, join.outputs[0], back.inputs[0])
+    link(t, back.outputs[0], out.inputs[0])
+
+
+group = geometry_group()
+for ob in scene.objects:
+    if ob.type == "MESH":
+        if ob.data.uv_layers and "PS1 look" not in ob.modifiers:
+            mod = ob.modifiers.new("PS1 look", "NODES")
+            mod.node_group = group
+            mod[next(s.identifier for s in group.interface.items_tree if s.name == "UV map")] = ob.data.uv_layers.active.name
+for mat in bpy.data.materials:
+    if mat.use_nodes:
+        fix_material(mat)
+if DITHER:
+    dither()</code></pre>
+<div class="text">
+<h2>What it changes</h2>
+<div class="table"><table>
+<tr><th>Where</th><th>What</th></tr>
+<tr><td>Render settings</td><td>EEVEE, 320 x 240, filter size 0, Standard colours instead of AgX</td></tr>
+<tr><td>Each mesh with a UV map</td><td>A Geometry Nodes modifier called "PS1 look"</td></tr>
+<tr><td>Each image texture</td><td>Closest filtering, and new UVs for the warp</td></tr>
+<tr><td>Compositor</td><td>Replaced by the dither. Set <code>DITHER = False</code> if you already have nodes there</td></tr>
+</table></div>
+<p>To switch an effect off, change the line <code>SNAP, AFFINE, DITHER</code> at the top <em>before</em> you run it.</p>
+<p>The modifier is made for renders. If you export the model to a game engine, export it without the modifier: the engine has to do the snapping itself, for its own camera. The <a href="../godot-ps1-skybox/">Godot guide</a> has the shader for that.</p>
+<h2>In motion</h2>
+</div>
+<figure><video src="../img/wobble.mp4" poster="../img/wobble.png" width="640" height="480" controls loop muted playsinline aria-label="Slow camera move through the classroom: smooth on the left, shaking edges and dither on the right"></video><figcaption>The same camera move, before and after. Look at the desks and the frame of the blackboard.</figcaption></figure>
+<div class="text">
+<h2>How the vertex snap works</h2>
+<p>Blender's Geometry Nodes can read the active camera and its projection. The modifier sends each vertex to the screen, rounds it to a whole pixel, then sends it back into the scene. It's calculated again at every frame, so the walls shake as the camera moves. If you render at another size, change <code>W</code> and <code>H</code> so that the grid still matches the pixels.</p>
+<h2>How the warp works</h2>
+<p>A renderer divides by depth to keep textures straight. The script multiplies the UVs by the depth of each corner first, and divides again in the material. The two cancel out, and the texture is spread evenly over the triangle on screen, as on the console.</p>
+</div>
+<div class="pair">
+<figure><img src="../img/affine-off.png" width="320" height="140" alt="Tiled floor with straight lines"><figcaption>Normal render.</figcaption></figure>
+<figure><img src="../img/affine-on.png" width="320" height="140" alt="The same floor folded along the diagonal between its two triangles"><figcaption>Affine, on a single square: the fold is where its two triangles meet.</figcaption></figure>
+</div>
+<div class="text">
+<p>So <strong>cut large floors and walls into pieces of 1 or 2 metres</strong> (Edit Mode, right click, Subdivide). Developers did the same at the time. A triangle that passes behind the camera also goes wrong, and smaller pieces fix that too.</p>
+<h2>Make the scene fit the look</h2>
+<ul>
+<li><strong>Small textures.</strong> 64 to 128 px per 2 metres. A 2K texture with no filter only gives noise. The <a href="../texture-maker/">texture maker</a> shrinks a photo and removes its seam, and there are <a href="../free-psx-horror-textures/">12 free horror textures</a> here.</li>
+<li><strong>Few polygons, flat shading.</strong> 100 to 500 triangles for a prop.</li>
+<li><strong>A dithered sky.</strong> Put one of these <a href="../free-psx-skyboxes/">free skies</a> in an Environment Texture node, with Closest filtering. The script leaves the World alone.</li>
+<li><strong>Enlarge without blur.</strong> For a video, scale the 320 x 240 frames by 3 or 4 with nearest-neighbour filtering.</li>
+</ul>
+<h2>The classroom</h2>
+<p>The desks, the walls and the skeleton come from my <a href="https://noham677.gumroad.com/l/psx-school-kit">PSX School Kit</a> (57 models, $6.99). You can try the script on these <a href="../free-psx-props/">10 free props</a>, taken from the same kit and from a hospital one.</p>
+<p>The script is free for any project, with no credit. For the reasons behind each effect, see <a href="../ps1-look/">what makes a game look like PS1</a>.</p>
+</div>
+<script>
+{
+  const b = [...document.querySelectorAll(".steps button")], img = document.getElementById("shot"), cap = document.getElementById("cap");
+  let n = -1;
+  const go = i => {
+    n = (i + b.length) % b.length;
+    img.src = `../img/blender-${n}.png`; img.alt = `The scene at step ${n}: ${b[n].dataset.t}`;
+    b.forEach((x, k) => x.setAttribute("aria-pressed", k === n));
+    cap.textContent = b[n].dataset.t;
+  };
+  b.forEach((x, i) => { x.onclick = () => go(i); new Image().src = `../img/blender-${i}.png`; });
+  b[0].setAttribute("aria-pressed", true);
+  addEventListener("keydown", e => {
+    if (e.target.closest("pre") || e.ctrlKey || e.altKey || e.metaKey) return;
+    if (e.key === "ArrowRight") go(Math.max(n, 0) + 1);
+    if (e.key === "ArrowLeft") go(Math.max(n, 0) - 1);
+  });
+}
+</script>
+
+</main>
+<footer><div class="wrap">
+<p>Made by Noham677: <a href="https://noham677.itch.io">asset packs on itch.io</a>, <a href="https://noham677.gumroad.com">Gumroad</a>, <a href="https://bsky.app/profile/noham677.bsky.social">Bluesky</a>.</p>
+<p>No cookies and no trackers on these pages. The tools, the assets and the code were written with the help of an AI; no AI image, sound or 3D generator was used.</p>
+</div></footer>
+<script>
+document.querySelectorAll(".copy").forEach(b => b.onclick = async () => {
+  await navigator.clipboard.writeText(b.parentNode.nextElementSibling.textContent);
+  b.textContent = "Copied"; setTimeout(() => b.textContent = "Copy", 1500);
+});
+</script>
+</body>
+</html>

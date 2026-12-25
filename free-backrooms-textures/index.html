@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Free Backrooms textures, PS1 style: yellow wallpaper, damp carpet, ceiling tiles</title>
+<meta name="description" content="Free seamless Backrooms textures for Godot, Unity, Unreal and Blender: yellow wallpaper, damp carpet and ceiling tiles with lights, at 64, 128 and 256 px, plus an exit sign. Direct download, no account.">
+<link rel="canonical" href="https://noham677.github.io/psx-tools/free-backrooms-textures/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Free Backrooms textures, PS1 style: yellow wallpaper, damp carpet, ceiling tiles">
+<meta property="og:description" content="Free seamless Backrooms textures for Godot, Unity, Unreal and Blender: yellow wallpaper, damp carpet and ceiling tiles with lights, at 64, 128 and 256 px, plus an exit sign. Direct download, no account.">
+<meta property="og:url" content="https://noham677.github.io/psx-tools/free-backrooms-textures/">
+<meta property="og:image" content="https://noham677.github.io/psx-tools/img/og-backrooms.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#14152a">
+<link rel="icon" href="../img/icon.png">
+<link rel="stylesheet" href="../style.css">
+
+</head>
+<body>
+<nav><div class="wrap">
+<a href="../">PSX Skybox Maker</a>
+<a href="../texture-maker/">Texture maker</a>
+<a href="../ps1-look/">PS1 look</a>
+<a href="../godot-ps1-skybox/">Godot</a>
+<a href="../unity-ps1-skybox/">Unity</a>
+<a href="../blender-ps1-look/">Blender</a>
+<a href="../free-psx-skyboxes/">Free skyboxes</a>
+<a href="../free-psx-horror-textures/">Free textures</a>
+</div></nav>
+<main class="wrap">
+<h1>Free Backrooms textures, PS1 style</h1>
+<p class="lead text">The three surfaces you need for level 0: yellow wallpaper, damp carpet, ceiling tiles with a few lights on. And an exit sign, for hope.</p>
+<figure><img src="../img/room-backrooms.png" width="640" height="480" alt="Corridor with stained yellow walls, a brown carpet and ceiling tiles"><figcaption>All three in one corridor, at 320 x 240, with the 128 px versions.</figcaption></figure>
+<div class="trio">
+<figure><img src="../img/tex-backrooms_wallpaper.png" width="256" height="256" alt="Yellow striped wallpaper with stains, tiled twice each way"><figcaption>Wallpaper</figcaption></figure>
+<figure><img src="../img/tex-backrooms_carpet.png" width="256" height="256" alt="Brown-yellow carpet with dark damp patches, tiled twice each way"><figcaption>Carpet</figcaption></figure>
+<figure><img src="../img/tex-backrooms_ceiling.png" width="256" height="256" alt="Beige ceiling tiles, two of them lit, tiled twice each way"><figcaption>Ceiling</figcaption></figure>
+</div>
+<div class="text">
+<p><a class="cta" href="../files/psx-backrooms-free.zip" download>Download the textures (zip, 360 KB)</a></p>
+<p>No account and no e-mail. They repeat with no visible seam; the pictures above show each one twice in both directions.</p>
+<h2>What's in the zip</h2>
+<div class="table"><table>
+<tr><th>Folder</th><th>What it is</th></tr>
+<tr><td><code>128_psx</code>, <code>64_psx</code></td><td>PS1 versions: 16 colours for the three surfaces</td></tr>
+<tr><td><code>256</code></td><td>Full colour, if you want a softer look</td></tr>
+<tr><td><code>decals</code></td><td>The red exit sign, transparent background, same three sizes</td></tr>
+</table></div>
+<h2>Build a corridor that feels wrong</h2>
+<ul>
+<li><strong>One texture per 2 metres</strong> of wall, and a ceiling at 2.6 to 3 metres. A low, very regular ceiling does most of the work.</li>
+<li><strong>Light it flat.</strong> Put weak lights with no shadows under some of the lit tiles, then remove one or two. The dark gap is where players look.</li>
+<li><strong>Yellow fog, short distance.</strong> Pick it from the darkest part of the wallpaper, not black: the corridor then looks endless instead of unlit.</li>
+<li><strong>Break the pattern rarely.</strong> One stain, one missing tile, one exit sign that leads nowhere.</li>
+</ul>
+<p>Set the filter to <strong>nearest (point)</strong> and turn off mipmaps and compression. In Godot that's Texture Filter on the material; in Unity, Filter Mode on the texture. To add the wobble and the warped lines, see <a href="../ps1-look/">what makes a game look like PS1</a>.</p>
+<h2>Licence</h2>
+<p>Free for commercial and personal projects (games, films, prototypes), changed or not, with no credit. The one thing you can't do is sell or share the files themselves as a texture pack. They were drawn by code, and no AI image model was used.</p>
+<h2>More rooms</h2>
+<p>These come from <a href="https://noham677.itch.io/psx-horror-textures-2">PSX Horror Textures Vol. 2</a> ($2.99): poolrooms, asylum, morgue, sewers and a padded cell, 33 textures and 8 decals. The exit sign is from <a href="https://noham677.itch.io/psx-horror-signs">PSX Horror Signs</a>.</p>
+<p>There are also <a href="../free-psx-horror-textures/">12 free PS1 horror textures</a>, and the <a href="../texture-maker/">PSX Texture Maker</a> turns your own photo into a seamless one.</p>
+</div>
+
+</main>
+<footer><div class="wrap">
+<p>Made by Noham677: <a href="https://noham677.itch.io">asset packs on itch.io</a>, <a href="https://noham677.gumroad.com">Gumroad</a>, <a href="https://bsky.app/profile/noham677.bsky.social">Bluesky</a>.</p>
+<p>No cookies and no trackers on these pages. The tools, the assets and the code were written with the help of an AI; no AI image, sound or 3D generator was used.</p>
+</div></footer>
+<script>
+document.querySelectorAll(".copy").forEach(b => b.onclick = async () => {
+  await navigator.clipboard.writeText(b.parentNode.nextElementSibling.textContent);
+  b.textContent = "Copied"; setTimeout(() => b.textContent = "Copy", 1500);
+});
+</script>
+</body>
+</html>

@@ -30,11 +30,14 @@ nav a:first-child{color:var(--rose);margin-right:auto}
 .btn.plain{background:none;color:var(--rose);box-shadow:inset 0 0 0 2px var(--line)}
 .tool{width:100%;aspect-ratio:16/9;min-height:520px;border:2px solid var(--line);display:block;background:#05050c}
 figure{margin:24px 0}
-figure img{display:block;width:100%;max-width:640px;height:auto;image-rendering:pixelated;border:2px solid var(--line)}
+figure img,figure video{display:block;width:100%;max-width:640px;height:auto;image-rendering:pixelated;border:2px solid var(--line)}
 figcaption{color:var(--dim);font-size:15px;margin-top:8px}
 .pair{display:grid;grid-template-columns:1fr 1fr;gap:16px}
 .pair figure,.trio figure{margin:8px 0 24px}
 .trio{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.quad{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.quad figure{margin:0 0 8px}
+.sounds audio{width:100%;min-width:200px;height:36px;display:block}
 pre{position:relative;background:#0c0d1c;border:1px solid var(--line);padding:16px;overflow:auto;font:14px/1.5 Consolas,"SF Mono",Menlo,monospace;color:#e9dfe8;tab-size:4;margin:12px 0 20px}
 code{font:.9em Consolas,"SF Mono",Menlo,monospace;color:var(--cream);overflow-wrap:anywhere}
 pre code{font:inherit;color:inherit;overflow-wrap:normal}
@@ -48,7 +51,7 @@ th{color:var(--dim);font-weight:600}
 .note{border-left:4px solid var(--violet);padding:2px 0 2px 16px;margin:20px 0}
 .note p:last-child{margin:0}
 footer{border-top:1px solid var(--line);margin-top:72px;padding:28px 0 48px;color:var(--dim);font-size:15px}
-@media (max-width:640px){body{font-size:16px}h1{font-size:32px}.pair,.trio{grid-template-columns:1fr}.tool{height:86vh;aspect-ratio:auto}nav a:first-child{margin-right:0;width:100%}}
+@media (max-width:640px){body{font-size:16px}h1{font-size:32px}.pair,.trio{grid-template-columns:1fr}.quad{grid-template-columns:1fr 1fr}.sounds th:last-child,.sounds td:last-child{display:none}.tool{height:86vh;aspect-ratio:auto}nav a:first-child{margin-right:0;width:100%}}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 .steps .row{display:flex;gap:6px;max-width:640px;margin-bottom:10px}
 .cta{display:inline-block;padding:10px 18px;background:var(--rose);color:#211018;text-decoration:none;font-weight:600}

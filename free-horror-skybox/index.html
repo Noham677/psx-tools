@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Free horror skybox, PS1 style: a graveyard at day, dusk and night</title>
+<meta name="description" content="A free PSX-style horror skybox for Godot, Unity and Unreal: the same haunted graveyard at day, dusk and night, as dithered panoramas, cube faces and 4K. Direct download, free for commercial games.">
+<link rel="canonical" href="https://noham677.github.io/psx-tools/free-horror-skybox/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Free horror skybox, PS1 style: a graveyard at day, dusk and night">
+<meta property="og:description" content="A free PSX-style horror skybox for Godot, Unity and Unreal: the same haunted graveyard at day, dusk and night, as dithered panoramas, cube faces and 4K. Direct download, free for commercial games.">
+<meta property="og:url" content="https://noham677.github.io/psx-tools/free-horror-skybox/">
+<meta property="og:image" content="https://noham677.github.io/psx-tools/img/og-graveyard.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#14152a">
+<link rel="icon" href="../img/icon.png">
+<link rel="stylesheet" href="../style.css">
+
+</head>
+<body>
+<nav><div class="wrap">
+<a href="../">PSX Skybox Maker</a>
+<a href="../texture-maker/">Texture maker</a>
+<a href="../ps1-look/">PS1 look</a>
+<a href="../godot-ps1-skybox/">Godot</a>
+<a href="../unity-ps1-skybox/">Unity</a>
+<a href="../blender-ps1-look/">Blender</a>
+<a href="../free-psx-skyboxes/">Free skyboxes</a>
+<a href="../free-psx-horror-textures/">Free textures</a>
+</div></nav>
+<main class="wrap">
+<h1>Free horror skybox, PS1 style</h1>
+<p class="lead text">A graveyard and its chapel, all around the player, at three hours of the day. The graves never move, so you can fade from one sky to the next and see the chapel windows light up.</p>
+<div class="trio">
+<figure><img src="../img/graveyard-day.png" width="320" height="240" alt="Grey day over crooked graves, dead trees and a chapel"><figcaption>Day</figcaption></figure>
+<figure><img src="../img/graveyard-dusk.png" width="320" height="240" alt="The same graveyard with a yellow light behind the chapel"><figcaption>Dusk</figcaption></figure>
+<figure><img src="../img/graveyard-night.png" width="320" height="240" alt="The same graveyard under a green-black starry sky, chapel windows lit"><figcaption>Night</figcaption></figure>
+</div>
+<div class="text">
+<p><a class="cta" href="../files/psx-graveyard-free.zip" download>Download the graveyard (zip, 1.5 MB)</a></p>
+<p>No account and no e-mail. The pictures above are 320 x 240, with a 75° view and no filtering: what your player would see.</p>
+<h2>What's in the zip</h2>
+<div class="table"><table>
+<tr><th>File</th><th>Use it for</th></tr>
+<tr><td>3 panoramas, 1024 x 512, PNG, 64 colours</td><td>Godot's PanoramaSky, Unity's Skybox/Panoramic, a sky sphere in Unreal or Blender</td></tr>
+<tr><td>6 cube faces of 256 px per sky, PNG</td><td>Cubemaps, Unity's 6 Sided skybox, three.js</td></tr>
+<tr><td>3 panoramas, 4096 x 2048, JPG</td><td>The same graveyard without the PS1 look</td></tr>
+<tr><td>Day/night cycle, scripts</td><td>Fades between the three skies in Godot 4 and Unity</td></tr>
+</table></div>
+<h2>Make it scary</h2>
+<ul>
+<li><strong>Take the fog colour from the horizon</strong>, not from the top of the sky. The ground then melts into the picture and the player can't tell where your level stops. The <a href="../godot-ps1-skybox/">Godot</a> and <a href="../unity-ps1-skybox/">Unity</a> guides show how to keep the sky itself out of the fog.</li>
+<li><strong>Let night fall on an event</strong>, not on a clock: a door that closes, a key picked up. The <a href="../day-night-skybox/">day/night script</a> lets you set the hour yourself.</li>
+<li><strong>Turn the sky so that the chapel faces the way out.</strong> A lit window far away pulls the player without a marker.</li>
+</ul>
+<p>Use <strong>nearest (point) filtering</strong> and <strong>no texture compression</strong>, or the dither turns into mush.</p>
+<h2>Licence</h2>
+<p>Free for commercial and personal games, changed or not, with no credit. The one thing you can't do is sell or share the sky files themselves as an asset pack. The graveyard was drawn by code, and no AI image model was used.</p>
+<h2>More horror skies</h2>
+<p>Seven more places at day, dusk and night (a mansion, a dead forest, a silent town, an old factory, power lines, a carnival, a ruined city) are in <a href="https://noham677.itch.io/psx-horror-skyboxes-3">PSX Horror Skyboxes Vol. 3</a>, $3.99.</p>
+<p>For the inside of your haunted place, there are <a href="../free-psx-horror-textures/">free PS1 horror textures</a>. And here are <a href="../free-psx-skyboxes/">11 more free skies</a>, with a blood moon among them.</p>
+</div>
+
+</main>
+<footer><div class="wrap">
+<p>Made by Noham677: <a href="https://noham677.itch.io">asset packs on itch.io</a>, <a href="https://noham677.gumroad.com">Gumroad</a>, <a href="https://bsky.app/profile/noham677.bsky.social">Bluesky</a>.</p>
+<p>No cookies and no trackers on these pages. The tools, the assets and the code were written with the help of an AI; no AI image, sound or 3D generator was used.</p>
+</div></footer>
+<script>
+document.querySelectorAll(".copy").forEach(b => b.onclick = async () => {
+  await navigator.clipboard.writeText(b.parentNode.nextElementSibling.textContent);
+  b.textContent = "Copied"; setTimeout(() => b.textContent = "Copy", 1500);
+});
+</script>
+</body>
+</html>
