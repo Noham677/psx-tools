@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Six Cameras: free security camera horror game in your browser</title>
+<meta name="description" content="Watch six security cameras until 6 AM and click everything that has changed. A free PS1-style anomaly horror game for computer and phone: 9 nights, a new shift every day, no account and no download.">
+<link rel="canonical" href="https://noham677.github.io/psx-tools/six-cameras/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Six Cameras: free security camera horror game in your browser">
+<meta property="og:description" content="Watch six security cameras until 6 AM and click everything that has changed. A free PS1-style anomaly horror game for computer and phone: 9 nights, a new shift every day, no account and no download.">
+<meta property="og:url" content="https://noham677.github.io/psx-tools/six-cameras/">
+<meta property="og:image" content="https://noham677.github.io/psx-tools/img/og-six-cameras.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#14152a">
+<link rel="icon" href="../img/icon.png">
+<link rel="stylesheet" href="../style.css">
+
+</head>
+<body>
+<nav><div class="wrap">
+<a href="../">PSX Skybox Maker</a>
+<a href="../texture-maker/">Texture maker</a>
+<a href="../model-maker/">Model maker</a>
+<a href="../ps1-look/">PS1 look</a>
+<a href="../godot-ps1-skybox/">Godot</a>
+<a href="../unity-ps1-skybox/">Unity</a>
+<a href="../blender-ps1-look/">Blender</a>
+<a href="../free-psx-skyboxes/">Free skyboxes</a>
+<a href="../free-psx-horror-textures/">Free textures</a>
+</div></nav>
+<main class="wrap">
+<h1>Six Cameras</h1>
+<p class="lead text">You are the night guard of an empty building. Things move when nobody looks. Click everything that has changed, and last until 6 AM.</p>
+<div class="game" id="game"><button type="button" class="btn" id="play">Play in the page</button><a class="btn" href="../play/six-cameras/">Play in a full window</a></div>
+<p>Free, no account, no download. It works with a mouse and on a phone: open it in a full window there. About 17 MB to load, once. There are jump scares.</p>
+<script>
+document.getElementById("play").onclick = () => {
+  const f = document.createElement("iframe");
+  f.src = "../play/six-cameras/"; f.title = "Six Cameras"; f.allow = "autoplay; fullscreen";
+  document.getElementById("game").replaceChildren(f); f.focus();
+};
+</script>
+<div class="text">
+<h2>How to play</h2>
+<ul>
+<li><strong>Look first.</strong> A night begins with everything in its place. Go through the six rooms and remember them.</li>
+<li><strong>Click what has changed.</strong> A chair is missing, a door is open, a wheelchair floats above the floor. If you click something that is normal, you lose a little control.</li>
+<li><strong>Don't let changes pile up.</strong> The control bar drops faster when several things are wrong at once. At zero, the shift is over.</li>
+<li><strong>Somebody is in the building.</strong> It walks from camera 6 to camera 1, and your desk comes after camera 1. Find it and click it: the light sends it away.</li>
+<li><strong>Not sure?</strong> The file photo shows the room as it was. You have three or four a night.</li>
+</ul>
+<p>Keys 1 to 6 change the camera and P pauses. Your progress stays in your browser.</p>
+<h2>What's in it</h2>
+<p>Nine nights in a hospital, a hotel and a school, six rooms each. "Today's shift" is a new night every day, the same for everybody, and "Overtime" goes on until you lose. A night lasts two to three and a half minutes.</p>
+<div class="trio">
+<figure><img src="../img/six-hotel.png" width="640" height="360" loading="lazy" alt="A porcelain doll stands on the patterned carpet of a red hotel corridor, seen by a security camera"><figcaption>The hotel, cameras 1 to 6</figcaption></figure>
+<figure><img src="../img/six-hospital.png" width="640" height="360" loading="lazy" alt="A tiled morgue with open drawers, and somebody standing next to a table"><figcaption>The hospital morgue</figcaption></figure>
+<figure><img src="../img/six-school.png" width="640" height="360" loading="lazy" alt="A school gym with a wooden floor, a skeleton standing at the back"><figcaption>The school gym</figcaption></figure>
+</div>
+<h2>Make a game like this one</h2>
+<p>Every room is built from asset packs that you can use in your own game, in Godot, Unity, Unreal or Blender:</p>
+<ul>
+<li><a href="https://noham677.gumroad.com/l/psx-hospital-props">PSX Hospital Props</a>, <a href="https://noham677.gumroad.com/l/psx-hotel-kit">PSX Hotel Kit</a> and <a href="https://noham677.gumroad.com/l/psx-school-kit">PSX Abandoned School Kit</a>: the furniture</li>
+<li><a href="https://noham677.itch.io/psx-horror-textures-2">PSX Horror Textures Vol. 2</a> and <a href="https://noham677.gumroad.com/l/psx-hotel-textures">PSX Hotel Textures</a>: walls, floors and ceilings</li>
+<li>To start for free: <a href="../free-psx-props/">10 props</a>, <a href="../free-psx-horror-textures/">12 textures</a>, <a href="../free-horror-sounds/">8 sounds</a> and a <a href="../godot-ps1-starter/">Godot project with the PS1 look</a></li>
+</ul>
+<h2>Another one</h2>
+<p><a href="https://noham677.itch.io/eighth-period">Eighth Period</a> is a walk through the same school hall, again and again. If something is wrong, turn back. Also free, also in your browser.</p>
+</div>
+
+</main>
+<footer><div class="wrap">
+<p>Made by Noham677: <a href="https://noham677.itch.io">asset packs on itch.io</a>, <a href="https://noham677.gumroad.com">Gumroad</a>, <a href="https://bsky.app/profile/noham677.bsky.social">Bluesky</a>.</p>
+<p>No cookies and no trackers on these pages. The tools, the assets and the code were written with the help of an AI; no AI image, sound or 3D generator was used.</p>
+</div></footer>
+<script>
+document.querySelectorAll(".copy").forEach(b => b.onclick = async () => {
+  await navigator.clipboard.writeText(b.parentNode.nextElementSibling.textContent);
+  b.textContent = "Copied"; setTimeout(() => b.textContent = "Copy", 1500);
+});
+</script>
+</body>
+</html>
