@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Haunted Dollhouse Sort: free spooky sorting game in your browser</title>
+<meta name="description" content="Put three of the same toy on one shelf, clear the cabinet and furnish a haunted dollhouse, room by room. A free PS1-style sorting game for computer and phone, no account and no download.">
+<link rel="canonical" href="https://noham677.github.io/psx-tools/haunted-dollhouse-sort/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Haunted Dollhouse Sort: free spooky sorting game in your browser">
+<meta property="og:description" content="Put three of the same toy on one shelf, clear the cabinet and furnish a haunted dollhouse, room by room. A free PS1-style sorting game for computer and phone, no account and no download.">
+<meta property="og:url" content="https://noham677.github.io/psx-tools/haunted-dollhouse-sort/">
+<meta property="og:image" content="https://noham677.github.io/psx-tools/img/og-dollhouse.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#14152a">
+<link rel="icon" href="../img/icon.png">
+<link rel="stylesheet" href="../style.css">
+
+</head>
+<body>
+<nav><div class="wrap">
+<a href="../">PSX Skybox Maker</a>
+<a href="../texture-maker/">Texture maker</a>
+<a href="../model-maker/">Model maker</a>
+<a href="../ps1-look/">PS1 look</a>
+<a href="../godot-ps1-skybox/">Godot</a>
+<a href="../unity-ps1-skybox/">Unity</a>
+<a href="../blender-ps1-look/">Blender</a>
+<a href="../free-psx-skyboxes/">Free skyboxes</a>
+<a href="../free-psx-horror-textures/">Free textures</a>
+</div></nav>
+<main class="wrap">
+<h1>Haunted Dollhouse Sort</h1>
+<p class="lead text">Three of the same toy on one shelf, and they are gone. Every level you win brings a piece of furniture into the dollhouse. When a room is ready, somebody moves in.</p>
+<div class="game" id="game" style="background-image:url(../img/dollhouse.jpg)"><button type="button" class="btn" id="play">Play in the page</button><a class="btn" href="../play/haunted-dollhouse-sort/">Play in a full window</a></div>
+<p>Free, no account, no download. It works with a mouse and on a phone, held up or sideways: open it in a full window there. About 17 MB to load, once.</p>
+<script>
+document.getElementById("play").onclick = () => {
+  const f = document.createElement("iframe");
+  f.src = "../play/haunted-dollhouse-sort/"; f.title = "Haunted Dollhouse Sort"; f.allow = "autoplay; fullscreen";
+  document.getElementById("game").replaceChildren(f); f.focus();
+};
+</script>
+<div class="text">
+<h2>How to play</h2>
+<ul>
+<li><strong>Move a toy.</strong> Drag it to a free place, or touch the toy and then the place.</li>
+<li><strong>Make a trio.</strong> Three of the same on one shelf disappear. When a shelf is empty, the row behind it comes forward.</li>
+<li><strong>Open the boards.</strong> A nailed shelf shows a number: clear that many trios and the boards fall.</li>
+<li><strong>Watch the doll.</strong> From level 8, a porcelain doll sits on the cabinet. When you wait too long, it swaps two toys.</li>
+<li><strong>Stuck?</strong> The magnet makes a trio for you, the shuffle mixes the front row, and the clock gives you 30 more seconds.</li>
+</ul>
+<p>Your progress stays in your browser. There are 200 prepared levels, then the game goes on by itself. A solver has checked that each of the 200 can be won.</p>
+<h2>What's in it</h2>
+<div class="trio">
+<figure><img src="../img/doll-shelf.png" width="640" height="360" loading="lazy" alt="A wooden cabinet full of small objects: basketballs, lamps, typewriters and telephones, with a porcelain doll on top"><figcaption>Level 13, with a nailed shelf</figcaption></figure>
+<figure><img src="../img/doll-room.png" width="640" height="360" loading="lazy" alt="A green hotel room in a dollhouse, with a bed, an armchair and a pale girl with long black hair"><figcaption>A finished room, and its guest</figcaption></figure>
+<figure><img src="../img/doll-house.png" width="640" height="360" loading="lazy" alt="A three-storey wooden dollhouse at night, with four furnished rooms"><figcaption>The house at level 40</figcaption></figure>
+</div>
+<h2>Make a game like this one</h2>
+<p>The toys and the furniture come from asset packs that you can use in your own game, in Godot, Unity, Unreal or Blender:</p>
+<ul>
+<li><a href="https://noham677.gumroad.com/l/psx-hotel-kit">PSX Hotel Kit</a>, <a href="https://noham677.gumroad.com/l/psx-hospital-props">PSX Hospital Props</a> and <a href="https://noham677.gumroad.com/l/psx-school-kit">PSX Abandoned School Kit</a>: every object on the shelves</li>
+<li><a href="https://noham677.gumroad.com/l/psx-horror-monsters">PSX Horror Monsters</a>: the guests, rigged and animated</li>
+<li>To start for free: <a href="../free-psx-props/">10 props</a>, <a href="../free-psx-monster/">one monster</a> and a <a href="../godot-ps1-starter/">Godot project with the PS1 look</a></li>
+</ul>
+<h2>Two more</h2>
+<p><a href="../six-cameras/">Six Cameras</a> puts you at a guard's desk until 6 AM. <a href="https://noham677.itch.io/eighth-period">Eighth Period</a> is a walk through the same school hall, again and again. Both are free and run in your browser.</p>
+</div>
+
+</main>
+<footer><div class="wrap">
+<p>Made by Noham677: <a href="https://noham677.itch.io">asset packs on itch.io</a>, <a href="https://noham677.gumroad.com">Gumroad</a>, <a href="https://bsky.app/profile/noham677.bsky.social">Bluesky</a>.</p>
+<p>No cookies and no trackers on these pages. The tools, the assets and the code were written with the help of an AI; no AI image, sound or 3D generator was used.</p>
+</div></footer>
+<script>
+document.querySelectorAll(".copy").forEach(b => b.onclick = async () => {
+  await navigator.clipboard.writeText(b.parentNode.nextElementSibling.textContent);
+  b.textContent = "Copied"; setTimeout(() => b.textContent = "Copy", 1500);
+});
+</script>
+</body>
+</html>
