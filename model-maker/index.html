@@ -50,7 +50,7 @@
 <h2>What the tool does to your model</h2>
 <ul>
 <li><strong>It removes triangles.</strong> Edges are collapsed one by one, starting with those that change the shape the least. A flat wall loses its extra triangles first, and a nose goes last.</li>
-<li><strong>It keeps what's attached to the points.</strong> A point always moves onto a neighbour that already exists, so texture coordinates, bone weights and shape keys stay correct. That's why the animations still play.</li>
+<li><strong>It keeps what's attached to the points.</strong> A point always moves onto a neighbour that already exists, so texture coordinates, bone weights and shape keys stay correct. That's why the animations still play. Tested on 8 rigged monsters at half and a quarter of their triangles: same bones, same clips, and they walk the same way in Godot 4.8.</li>
 <li><strong>It protects the seams.</strong> The lines where the texture is cut only shrink along themselves, unless your number is too low for that.</li>
 <li><strong>It shrinks the textures.</strong> 128 px and 16 colours to start with, picked for your model and mixed with a 4x4 ordered dither. The empty areas between the pieces are filled first, so no black line shows up on the seams.</li>
 <li><strong>It drops the modern maps.</strong> Normal, metal, roughness and occlusion maps go, because the console had none of them. Colour and emission stay.</li>
@@ -77,6 +77,7 @@
 <li><strong>Remove the tiny parts.</strong> Screws, stitches and buttons cost at least 4 triangles each. Under 300 triangles, "Tiny parts: Remove under 6%" gives them back to the big shapes.</li>
 <li><strong>Try flat shading</strong> on rocks, furniture and robots. Keep it off for skin and cloth.</li>
 <li><strong>The vertex grid</strong> moves every point onto a coarse 3D grid. 128 steps make straight edges slightly wrong, like many old models. The shaking you know from PS1 games is something else: it happens on screen, and a <a href="../ps1-look/">shader</a> does it.</li>
+<li><strong>Watch layered clothes.</strong> An apron over a skirt or hair over a face are two thin layers. With too few triangles, the one below can poke through. Raise the number a little, or delete the hidden faces in Blender first.</li>
 <li><strong>Raise the contrast</strong> a little if the texture looks grey after the reduction.</li>
 </ul>
 
