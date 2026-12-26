@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Day/night sky for Godot 4: free add-on with 3 PS1-style places</title>
+<meta name="description" content="A free Godot 4 add-on: drop a scene in your level and the sky goes from day to dusk to night, the fog and the light follow, and the lamps come on by themselves. Three PS1-style places included. Try it in your browser.">
+<link rel="canonical" href="https://noham677.github.io/psx-tools/godot-day-night-sky/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Day/night sky for Godot 4: free add-on with 3 PS1-style places">
+<meta property="og:description" content="A free Godot 4 add-on: drop a scene in your level and the sky goes from day to dusk to night, the fog and the light follow, and the lamps come on by themselves. Three PS1-style places included. Try it in your browser.">
+<meta property="og:url" content="https://noham677.github.io/psx-tools/godot-day-night-sky/">
+<meta property="og:image" content="https://noham677.github.io/psx-tools/img/og-addon.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#14152a">
+<link rel="icon" href="../img/icon.png">
+<link rel="stylesheet" href="../style.css">
+
+</head>
+<body>
+<nav><div class="wrap">
+<a href="../">PSX Skybox Maker</a>
+<a href="../texture-maker/">Texture maker</a>
+<a href="../model-maker/">Model maker</a>
+<a href="../ps1-look/">PS1 look</a>
+<a href="../godot-ps1-skybox/">Godot</a>
+<a href="../unity-ps1-skybox/">Unity</a>
+<a href="../blender-ps1-look/">Blender</a>
+<a href="../free-psx-skyboxes/">Free skyboxes</a>
+<a href="../free-psx-horror-textures/">Free textures</a>
+</div></nav>
+<main class="wrap">
+<h1>Day/night sky for Godot 4</h1>
+<p class="lead text">Drop one scene in your level. The sky goes from day to dusk to night, the fog and the light follow it, and the lamps come on by themselves.</p>
+<div class="game" id="game" style="background-image:url(../img/addon-demo.jpg)"><button type="button" class="btn" id="play">Try the demo here</button><a class="btn" href="../play/day-night-sky/">Open it in a full window</a></div>
+<p>Move the slider to change the hour, drag the picture to look around. About 10 MB to load, once.</p>
+<script>
+document.getElementById("play").onclick = () => {
+  const f = document.createElement("iframe");
+  f.src = "../play/day-night-sky/"; f.title = "Day/night sky demo"; f.allow = "fullscreen";
+  document.getElementById("game").replaceChildren(f); f.focus();
+};
+</script>
+<div class="text">
+<p><a class="cta" href="../files/psx-day-night-sky.zip" download>Download the add-on (zip, 627 KB)</a></p>
+<p>No account and no e-mail. The zip is a small Godot project: open it to see the demo, or copy its <code>addons</code> folder into your own project.</p>
+</div>
+<div class="trio">
+<figure><img src="../img/addon-graveyard.png" width="640" height="360" loading="lazy" alt="The same graveyard cut in three: a grey day, an orange dusk and a green night with lit street lamps"><figcaption>Graveyard</figcaption></figure>
+<figure><img src="../img/addon-mountains.png" width="640" height="360" loading="lazy" alt="Mountains cut in three: a blue day, a purple dusk and a starry night with lit street lamps"><figcaption>Mountains</figcaption></figure>
+<figure><img src="../img/addon-city.png" width="640" height="360" loading="lazy" alt="A cyberpunk city cut in three: a grey day, a violet dusk and a neon night with lit street lamps"><figcaption>City rooftops</figcaption></figure>
+</div>
+<div class="text">
+<h2>Install it</h2>
+<ol>
+<li>Copy <code>addons/psx_day_night_sky</code> into your project. There is no plugin to enable.</li>
+<li>Drag <code>graveyard.tscn</code>, <code>alpine.tscn</code> or <code>city_rooftops.tscn</code> into your level. Remove your own WorldEnvironment first, because Godot only uses one.</li>
+<li>Press play. In the Inspector, <strong>Hour</strong> is the time of day and <strong>Minutes Per Day</strong> is the speed of the clock. 0 stops it.</li>
+</ol>
+<h2>Lamps that come on at night</h2>
+<p>Add a Node3D, attach <code>night_light.gd</code>, and put your light and its bulb under it. It finds the sky by itself, flickers like an old neon tube at nightfall, and goes off in the morning.</p>
+<h2>From your own code</h2>
+<ul>
+<li><code>$DayNightSky.hour += 1.5</code> moves the time. A good trick for horror: stop the clock, and only move it when the player finds something important.</li>
+<li><code>$DayNightSky.night_started.connect(...)</code> tells you when it gets dark, and <code>night_ended</code> when it's over.</li>
+<li><code>$DayNightSky.is_night()</code> answers yes or no at any time.</li>
+</ul>
+<h2>Your own skies</h2>
+<p>Put any three panoramas of one place in <strong>Day</strong>, <strong>Dusk</strong> and <strong>Night</strong>. The free <a href="../">skybox maker</a> turns a normal 360 picture into a PS1-style one. The <a href="../day-night-skybox/">day/night guide</a> explains how the blend works, and has the same script for Unity.</p>
+<p>Want more places? Each of these packs has more places in day, dusk and night, and they work with this node: <a href="https://noham677.itch.io/psx-horror-skyboxes-3">Horror Skyboxes Vol. 3</a> (8 haunted places, $3.99), <a href="https://noham677.itch.io/psx-cyberpunk-skyboxes">Cyberpunk Skyboxes</a> ($4.99) and <a href="https://noham677.itch.io/psx-nature-skyboxes">Nature Skyboxes</a> ($2.99).</p>
+<h2>Good to know</h2>
+<ul>
+<li>Tested in Godot 4.8 on a PC with the Compatibility, Mobile and Forward+ renderers, and in a browser. I haven't tried older versions.</li>
+<li>If you own one of my sky packs, don't copy its <code>day_night_cycle</code> folder too: the node has the same name. The add-on's version works with the skies of every pack.</li>
+</ul>
+<h2>Licence</h2>
+<p>The code and the scenes are under the MIT licence. The pictures are free in any project, free or paid, with no credit. Just don't sell or share them on their own or in an asset pack.</p>
+</div>
+
+</main>
+<footer><div class="wrap">
+<p>Made by Noham677: <a href="https://noham677.itch.io">asset packs on itch.io</a>, <a href="https://noham677.gumroad.com">Gumroad</a>, <a href="https://bsky.app/profile/noham677.bsky.social">Bluesky</a>.</p>
+<p>No cookies and no trackers on these pages. The tools, the assets and the code were written with the help of an AI; no AI image, sound or 3D generator was used.</p>
+</div></footer>
+<script>
+document.querySelectorAll(".copy").forEach(b => b.onclick = async () => {
+  await navigator.clipboard.writeText(b.parentNode.nextElementSibling.textContent);
+  b.textContent = "Copied"; setTimeout(() => b.textContent = "Copy", 1500);
+});
+</script>
+</body>
+</html>

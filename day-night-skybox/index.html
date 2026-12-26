@@ -38,6 +38,7 @@
 <h2>Why three pictures and not one</h2>
 <p>You can fake a night by darkening a day sky, but the windows don't light up, the stars don't come out and the sun is still there. With one picture per time of day, each one is right, and the only job left is to blend them. A mix of two dithered pictures stays dithered, so it still looks like a console sky.</p>
 <p>The three pictures must show the same place from the same point: same hills, same buildings. If the skyline moves between two of them, you'll see it double during the fade.</p>
+<p>In a hurry? The <a href="../godot-day-night-sky/">Godot add-on</a> has all of this ready to drop in a scene, with three places and a demo that runs in the page.</p>
 <h2>What you need</h2>
 <ul>
 <li>Three panoramas (2:1) of one place: day, dusk and night. Any size works, as long as the three are the same.</li>
@@ -59,6 +60,9 @@ class_name DayNightSky
 extends WorldEnvironment
 ## Day/night cycle for skies that come as day, dusk and night (Godot 4).
 ## 1. Add this script to a WorldEnvironment node.  2. Drop the 3 panoramas of one place in Day, Dusk and Night.  3. Press play.
+
+signal night_started  ## The sky turns dark: switch the lamps on, wake the monsters up.
+signal night_ended
 
 @export var day: Texture2D: set = _set_day
 @export var dusk: Texture2D: set = _set_dusk
@@ -86,6 +90,7 @@ const NIGHT_STARTS := 20.0
 
 var _material := ShaderMaterial.new()
 var _horizon: Array[Color] = [Color.GRAY, Color.GRAY, Color.BLACK]
+var _was_night := false
 
 
 func _ready() -&gt; void:
@@ -103,6 +108,7 @@ func _ready() -&gt; void:
 	_set_dusk(dusk)
 	_set_night(night)
 	_set_dither(dither_fade)
+	_was_night = is_night()
 	_apply()
 
 
@@ -136,6 +142,9 @@ func _apply() -&gt; void:
 	_material.set_shader_parameter("phase", p)
 	if environment == null:
 		return
+	if is_node_ready() and is_night() != _was_night:
+		_was_night = not _was_night
+		(night_started if _was_night else night_ended).emit()
 	var i := 0 if p &lt; 1.0 else 1
 	var k := p - i
 	if drive_fog_and_ambient:
