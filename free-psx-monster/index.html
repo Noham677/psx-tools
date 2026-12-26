@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Free animated PS1-style horror monster: 7 clips (GLB, FBX)</title>
+<meta name="description" content="A free low poly PSX monster, rigged and animated: idle, walk, run, attack, scream, hit and death. 910 triangles, GLB and FBX for Godot, Unity, Unreal and Blender. Free for commercial games.">
+<link rel="canonical" href="https://noham677.github.io/psx-tools/free-psx-monster/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Free animated PS1-style horror monster: 7 clips (GLB, FBX)">
+<meta property="og:description" content="A free low poly PSX monster, rigged and animated: idle, walk, run, attack, scream, hit and death. 910 triangles, GLB and FBX for Godot, Unity, Unreal and Blender. Free for commercial games.">
+<meta property="og:url" content="https://noham677.github.io/psx-tools/free-psx-monster/">
+<meta property="og:image" content="https://noham677.github.io/psx-tools/img/og-monster.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#14152a">
+<link rel="icon" href="../img/icon.png">
+<link rel="stylesheet" href="../style.css">
+
+</head>
+<body>
+<nav><div class="wrap">
+<a href="../">PSX Skybox Maker</a>
+<a href="../texture-maker/">Texture maker</a>
+<a href="../model-maker/">Model maker</a>
+<a href="../ps1-look/">PS1 look</a>
+<a href="../godot-ps1-skybox/">Godot</a>
+<a href="../unity-ps1-skybox/">Unity</a>
+<a href="../blender-ps1-look/">Blender</a>
+<a href="../free-psx-skyboxes/">Free skyboxes</a>
+<a href="../free-psx-horror-textures/">Free textures</a>
+</div></nav>
+<main class="wrap">
+<h1>A free animated PS1-style monster</h1>
+<p class="lead text">The Crawler walks on four thin limbs with its head upside down. 910 triangles, 13 bones and 7 clips, ready for a dark corridor.</p>
+<div class="quad">
+<figure><img src="../img/prop-crawler_idle.webp" width="256" height="192" alt="idle, 2.2 s, loop, PS1-style 3D model"><figcaption>idle, 2.2 s, loop</figcaption></figure>
+<figure><img src="../img/prop-crawler_walk.webp" width="256" height="192" alt="walk, 1.5 s, loop, PS1-style 3D model"><figcaption>walk, 1.5 s, loop</figcaption></figure>
+<figure><img src="../img/prop-crawler_run.webp" width="256" height="192" alt="run, 0.6 s, loop, PS1-style 3D model"><figcaption>run, 0.6 s, loop</figcaption></figure>
+<figure><img src="../img/prop-crawler_attack.webp" width="256" height="192" alt="attack, 0.9 s, PS1-style 3D model"><figcaption>attack, 0.9 s</figcaption></figure>
+<figure><img src="../img/prop-crawler_scream.webp" width="256" height="192" alt="scream, 1.6 s, PS1-style 3D model"><figcaption>scream, 1.6 s</figcaption></figure>
+<figure><img src="../img/prop-crawler_hit.webp" width="256" height="192" alt="hit, 0.5 s, PS1-style 3D model"><figcaption>hit, 0.5 s</figcaption></figure>
+<figure><img src="../img/prop-crawler_death.webp" width="256" height="192" alt="death, 1.7 s, PS1-style 3D model"><figcaption>death, 1.7 s</figcaption></figure>
+</div>
+<div class="text">
+<p><a class="cta" href="../files/psx-horror-monsters-free-sampler.zip" download>Download the monster (zip, 1.2 MB)</a></p>
+<p>No account and no e-mail. The room in the pictures isn't in the download, it comes from my <a href="https://noham677.gumroad.com/l/psx-hospital-props">hospital kit</a>.</p>
+<h2>Import it</h2>
+<ul>
+<li><strong>Godot 4:</strong> drop <code>crawler.glb</code> into the project. The clips arrive in an AnimationPlayer as <code>idle</code>, <code>walk</code>, <code>run</code>, <code>attack</code>, <code>scream</code>, <code>hit</code> and <code>death</code>, and the first three loop. Set the texture filter of the material to Nearest.</li>
+<li><strong>Unity:</strong> use <code>crawler.fbx</code> and <code>monsters_atlas.png</code>. Rig type Generic, Loop Time on for idle, walk and run, texture on Point with no mipmaps, material on Cutout.</li>
+<li><strong>Blender:</strong> import the GLB. Each clip is an action.</li>
+<li><strong>Unreal:</strong> the FBX and the GLB should both work, but I haven't tested them there.</li>
+</ul>
+<h2>Make it chase the player</h2>
+<p>The clips stay in place, so your code moves the monster. At these speeds its hands and feet don't slide:</p>
+<div class="table"><table>
+<tr><th>Clip</th><th>Speed</th></tr>
+<tr><td>walk</td><td>0.39 m/s</td></tr>
+<tr><td>run</td><td>1.81 m/s</td></tr>
+</table></div>
+<p>A few lines are enough to try it in Godot 4. Put this script on a Node3D with the monster inside:</p>
+<div class="file"><span>crawler_chase.gd</span><button class="copy" type="button">Copy</button></div>
+<pre tabindex="0"><code class="gdscript">extends Node3D
+## Goes to the player, runs when it is close, then attacks.
+
+@export var player: Node3D
+@onready var anim: AnimationPlayer = find_child("AnimationPlayer", true, false)
+
+
+func _physics_process(delta: float) -&gt; void:
+	if anim.current_animation == "attack":
+		return                                  # let the attack finish
+	var to := player.global_position - global_position
+	to.y = 0.0
+	if to.length() &lt; 1.2:
+		anim.play("attack", 0.1)
+		return
+	var speed := 1.81 if to.length() &lt; 6.0 else 0.39
+	anim.play("run" if speed &gt; 1.0 else "walk", 0.2)
+	rotation.y = lerp_angle(rotation.y, atan2(to.x, to.z), 5.0 * delta)
+	global_position += to.normalized() * speed * delta</code></pre>
+<p>It goes straight at the player and through the walls. In a real level, put a NavigationAgent3D in charge of the direction.</p>
+<h2>Good to know</h2>
+<ul>
+<li>Each part follows one bone, as on the first PlayStation. The joints are hard on purpose.</li>
+<li>The rig isn't a humanoid rig: clips made for other characters don't fit.</li>
+<li>The soft shading is stored in the vertex colours. Multiply them with the texture to see it.</li>
+</ul>
+<h2>Licence</h2>
+<p>Free for commercial and personal projects, changed or not, with no credit. The one thing you can't do is sell or share the files themselves as an asset pack. The model, its texture and its clips were made by code, and no AI image, 3D or animation generator was used.</p>
+<h2>Seven more monsters</h2>
+<p>The Crawler comes from <a href="https://noham677.gumroad.com/l/psx-horror-monsters">PSX Horror Monsters</a>, $9.99: 8 monsters and 59 clips, a Unity package with prefabs, a Godot 4 project and the Blender file. There's a caretaker with a cleaver, a nurse with a neck that is too long, a hound, a doll on six wooden legs and a mannequin that moves when you look away.</p>
+<p>It needs somewhere to live: take the <a href="../free-psx-props/">10 free props</a>, the <a href="../free-psx-horror-textures/">12 free textures</a> and the <a href="../free-horror-sounds/">8 free sounds</a>.</p>
+</div>
+
+</main>
+<footer><div class="wrap">
+<p>Made by Noham677: <a href="https://noham677.itch.io">asset packs on itch.io</a>, <a href="https://noham677.gumroad.com">Gumroad</a>, <a href="https://bsky.app/profile/noham677.bsky.social">Bluesky</a>.</p>
+<p>No cookies and no trackers on these pages. The tools, the assets and the code were written with the help of an AI; no AI image, sound or 3D generator was used.</p>
+</div></footer>
+<script>
+document.querySelectorAll(".copy").forEach(b => b.onclick = async () => {
+  await navigator.clipboard.writeText(b.parentNode.nextElementSibling.textContent);
+  b.textContent = "Copied"; setTimeout(() => b.textContent = "Copy", 1500);
+});
+</script>
+</body>
+</html>
