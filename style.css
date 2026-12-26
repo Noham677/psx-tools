@@ -83,3 +83,22 @@ footer{border-top:1px solid var(--line);margin-top:72px;padding:28px 0 48px;colo
 .sky [aria-pressed=true],[class^=sky-] [aria-pressed=true]{color:#211018;background:var(--rose);border-color:var(--rose);position:relative}
 .dim{color:var(--dim);font-size:15px}
 @media (max-width:640px){.sky canvas{aspect-ratio:3/4}.sky .sky-hint{top:10px;bottom:auto;left:0;right:0;text-align:center}.sky-times{width:100%}.sky-times button{flex:1}.sky-bar .btn{flex:1;text-align:center}}
+/* Convertisseur panorama -> cubemap */
+.sky.cube canvas{image-rendering:auto;aspect-ratio:2/1}
+.sky.cube.over{border-color:var(--rose)}
+.cube-tags span{position:absolute;transform:translate(-50%,-50%);padding:2px 8px;background:#14152acc;color:var(--cream);font:16px/1.5 "Retro Pixel",sans-serif;pointer-events:none}
+.cube-tags{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.cube-say{margin:10px 0 0;color:var(--dim);font-size:15px;min-height:1.6em}
+.cube-check{display:flex;align-items:center;gap:8px;color:var(--text);font-size:16px}
+.cube-check[hidden]{display:none}
+.cube-check select{font:inherit;color:var(--cream);background:var(--deep);border:2px solid var(--line);padding:9px 10px}
+.cube-check input{accent-color:var(--rose);width:18px;height:18px}
+.cube-check input[type=range]{width:160px}
+.cube-note{margin:0 0 12px}
+.cube-out{display:grid;grid-template-columns:repeat(6,1fr);gap:12px;margin:0 0 14px}
+.cube-out.few{grid-template-columns:repeat(2,minmax(0,440px))}
+.cube-out figure{margin:0}
+.cube-out canvas{display:block;width:100%;border:2px solid var(--line)}
+.cube-out figcaption{overflow-wrap:anywhere;margin-top:4px}
+.btn:disabled{opacity:.5;cursor:default}
+@media (max-width:640px){.sky.cube canvas{aspect-ratio:1}.cube-out{grid-template-columns:repeat(3,1fr)}.cube-out.few{grid-template-columns:1fr}}

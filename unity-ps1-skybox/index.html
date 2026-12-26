@@ -20,6 +20,7 @@
 <body>
 <nav><div class="wrap">
 <a href="../">PSX Skybox Maker</a>
+<a href="../panorama-to-cubemap/">Cubemap converter</a>
 <a href="../sky-viewer/">Sky viewer</a>
 <a href="../texture-maker/">Texture maker</a>
 <a href="../model-maker/">Model maker</a>
@@ -38,7 +39,7 @@
 <div class="text">
 <h2>1. Use faces made for Unity</h2>
 <p>Unity's <code>Skybox/6 Sided</code> shader shows each image the way you see it from inside the box. Cubemap faces in the common OpenGL layout (<code>px</code>, <code>nx</code>, <code>py</code>...) are stored the other way round. Put them straight in the slots and each face is mirrored, so the edges don't line up.</p>
-<p>The <a href="../">skybox maker</a> writes a <code>unity_6_sided</code> folder where the faces are already flipped and named after the slots: <code>_Front</code>, <code>_Back</code>, <code>_Left</code>, <code>_Right</code>, <code>_Up</code>, <code>_Down</code>. Copy that folder into <code>Assets</code>.</p>
+<p>The <a href="../">skybox maker</a> writes a <code>unity_6_sided</code> folder where the faces are already flipped and named after the slots: <code>_Front</code>, <code>_Back</code>, <code>_Left</code>, <code>_Right</code>, <code>_Up</code>, <code>_Down</code>. Copy that folder into <code>Assets</code>. For a sky that isn't pixelated, the <a href="../panorama-to-cubemap/">panorama to cubemap converter</a> makes the same six faces at full size.</p>
 
 <h2>2. Build the material</h2>
 <p>Save this script as <code>Assets/Editor/PS1Sky.cs</code>. Select the six images, then <strong>Assets &gt; Create &gt; PS1 Skybox</strong>. It fixes the import settings, makes the material and sets it as the sky of the open scene.</p>
