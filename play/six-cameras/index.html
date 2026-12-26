@@ -21,6 +21,50 @@ window.fetch = (u, ...r) => {
   document.addEventListener('visibilitychange', () => all.forEach(c => document.hidden ? c.suspend() : c.resume()));
 })();
 </script>
+<script>// First visit with Chrome, Edge or Opera on Windows: the browser needs about a second for each graphics program and freezes the page meanwhile (20 to 30 s in all).
+// Here they are all built together, away from the page, while the files download; the engine then finds them in the browser's memory.
+// Any other browser, or anything that goes wrong: the game simply starts as usual. The programs come from warm.bin (tools/portals/warm.py).
+(() => {
+  const w = window.siteWarm = { note: 'no', all: 0, done: 0 };
+  const win = navigator.userAgentData?.platform === 'Windows', programs = win && fetch('warm.bin');
+  if (win) { w.all = 1; programs.catch(() => {}); }        // the bar counts the programs from the start, so it never goes back
+  let over, files = 0;
+  w.end = new Promise(r => { over = r; });
+  const show = () => {                                     // one bar for the files and the programs
+    const part = w.all ? (files + w.done / w.all) / 2 : files;
+    const bar = document.getElementById('status-progress');
+    if (bar) { bar.max = 1; bar.value = part; }
+    if (window.siteProgress) window.siteProgress(Math.min(99, Math.round(100 * part)));
+  };
+  w.files = x => { files = x; show(); };
+  const build = async () => {
+    const t = performance.now(), took = () => Math.round(performance.now() - t);
+    const [lines, ext, progs] = await new Response((await programs).body.pipeThrough(new DecompressionStream('gzip'))).json();
+    const g = document.createElement('canvas').getContext('webgl2', { alpha: false, antialias: false, depth: true, stencil: false, premultipliedAlpha: true, preserveDrawingBuffer: false });
+    ext.forEach(e => g.getExtension(e));
+    const par = g.getExtension('KHR_parallel_shader_compile');
+    if (!par) return 'no parallel';
+    const list = progs.map(shaders => {
+      const p = g.createProgram();
+      for (const [kind, source] of shaders) { const h = g.createShader(kind); g.shaderSource(h, source.map(i => lines[i]).join('\n')); g.compileShader(h); g.attachShader(p, h); }
+      g.linkProgram(p);
+      return p;
+    });
+    w.all = list.length;
+    while (took() < 45000 && !g.isContextLost()) {
+      w.done = list.filter(p => g.getProgramParameter(p, par.COMPLETION_STATUS_KHR)).length;
+      show();
+      if (w.done === w.all) break;
+      await new Promise(r => setTimeout(r, 80));
+    }
+    const note = `${w.done}/${w.all} in ${took()} ms`;
+    g.getExtension('WEBGL_lose_context')?.loseContext();
+    return note;
+  };
+  // called once the bar is on screen: on a slow computer the page can wait for the graphics card while the programs are handed over
+  w.go = () => setTimeout(() => (win ? build() : Promise.resolve('no')).catch(e => 'error ' + e).then(n => { w.note = n; w.all = 0; over(); }), 100);
+})();
+</script>
 		<meta charset="utf-8">
 		<meta name="viewport" content="width=device-width, user-scalable=no, initial-scale=1.0">
 		<title>Six Cameras</title>
@@ -138,6 +182,8 @@ body {
 const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":7538144,"index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
 const GODOT_THREADS_ENABLED = false;
 const engine = new Engine(GODOT_CONFIG);
+const engineStart = engine.start;
+engine.start = (...a) => window.siteWarm.end.then(() => engineStart.apply(engine, a));
 
 (function () {
 	const statusOverlay = document.getElementById('status');
@@ -223,11 +269,12 @@ const engine = new Engine(GODOT_CONFIG);
 		}
 	} else {
 		setStatusMode('progress');
+		window.siteWarm.go();
 		engine.startGame({
 			'onProgress': function (current, total) {
 				if (current > 0 && total > 0) {
-					statusProgress.value = current;
-					statusProgress.max = total;
+					window.siteWarm.files(current / total);
+					
 				} else {
 					statusProgress.removeAttribute('value');
 					statusProgress.removeAttribute('max');
