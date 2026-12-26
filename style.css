@@ -66,3 +66,20 @@ footer{border-top:1px solid var(--line);margin-top:72px;padding:28px 0 48px;colo
 .steps button:hover{color:var(--cream)}
 .steps button[aria-pressed=true]{background:var(--rose);border-color:var(--rose);color:#211018}
 .steps figcaption{min-height:3.2em;max-width:640px;font-size:17px;color:var(--text)}
+.sky{position:relative;border:2px solid var(--line);background:#05050c;max-width:980px}
+.sky canvas{display:block;width:100%;aspect-ratio:16/9;image-rendering:pixelated;cursor:grab;touch-action:pan-y}
+.sky canvas:active{cursor:grabbing}
+.sky p{position:absolute;margin:0;font:16px/1.5 "Retro Pixel",sans-serif;color:#fff;text-shadow:2px 2px 0 #000;pointer-events:none}
+.sky .sky-name{left:14px;bottom:10px}
+.sky .sky-hint{right:14px;bottom:10px}
+.sky-bar{display:flex;flex-wrap:wrap;gap:10px;align-items:stretch;margin:14px 0 22px}
+.sky-bar .btn{margin:0;line-height:1.25}
+.sky-times{display:flex;margin-right:auto}
+.sky-times button,.sky-packs button,.sky-places button{font:16px/1.25 "Retro Pixel",sans-serif;color:var(--dim);background:var(--deep);border:2px solid var(--line);padding:10px 16px;cursor:pointer}
+.sky-times button+button{margin-left:-2px}
+.sky-packs,.sky-places{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}
+.sky-places button{background:none}
+.sky-times button:hover,.sky-packs button:hover,.sky-places button:hover{color:var(--cream)}
+.sky [aria-pressed=true],[class^=sky-] [aria-pressed=true]{color:#211018;background:var(--rose);border-color:var(--rose);position:relative}
+.dim{color:var(--dim);font-size:15px}
+@media (max-width:640px){.sky canvas{aspect-ratio:3/4}.sky .sky-hint{top:10px;bottom:auto;left:0;right:0;text-align:center}.sky-times{width:100%}.sky-times button{flex:1}.sky-bar .btn{flex:1;text-align:center}}
