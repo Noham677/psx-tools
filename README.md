@@ -4,3 +4,5 @@ Three free browser tools and guides for Godot and Unity. One turns a 360° panor
 https://noham677.github.io/psx-tools/
 
 `maker.html` (skies), `texture.html` (textures) and `model.html` (models) are the whole tools, one file each, and work offline. The code in the guides can be used in any project, free or paid, without credit.
+
+There is also a free horror game to play in the browser, built from my own asset packs: https://noham677.github.io/psx-tools/six-cameras/
