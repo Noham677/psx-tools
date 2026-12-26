@@ -6,3 +6,5 @@ https://noham677.github.io/psx-tools/
 `maker.html` (skies), `texture.html` (textures) and `model.html` (models) are the whole tools, one file each, and work offline. The code in the guides can be used in any project, free or paid, without credit.
 
 There is also a free horror game to play in the browser, built from my own asset packs: https://noham677.github.io/psx-tools/six-cameras/
+
+Free downloads: a rigged and animated PS1-style monster (https://noham677.github.io/psx-tools/free-psx-monster/), a day/night sky add-on for Godot 4 (https://noham677.github.io/psx-tools/godot-day-night-sky/), props, textures, skyboxes and sounds.
