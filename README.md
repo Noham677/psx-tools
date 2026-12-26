@@ -7,6 +7,6 @@ https://noham677.github.io/psx-tools/
 
 There is also a free horror game to play in the browser, built from my own asset packs: https://noham677.github.io/psx-tools/six-cameras/ - and a spooky sorting game: https://noham677.github.io/psx-tools/haunted-dollhouse-sort/
 
-Two converters for any 360° panorama, in full colour: cubemap faces for Unity, Godot, three.js and Unreal (https://noham677.github.io/psx-tools/panorama-to-cubemap/) and the six images of a Roblox sky (https://noham677.github.io/psx-tools/roblox-skybox-converter/).
+Two converters for any 360° panorama, in full colour: cubemap faces for Unity, Godot, three.js and Unreal (https://noham677.github.io/psx-tools/panorama-to-cubemap/) and the six images of a Roblox sky (https://noham677.github.io/psx-tools/roblox-skybox-converter/). There are 16 free Roblox skies too: https://noham677.github.io/psx-tools/free-roblox-skyboxes/
 
 Free downloads: a rigged and animated PS1-style monster (https://noham677.github.io/psx-tools/free-psx-monster/), a day/night sky add-on for Godot 4 (https://noham677.github.io/psx-tools/godot-day-night-sky/), props, textures, skyboxes and sounds.
