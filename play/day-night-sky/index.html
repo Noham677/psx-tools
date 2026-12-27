@@ -6,7 +6,7 @@
 window.fetch = (u, ...r) => {
   const name = String(u.url || u).split("/").pop(), n = parts[name];
   if (!n) return get(u, ...r);
-  const all = [...Array(n).keys()].map(i => get((name.endsWith("wasm") ? "../six-cameras/" : "") + name + ".gz." + i).then(a => { if (!a.ok) throw new Error(name + " " + a.status); return a.arrayBuffer(); }));
+  const all = [...Array(n).keys()].map(i => get(name + ".gz." + i).then(a => { if (!a.ok) throw new Error(name + " " + a.status); return a.arrayBuffer(); }));
   all.forEach(p => p.catch(() => {}));
   let i = 0;
   const joined = new ReadableStream({ async pull(c) { if (i < n) c.enqueue(new Uint8Array(await all[i++])); else c.close(); } });
