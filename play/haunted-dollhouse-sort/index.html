@@ -13,6 +13,8 @@ window.fetch = (u, ...r) => {
   return Promise.resolve(new Response(joined.pipeThrough(new DecompressionStream("gzip")), { headers: { "Content-Type": name.endsWith("wasm") ? "application/wasm" : "application/octet-stream" } }));
 };}
 </script>
+<link rel="preload" as="image" href="cover-tall.webp" media="(orientation: portrait)" fetchpriority="high">
+<link rel="preload" as="image" href="cover-wide.webp" media="(orientation: landscape)" fetchpriority="high">
 <script>// Every version: portal.gd calls window.siteShown() at the first picture of the game; the waiting screen goes away then.
 window.siteReady = new Promise(r => { window.siteShown = r; });
 // Silence when the page is hidden (the browser stops the game then, not its sound loops).
@@ -186,7 +188,7 @@ body {
 		</noscript>
 
 		<div id="status">
-			<picture><source media="(orientation: portrait)" srcset="cover-tall.webp"><img id="cover" src="cover-wide.webp" alt=""></picture>
+			<picture><source media="(orientation: portrait)" srcset="cover-tall.webp"><img id="cover" src="cover-wide.webp" alt="" fetchpriority="high"></picture>
 			<progress id="status-progress"></progress>
 			<div id="status-notice"></div>
 		</div>
@@ -284,7 +286,7 @@ engine.start = (...a) => window.siteWarm.end.then(() => engineStart.apply(engine
 	} else {
 		setStatusMode('progress');
 		window.siteWarm.go();
-		engine.startGame({
+		Promise.race([document.getElementById('cover').decode().catch(() => {}), new Promise(r => setTimeout(r, 1500))]).then(() => engine.startGame({
 			'onProgress': function (current, total) {
 				if (current > 0 && total > 0) {
 					window.siteWarm.files(current / total);
@@ -294,7 +296,7 @@ engine.start = (...a) => window.siteWarm.end.then(() => engineStart.apply(engine
 					statusProgress.removeAttribute('max');
 				}
 			},
-		}).then(() => {
+		})).then(() => {
 			window.siteReady.then(() => setStatusMode('hidden'));
 			setTimeout(() => setStatusMode('hidden'), 6000);
 		}, displayFailureNotice);
