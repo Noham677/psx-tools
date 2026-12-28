@@ -1,0 +1,255 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Fixed camera angles and tank controls in Unity (free project)</title>
+<meta name="description" content="Make a Resident Evil style camera in Unity: trigger zones that cut to a new angle, tank controls, modern controls that survive the cut. Code and free project.">
+<link rel="canonical" href="https://noham677.github.io/psx-tools/unity-fixed-cameras/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Fixed camera angles and tank controls in Unity (free project)">
+<meta property="og:description" content="Make a Resident Evil style camera in Unity: trigger zones that cut to a new angle, tank controls, modern controls that survive the cut. Code and free project.">
+<meta property="og:url" content="https://noham677.github.io/psx-tools/unity-fixed-cameras/">
+<meta property="og:image" content="https://noham677.github.io/psx-tools/img/og-unity-fixedcam.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#14152a">
+<link rel="icon" href="../img/icon.png">
+<link rel="stylesheet" href="../style.css">
+
+</head>
+<body>
+<nav><div class="wrap">
+<a href="../">PSX Skybox Maker</a>
+<a href="../panorama-to-cubemap/">Cubemap converter</a>
+<a href="../sky-viewer/">Sky viewer</a>
+<a href="../texture-maker/">Texture maker</a>
+<a href="../model-maker/">Model maker</a>
+<a href="../ps1-filter/">PS1 filter</a>
+<a href="../ps1-look/">PS1 look</a>
+<a href="../godot-ps1-skybox/">Godot</a>
+<a href="../unity-ps1-skybox/">Unity</a>
+<a href="../blender-ps1-look/">Blender</a>
+<a href="../free-psx-assets/">Free assets</a>
+<a href="../free-psx-skyboxes/">Free skyboxes</a>
+</div></nav>
+<main class="wrap">
+<h1>Fixed camera angles and tank controls in Unity</h1>
+<p class="lead text">Many early survival horror games never let you move the camera. Here's how to do it in Unity with two short scripts and one camera, and a free project where it all works.</p>
+<figure><video src="../img/unity-fixedcam.mp4" poster="../img/ufixed-bed.png" width="640" height="480" controls playsinline preload="none" aria-label="A character with a flashlight walks from a foggy forest into an abandoned hospital ward, and the picture cuts between five camera angles"></video><figcaption>Five angles, one forest path, one ward. No sound.</figcaption></figure>
+<div class="text">
+<p><a class="cta" href="../files/ps1-fixed-cameras-unity.zip" download>Download the package (zip, 3.0 MB)</a></p>
+<p>No account and no e-mail. Import it in a 3D project, open the scene <code>Noham677/FixedCameras/FixedCameras_Demo</code> and press Play. Tested in Unity 2022.3 on Windows, in Built-in and in URP. I haven't tried it in Unity 6.</p>
+<div class="table"><table>
+<tr><th>Key</th><th>What it does</th></tr>
+<tr><td>W and S, or up and down</td><td>Walk, step back</td></tr>
+<tr><td>A and D, or left and right</td><td>Turn</td></tr>
+<tr><td>Left Shift</td><td>Run. Back + Shift is the quick turn</td></tr>
+<tr><td>T</td><td>Switch between tank controls and modern controls</td></tr>
+<tr><td>F</td><td>Flashlight</td></tr>
+</table></div>
+<h2>1. One zone, one angle</h2>
+<p>Each angle is a trigger box that covers a piece of the level, with an empty child that marks where the camera stands. There's only one real camera in the scene. When the player walks into a zone, it jumps there.</p>
+</div>
+<figure><svg viewBox="0 0 580 224" role="img" aria-label="Map of the scene from above: the forest path, the zone in front of the door, and three zones in the ward, each with its camera" style="width:100%;height:auto;font:13px sans-serif"><path d="M380.0 112.0V32.0H564.0V192.0H380.0V152.0" fill="none" stroke="#8a88a8" stroke-width="3"/><rect x="12.0" y="12.0" width="236.9" height="200.0" fill="#f6a5c0" fill-opacity=".15" stroke="#f6a5c0" stroke-dasharray="5 4"/><rect x="235.1" y="24.0" width="147.2" height="176.0" fill="#8fd3ff" fill-opacity=".15" stroke="#8fd3ff" stroke-dasharray="5 4"/><rect x="375.4" y="36.0" width="105.8" height="152.0" fill="#ffd479" fill-opacity=".15" stroke="#ffd479" stroke-dasharray="5 4"/><rect x="380.0" y="36.0" width="101.2" height="52.0" fill="#9be39b" fill-opacity=".15" stroke="#9be39b" stroke-dasharray="5 4"/><rect x="472.0" y="36.0" width="92.0" height="152.0" fill="#c9a7ff" fill-opacity=".15" stroke="#c9a7ff" stroke-dasharray="5 4"/><path d="M265.0 160.0L221.6 167.2L230.7 132.5Z" fill="#f6a5c0" fill-opacity=".5"/><circle cx="265.0" cy="160.0" r="5" fill="#f6a5c0"/><path d="M186.8 158.0L222.6 132.5L229.7 167.6Z" fill="#8fd3ff" fill-opacity=".5"/><circle cx="186.8" cy="158.0" r="5" fill="#8fd3ff"/><path d="M552.5 40.0L528.4 76.8L509.0 46.6Z" fill="#ffd479" fill-opacity=".5"/><circle cx="552.5" cy="40.0" r="5" fill="#ffd479"/><path d="M501.9 102.0L458.4 95.7L477.5 65.4Z" fill="#9be39b" fill-opacity=".5"/><circle cx="501.9" cy="102.0" r="5" fill="#9be39b"/><path d="M396.1 182.0L423.1 147.3L440.0 178.9Z" fill="#c9a7ff" fill-opacity=".5"/><circle cx="396.1" cy="182.0" r="5" fill="#c9a7ff"/><text x="21.2" y="30.0" fill="#f6a5c0">Path</text><text x="288.0" y="40.0" fill="#8fd3ff">Door</text><text x="389.2" y="124.0" fill="#ffd479">Ward</text><text x="386.9" y="52.0" fill="#9be39b">Bed</text><text x="501.9" y="130.0" fill="#c9a7ff">Watch</text></svg><figcaption>The demo from above. The dashed boxes are the zones, the dots are the cameras.</figcaption></figure>
+<div class="text">
+<div class="file"><span>FixedCamera.cs</span><button class="copy" type="button">Copy</button></div>
+<pre tabindex="0"><code class="csharp">using System.Collections.Generic;
+using UnityEngine;
+
+namespace Noham677.FixedCameras
+{
+    /// &lt;summary&gt;One camera angle: a trigger box (the zone) and a point of view. The main camera jumps there when the player walks in.&lt;/summary&gt;
+    [RequireComponent(typeof(BoxCollider))]
+    [AddComponentMenu("Noham677/Fixed Cameras/Fixed Camera")]
+    public class FixedCamera : MonoBehaviour
+    {
+        [Tooltip("Where the camera stands and looks. An empty child is enough.")]
+        public Transform view;
+        [Range(20f, 90f)] public float fieldOfView = 55f;
+        [Tooltip("Turns the camera toward the player, like a security camera.")]
+        public bool follow;
+
+        private static readonly List&lt;FixedCamera&gt; zones = new List&lt;FixedCamera&gt;();   // the zones the player stands in, the newest last
+        private static Transform player;
+
+        private void OnTriggerEnter(Collider other)
+        {
+            if (!other.CompareTag("Player")) return;
+            player = other.transform;
+            zones.Add(this);
+        }
+
+        private void OnTriggerExit(Collider other)
+        {
+            if (other.CompareTag("Player")) zones.Remove(this);
+        }
+
+        private void OnDisable() { zones.Remove(this); }
+
+        private void LateUpdate()
+        {
+            if (zones.Count == 0 || zones[zones.Count - 1] != this) return;
+            Camera cam = Camera.main;
+            cam.fieldOfView = fieldOfView;
+            cam.transform.SetPositionAndRotation(view.position, view.rotation);
+            if (follow) cam.transform.LookAt(player.position + Vector3.up);
+        }
+
+        private void OnDrawGizmos()   // in the Scene view: the zone, and a line to its camera
+        {
+            var box = GetComponent&lt;BoxCollider&gt;();
+            Gizmos.color = new Color(1f, 0.6f, 0.75f);
+            Gizmos.DrawWireCube(transform.position + box.center, box.size);
+            if (view != null) Gizmos.DrawLine(transform.position + box.center, view.position);
+        }
+    }
+}</code></pre>
+<p>To use it in your own level:</p>
+<ol>
+<li>Give your player the tag <code>Player</code>. It needs a Character Controller, or a collider with a Rigidbody. Your camera needs the tag <code>MainCamera</code>.</li>
+<li>Create an empty object with this script and tick <strong>Is Trigger</strong> on its Box Collider. Size the box over the part of the level that the angle shows.</li>
+<li>Add an empty child, drag it into <code>View</code>. To place it with your eyes, frame the shot in the Scene view, select the child, then use <strong>GameObject &gt; Align With View</strong>.</li>
+<li>Duplicate the whole object for the next angle.</li>
+</ol>
+<p>Cinemachine can do this too, with one virtual camera per zone and a blend set to Cut. For hard cuts, these 50 lines are enough, and there's no package to install.</p>
+<h2>2. Let the zones overlap</h2>
+<p>If two zones only touch, a player who stops on the line makes the picture jump back and forth. So the script keeps a list of the zones the player is in, and the newest one wins. In an overlap, you have to walk all the way out of one zone before the old angle comes back.</p>
+<p>Half a metre of overlap is enough. A small zone can also sit inside a big one: in the demo, walking up to the bed cuts to a low angle, and leaving it gives the wide one back.</p>
+<h2>3. Tank controls</h2>
+<p>With a camera that jumps, "up means away from the camera" gets confusing: up means something else after each cut. Tank controls solve it. Up always walks where the character looks, left and right turn on the spot.</p>
+<h2>4. Modern controls that survive the cut</h2>
+<p>Many players prefer to push the stick where they want to go. The trick is to remember where the camera looked when the stick was pushed, and to keep that direction until the stick moves. You can hold up through a cut and the character still walks straight.</p>
+<div class="file"><span>TankPlayer.cs</span><button class="copy" type="button">Copy</button></div>
+<pre tabindex="0"><code class="csharp">using UnityEngine;
+#if ENABLE_INPUT_SYSTEM &amp;&amp; !ENABLE_LEGACY_INPUT_MANAGER
+using UnityEngine.InputSystem;
+#endif
+
+namespace Noham677.FixedCameras
+{
+    /// &lt;summary&gt;Third person for fixed cameras. T switches between tank controls and modern ones.&lt;/summary&gt;
+    [RequireComponent(typeof(CharacterController))]
+    [AddComponentMenu("Noham677/Fixed Cameras/Tank Player")]
+    public class TankPlayer : MonoBehaviour
+    {
+        public bool tank = true;
+        public float walkSpeed = 1.5f;
+        public float runSpeed = 3.2f;
+        [Tooltip("Degrees per second.")]
+        public float turnSpeed = 150f;
+        public WalkBody walkBody;
+        public Light flashlight;
+
+        private CharacterController body;
+        private float fall;
+        private float spin;      // what is left of a quick turn, in degrees
+        private float view;      // where the camera looked when the stick was pushed
+        private Vector2 held;    // and how the stick was pushed
+
+        private void Awake() { body = GetComponent&lt;CharacterController&gt;(); }
+
+        private void Update()
+        {
+            Vector2 stick;
+            bool run, runDown, light, swap;
+#if ENABLE_INPUT_SYSTEM &amp;&amp; !ENABLE_LEGACY_INPUT_MANAGER
+            Keyboard k = Keyboard.current;
+            if (k == null) return;
+            stick = new Vector2(
+                (k.dKey.isPressed || k.rightArrowKey.isPressed ? 1 : 0) - (k.aKey.isPressed || k.leftArrowKey.isPressed ? 1 : 0),
+                (k.wKey.isPressed || k.upArrowKey.isPressed ? 1 : 0) - (k.sKey.isPressed || k.downArrowKey.isPressed ? 1 : 0));
+            run = k.leftShiftKey.isPressed;
+            runDown = k.leftShiftKey.wasPressedThisFrame;
+            light = k.fKey.wasPressedThisFrame;
+            swap = k.tKey.wasPressedThisFrame;
+#else
+            stick = new Vector2(Input.GetAxisRaw("Horizontal"), Input.GetAxisRaw("Vertical"));
+            run = Input.GetKey(KeyCode.LeftShift);
+            runDown = Input.GetKeyDown(KeyCode.LeftShift);
+            light = Input.GetKeyDown(KeyCode.F);
+            swap = Input.GetKeyDown(KeyCode.T);
+#endif
+            if (swap) { tank = !tank; held = Vector2.zero; }
+            if (light &amp;&amp; flashlight != null) flashlight.enabled = !flashlight.enabled;
+            Step(stick, run, runDown &amp;&amp; stick.y &lt; -0.5f, Time.deltaTime);
+        }
+
+        /// &lt;summary&gt;Turns and walks once. Call it yourself to drive the character from a cutscene.&lt;/summary&gt;
+        public void Step(Vector2 stick, bool run, bool quickTurn, float seconds)
+        {
+            if (seconds &lt;= 0f) return;
+            float speed = run ? runSpeed : walkSpeed;
+            if (quickTurn &amp;&amp; tank) spin = 180f;
+            Vector3 move = tank ? TankMove(stick, speed, seconds) : ModernMove(stick, speed, seconds);
+            fall = body.isGrounded ? -1f : fall - 9.81f * seconds;
+            Vector3 before = transform.position;
+            body.Move((move + Vector3.up * fall) * seconds);
+            if (walkBody != null) walkBody.Animate(Vector3.Dot(transform.position - before, transform.forward) / seconds, seconds);
+        }
+
+        // Up walks where the character looks, left and right turn on the spot.
+        private Vector3 TankMove(Vector2 stick, float speed, float seconds)
+        {
+            if (spin &gt; 0f)
+            {
+                float step = Mathf.Min(spin, 600f * seconds);
+                transform.Rotate(0f, step, 0f);
+                spin -= step;
+                return Vector3.zero;
+            }
+            transform.Rotate(0f, stick.x * turnSpeed * seconds, 0f);
+            return transform.forward * stick.y * (stick.y &gt; 0f ? speed : walkSpeed * 0.6f);
+        }
+
+        // Up walks away from the camera. After a cut the old direction stays until the stick moves.
+        private Vector3 ModernMove(Vector2 stick, float speed, float seconds)
+        {
+            stick = Vector2.ClampMagnitude(stick, 1f);
+            if (stick == Vector2.zero || held == Vector2.zero || Vector2.Angle(stick, held) &gt; 35f)
+            {
+                view = Camera.main.transform.eulerAngles.y;
+                held = stick;
+            }
+            if (stick == Vector2.zero) return Vector3.zero;
+            Vector3 way = Quaternion.Euler(0f, view, 0f) * new Vector3(stick.x, 0f, stick.y);
+            transform.rotation = Quaternion.RotateTowards(transform.rotation, Quaternion.LookRotation(way), turnSpeed * 4f * seconds);
+            return way * speed;
+        }
+    }
+}</code></pre>
+</div>
+<div class="pair">
+<figure><img src="../img/ufixed-door.png" width="320" height="240" loading="lazy" alt="The character walks through a foggy forest toward a brick building with lit windows"><figcaption>From behind, at the door</figcaption></figure>
+<figure><img src="../img/ufixed-ward.png" width="320" height="240" loading="lazy" alt="Wide view from the corner of an abandoned hospital ward, the character near the lockers"><figcaption>High in a corner</figcaption></figure>
+<figure><img src="../img/ufixed-bed.png" width="320" height="240" loading="lazy" alt="Low view of the character beside a hospital bed, the flashlight on the wall"><figcaption>Low, beside the bed</figcaption></figure>
+<figure><img src="../img/ufixed-watch.png" width="320" height="240" loading="lazy" alt="The other side of the ward: a lamp, an armchair, a portrait and the character with a flashlight"><figcaption>The other side of the room</figcaption></figure>
+</div>
+<div class="text">
+<h2>Small things that help</h2>
+<ul>
+<li><strong>Sounds:</strong> move the <code>Audio Listener</code> from the camera to the player. Otherwise the sounds jump at each cut.</li>
+<li><strong>An angle that follows:</strong> tick <code>Follow</code> on a zone and the camera turns toward the player, like a security camera.</li>
+<li><strong>Script order:</strong> the camera moves in <code>LateUpdate</code>, after the player, so an angle that follows is never one frame late.</li>
+<li><strong>The character:</strong> no skeleton and no Animator. It's made of loose pieces that turn around their joints, and <code>WalkBody</code> swings them in a few steps, like many games of that time. For your own model, leave the <code>Walk Body</code> field empty and animate it your way.</li>
+<li><strong>The PS1 look:</strong> the small picture, the dither and the shaky vertices come from the <a href="../unity-ps1-shader/">PS1 shader for Unity</a>.</li>
+</ul>
+<h2>Licence</h2>
+<p>The scripts and the shader are free for any project, with no credit. So are the models, the textures and the scene, with one limit: don't sell or share those files on their own or in an asset pack.</p>
+<h2>Build the rest of the level</h2>
+<p>The forest and the ward come from the <a href="../unity-ps1-starter/">free Unity starter</a>, which has 20 props and a first-person player. For whole buildings, the <a href="https://noham677.itch.io/psx-horror-3d-kits">PSX Horror 3D Kits</a> have 234 models: a hotel, a hospital, a school and a dead forest. For monsters, doors, notes and saves, there's the <a href="https://noham677.gumroad.com/l/retro-horror-template">Retro Horror Template</a>.</p>
+<p>On Godot? Here's <a href="../godot-fixed-cameras/">the same thing for Godot 4</a>. To see fixed angles in a finished game, play <a href="../six-cameras/">Six Cameras</a>, free in your browser.</p>
+</div>
+
+</main>
+<footer><div class="wrap">
+<p>Made by Noham677: <a href="https://noham677.itch.io">asset packs on itch.io</a>, <a href="https://noham677.gumroad.com">Gumroad</a>, <a href="https://bsky.app/profile/noham677.bsky.social">Bluesky</a>.</p>
+<p>No cookies and no trackers on these pages. The tools, the assets and the code were written with the help of an AI; no AI image, sound or 3D generator was used.</p>
+</div></footer>
+<script>
+document.querySelectorAll(".copy").forEach(b => b.onclick = async () => {
+  await navigator.clipboard.writeText(b.parentNode.nextElementSibling.textContent);
+  b.textContent = "Copied"; setTimeout(() => b.textContent = "Copy", 1500);
+});
+</script>
+</body>
+</html>
