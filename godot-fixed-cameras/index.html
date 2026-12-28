@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Fixed camera angles and tank controls in Godot 4 (free project)</title>
+<meta name="description" content="Make a Resident Evil style camera in Godot 4: zones that cut to a new angle, tank controls, and modern controls that survive the cut. Code and free project.">
+<link rel="canonical" href="https://noham677.github.io/psx-tools/godot-fixed-cameras/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Fixed camera angles and tank controls in Godot 4 (free project)">
+<meta property="og:description" content="Make a Resident Evil style camera in Godot 4: zones that cut to a new angle, tank controls, and modern controls that survive the cut. Code and free project.">
+<meta property="og:url" content="https://noham677.github.io/psx-tools/godot-fixed-cameras/">
+<meta property="og:image" content="https://noham677.github.io/psx-tools/img/og-fixedcam.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#14152a">
+<link rel="icon" href="../img/icon.png">
+<link rel="stylesheet" href="../style.css">
+
+</head>
+<body>
+<nav><div class="wrap">
+<a href="../">PSX Skybox Maker</a>
+<a href="../panorama-to-cubemap/">Cubemap converter</a>
+<a href="../sky-viewer/">Sky viewer</a>
+<a href="../texture-maker/">Texture maker</a>
+<a href="../model-maker/">Model maker</a>
+<a href="../ps1-look/">PS1 look</a>
+<a href="../godot-ps1-skybox/">Godot</a>
+<a href="../unity-ps1-skybox/">Unity</a>
+<a href="../blender-ps1-look/">Blender</a>
+<a href="../free-psx-assets/">Free assets</a>
+<a href="../free-psx-skyboxes/">Free skyboxes</a>
+<a href="../free-psx-horror-textures/">Free textures</a>
+</div></nav>
+<main class="wrap">
+<h1>Fixed camera angles and tank controls in Godot 4</h1>
+<p class="lead text">Many early survival horror games never let you move the camera. Here's how to do it in Godot 4 with two short scripts, and a free project where it all works.</p>
+<figure><video src="../img/fixedcam.mp4" poster="../img/fixedcam-ward.png" width="640" height="480" controls playsinline preload="none" aria-label="A character with a flashlight walks through a hospital corridor to a graveyard, and the picture cuts between five camera angles"></video><figcaption>Five cameras, one corridor, one graveyard. With sound.</figcaption></figure>
+<div class="text">
+<p><a class="cta" href="../files/ps1-fixed-cameras-godot.zip" download>Download the project (zip, 3.5 MB)</a></p>
+<p>Unzip, open <code>project.godot</code>, press F5. No account and no e-mail. Made and tested in Godot 4.8, on Windows.</p>
+<div class="table"><table>
+<tr><th>Key</th><th>What it does</th></tr>
+<tr><td>W and S, or up and down</td><td>Walk, step back (Z and S on a French keyboard)</td></tr>
+<tr><td>A and D, or left and right</td><td>Turn (Q and D on a French keyboard)</td></tr>
+<tr><td>Shift</td><td>Run. Back + Shift is the quick turn</td></tr>
+<tr><td>T</td><td>Switch between tank controls and modern controls</td></tr>
+<tr><td>F, N</td><td>Flashlight, next hour of the sky</td></tr>
+</table></div>
+<h2>1. One zone, one camera</h2>
+<p>Each angle is an <code>Area3D</code> that covers a piece of the level, with a <code>Camera3D</code> inside. When the player walks into the zone, the picture cuts to its camera.</p>
+</div>
+<figure><svg viewBox="0 0 590 224" role="img" aria-label="Map of the scene from above: five zones in a row, each overlapping the next, and the camera of each zone" style="width:100%;height:auto;font:13px sans-serif"><path d="M13.2 66H277.2V2M13.2 66V154H277.2V222" fill="none" stroke="#8a88a8" stroke-width="3"/><rect x="8.8" y="70" width="92.4" height="80" fill="#f6a5c0" fill-opacity=".16" stroke="#f6a5c0" stroke-dasharray="5 4"/><rect x="88.0" y="75" width="101.2" height="70" fill="#8fd3ff" fill-opacity=".16" stroke="#8fd3ff" stroke-dasharray="5 4"/><rect x="176.0" y="70" width="125.4" height="80" fill="#ffd479" fill-opacity=".16" stroke="#ffd479" stroke-dasharray="5 4"/><rect x="288.2" y="11" width="176.0" height="202" fill="#9be39b" fill-opacity=".16" stroke="#9be39b" stroke-dasharray="5 4"/><rect x="440.0" y="6" width="145.2" height="212" fill="#c9a7ff" fill-opacity=".16" stroke="#c9a7ff" stroke-dasharray="5 4"/><path d="M118.8 71.5L94.4 110.5L73.5 79.4Z" fill="#f6a5c0" fill-opacity=".45"/><circle cx="118.8" cy="71.5" r="5" fill="#f6a5c0"/><text x="15.4" y="58" fill="#f6a5c0">Start</text><path d="M70.4 149.6L97.7 112.6L116.2 145.2Z" fill="#8fd3ff" fill-opacity=".45"/><circle cx="70.4" cy="149.6" r="5" fill="#8fd3ff"/><text x="114.4" y="172" fill="#8fd3ff">Ward</text><path d="M334.4 90.2L298.2 118.6L289.1 82.2Z" fill="#ffd479" fill-opacity=".45"/><circle cx="334.4" cy="90.2" r="5" fill="#ffd479"/><text x="206.8" y="58" fill="#ffd479">Door</text><path d="M466.4 206.8L421.4 197.1L443.6 166.8Z" fill="#9be39b" fill-opacity=".45"/><circle cx="466.4" cy="206.8" r="5" fill="#9be39b"/><text x="347.6" y="210" fill="#9be39b">Yard</text><path d="M396.0 30.8L441.5 37.7L421.2 69.3Z" fill="#c9a7ff" fill-opacity=".45"/><circle cx="396.0" cy="30.8" r="5" fill="#c9a7ff"/><text x="506.0" y="24" fill="#c9a7ff">Graves</text></svg><figcaption>The demo from above. Each zone overlaps the next one by at least 60 cm, and a camera can stand outside its own zone.</figcaption></figure>
+<div class="text">
+<div class="file"><span>fixed_camera.gd</span><button class="copy" type="button">Copy</button></div>
+<pre tabindex="0"><code class="gdscript"># One camera angle: an Area3D (the zone) with a Camera3D inside. The picture cuts to it when the player walks in.
+class_name FixedCamera
+extends Area3D
+
+## Turns the camera toward the player, like a security camera.
+@export var follow := false
+
+static var zones: Array[Area3D] = []  # the zones the player stands in, the newest last
+@onready var camera: Camera3D = $Camera
+
+func _ready() -&gt; void:
+	body_entered.connect(_on_body_entered)
+	body_exited.connect(_on_body_exited)
+
+func _exit_tree() -&gt; void:
+	zones.erase(self)
+
+func _on_body_entered(body: Node3D) -&gt; void:
+	if body.is_in_group("player"):
+		zones.append(self)
+		camera.make_current()
+
+func _on_body_exited(body: Node3D) -&gt; void:
+	if body.is_in_group("player"):
+		zones.erase(self)
+		if not zones.is_empty():
+			zones[-1].camera.make_current()
+
+func _process(_delta: float) -&gt; void:
+	if follow and camera.current:
+		var player: Node3D = get_tree().get_first_node_in_group("player")
+		camera.look_at(player.global_position + Vector3.UP)</code></pre>
+<p>To use it in your own level:</p>
+<ol>
+<li>Put your player in the group <code>player</code>.</li>
+<li>Add an <code>Area3D</code> with this script, a <code>CollisionShape3D</code> with a box for the zone, and a <code>Camera3D</code> named <code>Camera</code>.</li>
+<li>Select the camera and tick <strong>Preview</strong> in the 3D view to frame the picture.</li>
+<li>Duplicate it for the next angle. On the copy's box, choose <strong>Make Unique</strong> before you resize it, or both zones change.</li>
+</ol>
+<h2>2. Let the zones overlap</h2>
+<p>If two zones only touch, a player who stops on the line makes the picture jump back and forth. So the script keeps a list of the zones the player is in, and the newest one wins. In an overlap, you have to walk all the way out of one zone before the old camera comes back.</p>
+<p>In the demo, the first cut happens 8.8 m from the door on the way out, and 7.8 m on the way back. Stepping back and forth on the line changes nothing.</p>
+<h2>3. Tank controls</h2>
+<p>With a camera that jumps, "up means away from the camera" gets confusing: up means something else after each cut. Tank controls solve it. Up always walks where the character looks, left and right turn on the spot.</p>
+<h2>4. Modern controls that survive the cut</h2>
+<p>Many players prefer to push the stick where they want to go. The trick is to remember where the camera looked when the stick was pushed, and to keep that direction until the stick moves. You can hold up through a cut and the character still walks straight.</p>
+<div class="file"><span>player.gd</span><button class="copy" type="button">Copy</button></div>
+<pre tabindex="0"><code class="gdscript"># Third person for fixed cameras. T switches between tank controls and modern ones.
+extends CharacterBody3D
+
+@export var tank := true
+@export var walk_speed := 1.5
+@export var run_speed := 3.2
+@export var turn_speed := 150.0  ## Degrees per second.
+
+var spin := 0.0           # what is left of a quick turn, in degrees
+var view := 0.0           # where the camera looked when the stick was pushed
+var held := Vector2.ZERO  # and how the stick was pushed
+
+@onready var body: Node3D = $Body
+@onready var flashlight: SpotLight3D = $Flashlight
+
+func _ready() -&gt; void:
+	$Ears.make_current()  # sounds stay around the player when the picture cuts
+
+func _unhandled_input(event: InputEvent) -&gt; void:
+	if event.is_action_pressed("switch_controls"):
+		tank = not tank
+		held = Vector2.ZERO
+	elif event.is_action_pressed("flashlight"):
+		flashlight.visible = not flashlight.visible
+		$Click.play()
+
+func _physics_process(delta: float) -&gt; void:
+	var speed := run_speed if Input.is_action_pressed("run") else walk_speed
+	var move := tank_move(speed, delta) if tank else modern_move(speed, delta)
+	velocity.x = move.x
+	velocity.z = move.z
+	if not is_on_floor():
+		velocity += get_gravity() * delta
+	move_and_slide()
+	body.animate(-get_real_velocity().dot(global_basis.z), delta)
+
+# Up walks where the character looks, left and right turn on the spot.
+func tank_move(speed: float, delta: float) -&gt; Vector3:
+	var turn := Input.get_axis("move_left", "move_right")
+	var walk := Input.get_axis("move_back", "move_forward")
+	if walk &lt; -0.5 and Input.is_action_just_pressed("run"):
+		spin = 180.0
+	if spin &gt; 0.0:
+		var step := minf(spin, 600.0 * delta)
+		rotation_degrees.y += step
+		spin -= step
+		return Vector3.ZERO
+	rotation_degrees.y -= turn * turn_speed * delta
+	return -global_basis.z * walk * (speed if walk &gt; 0.0 else walk_speed * 0.6)
+
+# Up walks away from the camera. After a cut the old direction stays until the stick moves.
+func modern_move(speed: float, delta: float) -&gt; Vector3:
+	var stick := Input.get_vector("move_left", "move_right", "move_forward", "move_back")
+	if stick == Vector2.ZERO or held == Vector2.ZERO or absf(stick.angle_to(held)) &gt; 0.6:
+		view = get_viewport().get_camera_3d().global_rotation.y
+		held = stick
+	if stick == Vector2.ZERO:
+		return Vector3.ZERO
+	var way := Vector3(stick.x, 0, stick.y).rotated(Vector3.UP, view)
+	rotation.y = rotate_toward(rotation.y, atan2(-way.x, -way.z), deg_to_rad(turn_speed * 4) * delta)
+	return way * speed</code></pre>
+</div>
+<div class="trio">
+<figure><img src="../img/fixedcam-start.png" width="320" height="240" alt="High camera in the corner of a hospital room, the character walks toward it"><figcaption>High in a corner</figcaption></figure>
+<figure><img src="../img/fixedcam-door.png" width="320" height="240" alt="Low camera outside the door, the character comes out of the corridor"><figcaption>Low, from outside</figcaption></figure>
+<figure><img src="../img/fixedcam-graves.png" width="320" height="240" alt="The character in a graveyard at night, seen from the ground"><figcaption>One that follows you</figcaption></figure>
+</div>
+<div class="text">
+<h2>Small things that help</h2>
+<ul>
+<li><strong>Sounds:</strong> by default, you hear the scene from the camera, so sounds jump at each cut. Put an <code>AudioListener3D</code> on the player and call <code>make_current()</code>.</li>
+<li><strong>A camera that follows:</strong> tick <code>follow</code> on a zone and its camera turns toward the player, like a security camera.</li>
+<li><strong>The PS1 look:</strong> with a still camera the walls don't shake, only the character does. The shaders come from the <a href="../godot-ps1-skybox/">PS1 guide for Godot</a>.</li>
+<li><strong>The character:</strong> no skeleton. It's made of loose pieces that turn around their joints, and <code>body.gd</code> swings them in a few steps, like many games of that time.</li>
+<li><strong>Room to turn:</strong> keep the paths wide and the floor clear. Tank controls and narrow gaps don't mix.</li>
+</ul>
+<h2>Licence</h2>
+<p>The code, the shaders and the scene are free for any project, with no credit. So are the textures, the sky, the models and the sounds, with one limit: don't sell or share those files on their own or in an asset pack.</p>
+<h2>Build the rest of the level</h2>
+<p>The corridor uses my <a href="../free-psx-horror-textures/">free textures</a> and <a href="../free-psx-props/">free props</a>, and there's a <a href="../free-psx-monster/">free animated monster</a> to put at the end of it. For whole buildings, the <a href="https://noham677.itch.io/psx-horror-3d-kits">PSX Horror 3D Kits</a> have 234 models: a hotel, a hospital, a school and a dead forest.</p>
+<p>Prefer first person? Take the <a href="../godot-ps1-starter/">PS1 horror starter</a>. To see fixed angles in a finished game, play <a href="../six-cameras/">Six Cameras</a>, free in your browser.</p>
+</div>
+
+</main>
+<footer><div class="wrap">
+<p>Made by Noham677: <a href="https://noham677.itch.io">asset packs on itch.io</a>, <a href="https://noham677.gumroad.com">Gumroad</a>, <a href="https://bsky.app/profile/noham677.bsky.social">Bluesky</a>.</p>
+<p>No cookies and no trackers on these pages. The tools, the assets and the code were written with the help of an AI; no AI image, sound or 3D generator was used.</p>
+</div></footer>
+<script>
+document.querySelectorAll(".copy").forEach(b => b.onclick = async () => {
+  await navigator.clipboard.writeText(b.parentNode.nextElementSibling.textContent);
+  b.textContent = "Copied"; setTimeout(() => b.textContent = "Copy", 1500);
+});
+</script>
+</body>
+</html>
