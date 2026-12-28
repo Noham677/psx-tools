@@ -1,0 +1,304 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Endless Backrooms generator for Godot 4 (free project)</title>
+<meta name="description" content="One script builds an endless Backrooms level around the player in Godot 4: walls from a seed, no closed rooms, dead lamps, fog. Play it here, take the project.">
+<link rel="canonical" href="https://noham677.github.io/psx-tools/godot-backrooms/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Endless Backrooms generator for Godot 4 (free project)">
+<meta property="og:description" content="One script builds an endless Backrooms level around the player in Godot 4: walls from a seed, no closed rooms, dead lamps, fog. Play it here, take the project.">
+<meta property="og:url" content="https://noham677.github.io/psx-tools/godot-backrooms/">
+<meta property="og:image" content="https://noham677.github.io/psx-tools/img/og-godot-backrooms.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#14152a">
+<link rel="icon" href="../img/icon.png">
+<link rel="stylesheet" href="../style.css">
+
+</head>
+<body>
+<nav><div class="wrap">
+<a href="../">PSX Skybox Maker</a>
+<a href="../panorama-to-cubemap/">Cubemap converter</a>
+<a href="../sky-viewer/">Sky viewer</a>
+<a href="../texture-maker/">Texture maker</a>
+<a href="../model-maker/">Model maker</a>
+<a href="../ps1-filter/">PS1 filter</a>
+<a href="../ps1-look/">PS1 look</a>
+<a href="../godot-ps1-skybox/">Godot</a>
+<a href="../unity-ps1-skybox/">Unity</a>
+<a href="../blender-ps1-look/">Blender</a>
+<a href="../free-psx-assets/">Free assets</a>
+<a href="../free-psx-skyboxes/">Free skyboxes</a>
+</div></nav>
+<main class="wrap">
+<h1>Endless Backrooms generator for Godot 4</h1>
+<p class="lead text">One script builds level 0 around the player, in every direction, from a single number. Walk away for an hour, come back, and the same wall is still there.</p>
+<div class="game" id="game" style="background-image:url(../img/backrooms-play.jpg)"><button type="button" class="btn" id="play">Walk in it here</button><a class="btn" href="../play/backrooms/">Open it in a full window</a></div>
+<p>Click the picture, then W A S D or the arrows, and the mouse. Shift runs, F is the flashlight, N makes another level. On a phone, the left half walks and the right half looks around. About 6 MB to load, once.</p>
+<script>
+document.getElementById("play").onclick = () => {
+  const f = document.createElement("iframe");
+  f.src = "../play/backrooms/"; f.title = "Endless Backrooms demo"; f.allow = "fullscreen; autoplay";
+  document.getElementById("game").replaceChildren(f); f.focus();
+};
+</script>
+<div class="text">
+<p><a class="cta" href="../files/backrooms-generator-godot.zip" download>Download the project (zip, 3.3 MB)</a></p>
+<p>Unzip, open <code>project.godot</code>, press F5. No account and no e-mail. Made and tested in Godot 4.8, on Windows.</p>
+</div>
+<div class="trio">
+<figure><img src="../img/backrooms-hall.png" width="320" height="240" loading="lazy" alt="A long yellow corridor under office ceiling lamps, with a dark patch where the lamps are dead"><figcaption>Some lamps are dead</figcaption></figure>
+<figure><img src="../img/backrooms-chair.png" width="320" height="240" loading="lazy" alt="A school chair alone in a large yellow room"><figcaption>Somebody left a chair</figcaption></figure>
+<figure><img src="../img/backrooms-dark.png" width="320" height="240" loading="lazy" alt="A doorway lit by a flashlight while the power is out"><figcaption>When the power drops</figcaption></figure>
+</div>
+<div class="text">
+<h2>1. A wall is a question, not a memory</h2>
+<p>The level is a grid of 4 m cells. For each cell, the script asks two questions: is there a wall on the west side, and one on the north side? The answer comes from <code>hash()</code>, with the place and the level number in it. The same place always gives the same answer, so there is nothing to save, and nothing to load when the player comes back.</p>
+<p>The same trick decides the dead lamps, the pillars, the exit signs and the chairs. Only the last number changes, so that they don't all fall in the same cells.</p>
+<h2>2. No closed rooms</h2>
+<p>Random walls sooner or later make a box with no way out. One rule prevents it: <strong>a cell never has a solid wall on both its west and north sides</strong>. If the dice say so, the north wall gets a doorway. From any cell you can then always go west or north, to a cell where the same is true.</p>
+<p>I checked it with a flood fill on ten levels of 14,641 cells each: no closed area.</p>
+<h2>3. Halls and corridors</h2>
+<p>With the same chance of a wall everywhere, every room feels the same. So each block of 6 x 6 cells picks its own number, from 25% to 75%. Some places are open halls with a few pillars, others are tight.</p>
+<h2>4. Chunks</h2>
+<p>The level is built in squares of 16 m. Each frame, the script builds the nearest one that's missing, and deletes those that are too far. The fog hides the edge. A chunk takes about 6 ms on my computer, so there's at most one per frame.</p>
+<h2>5. Light without lights</h2>
+<p>Fifty ceiling lamps would be too many for a real light each. Instead, the light of the four nearest cells is written in the vertex colours when the wall is built, like on the PS1. The shader shows it as emission, and the flashlight, which is a real light, adds to it. When the power drops, one number in the shader goes down.</p>
+<h2>The script</h2>
+<div class="file"><span>backrooms.gd</span><button class="copy" type="button">Copy</button></div>
+<pre tabindex="0"><code class="gdscript"># An endless Backrooms level made from one number. It builds chunks around the player and deletes the ones left behind.
+# Nothing is stored: a wall only depends on its place and on the seed, so it's still there when you come back.
+extends Node3D
+
+enum Wall { OPEN, SOLID, DOOR, STUB }
+const CELL := 4.0             # metres between two walls
+const CELLS := 4              # cells on one side of a chunk
+const SIZE := CELL * CELLS
+const HEIGHT := 2.6
+const THICK := 0.12           # half of a wall
+
+@export var level_seed := 1
+@export var view_distance := 2                 # chunks around the player. The fog hides the edge
+@export var lamp_color := Color(1.1, 1.0, 0.8)
+@export_range(0, 1) var broken_lamps := 0.25
+@export_range(0, 1) var clutter := 0.05        # cells with an object in a corner
+@export var player: Node3D
+@export var wallpaper: Material
+@export var carpet: Material
+@export var ceiling: Material
+@export var exit_sign: Material
+@export var things: Array[PackedScene]
+
+var chunks := {}
+var light := PackedFloat32Array()              # one value per metre, for the chunk being built
+
+func _ready() -&gt; void:
+	var x := 0
+	while dice(x, 0, 9) &lt; 0.2:                 # not inside a pillar
+		x += 1
+	player.position = Vector3(x + 0.5, 0, 0.5) * CELL
+	while build_next():
+		pass
+
+func _process(_delta: float) -&gt; void:
+	build_next()                               # one chunk per frame at most
+
+func _unhandled_input(event: InputEvent) -&gt; void:
+	if event.is_action_pressed("new_level"):
+		restart(randi() % 100000)
+
+func restart(new_seed: int) -&gt; void:
+	level_seed = new_seed
+	for at in chunks:
+		chunks[at].queue_free()
+	chunks.clear()
+	_ready()
+
+func build_next() -&gt; bool:
+	var here := Vector2i((Vector2(player.position.x, player.position.z) / SIZE).floor())
+	for at: Vector2i in chunks.keys():
+		if maxi(absi(at.x - here.x), absi(at.y - here.y)) &gt; view_distance + 1:
+			chunks[at].queue_free()
+			chunks.erase(at)
+	for ring in view_distance + 1:             # the nearest first
+		for x in range(-ring, ring + 1):
+			for z in range(-ring, ring + 1):
+				var at := here + Vector2i(x, z)
+				if maxi(absi(x), absi(z)) == ring and not chunks.has(at):
+					chunks[at] = build(at)
+					return true
+	return false
+
+# --- The plan: these three functions decide everything ---
+
+# A number between 0 and 1 that is always the same for the same place.
+func dice(x: int, z: int, what: int) -&gt; float:
+	return hash(Vector4i(x, z, what, level_seed)) % 10000 / 10000.0
+
+# The wall on the west side (0) or the north side (1) of a cell.
+func wall_at(x: int, z: int, side: int) -&gt; Wall:
+	var crowded := lerpf(0.25, 0.75, dice(floori(x / 6.0), floori(z / 6.0), 2))     # open halls here, tight corridors there
+	if dice(x, z, side) &gt; crowded:
+		return Wall.OPEN
+	var kind := dice(x, z, side + 3)
+	if kind &lt; 0.55:
+		if side == 1 and wall_at(x, z, 0) == Wall.SOLID:
+			return Wall.DOOR                   # never solid on both sides: no closed room, anywhere
+		return Wall.SOLID
+	return Wall.DOOR if kind &lt; 0.8 else Wall.STUB
+
+# How much light reaches a point: the lamps of the four nearest cells, blended.
+func light_at(x: float, z: float) -&gt; float:
+	var p := Vector2(x, z) / CELL - Vector2(0.5, 0.5)
+	var c := Vector2i(p.floor())
+	var f := p - p.floor()
+	f = f * f * (Vector2(3, 3) - 2 * f)
+	return lerpf(lerpf(lamp(c.x, c.y), lamp(c.x + 1, c.y), f.x), lerpf(lamp(c.x, c.y + 1), lamp(c.x + 1, c.y + 1), f.x), f.y)
+
+func lamp(x: int, z: int) -&gt; float:
+	return 0.08 if dice(x, z, 5) &lt; broken_lamps else lerpf(0.75, 1.0, dice(x, z, 6))
+
+# --- The building ---
+
+func build(at: Vector2i) -&gt; Node3D:
+	var chunk := StaticBody3D.new()
+	chunk.position = Vector3(at.x, 0, at.y) * SIZE
+	light.clear()
+	for i in int(SIZE) + 1:
+		for k in int(SIZE) + 1:
+			light.append(light_at(at.x * SIZE + i, at.y * SIZE + k))
+	var mesh := ArrayMesh.new()
+	var walls := SurfaceTool.new(); walls.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var signs := SurfaceTool.new(); signs.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for i in CELLS:
+		for k in CELLS:
+			var x := at.x * CELLS + i
+			var z := at.y * CELLS + k
+			var corner := Vector3(i, 0, k) * CELL
+			for side in 2:
+				var along := Vector3.BACK if side == 0 else Vector3.RIGHT
+				match wall_at(x, z, side):
+					Wall.SOLID:
+						box(walls, chunk, corner, corner + along * CELL)
+						if dice(x, z, side + 7) &lt; 0.03:
+							var out := along.cross(Vector3.UP)
+							quad(signs, corner + along * 1.6 + Vector3(0, 1.75, 0) + out * (THICK + 0.01), along * 0.8, Vector3.UP * 0.8, out, Vector2(0, 0), Vector2(1, 1), 1.3)
+					Wall.DOOR:
+						box(walls, chunk, corner, corner + along * 1.35)
+						box(walls, chunk, corner + along * 2.65, corner + along * CELL)
+						box(walls, chunk, corner + along * 1.35, corner + along * 2.65, 2.1)
+					Wall.STUB:
+						box(walls, chunk, corner, corner + along * 1.8)
+			if dice(x, z, 9) &lt; 0.2:
+				box(walls, chunk, corner + Vector3(1.8, 0, 2), corner + Vector3(2.2, 0, 2), 0.0, 0.2)       # a pillar
+			elif things and dice(x, z, 10) &lt; clutter:
+				put(chunk, things[int(dice(x, z, 11) * things.size())], corner + Vector3(1.0, 0, 1.0), dice(x, z, 12) * 360)
+	walls.commit(mesh)
+	mesh.surface_set_material(0, wallpaper) if mesh.get_surface_count() else null
+	for top in [false, true]:
+		var flat := SurfaceTool.new(); flat.begin(Mesh.PRIMITIVE_TRIANGLES)
+		for i in int(SIZE):
+			for k in int(SIZE):
+				if top: quad(flat, Vector3(i, HEIGHT, k), Vector3.RIGHT, Vector3.BACK, Vector3.DOWN, Vector2(i, k) / 2, Vector2(i + 1, k + 1) / 2)
+				else: quad(flat, Vector3(i, 0, k + 1), Vector3.RIGHT, Vector3.FORWARD, Vector3.UP, Vector2(i, k + 1) / 2, Vector2(i + 1, k) / 2)
+		flat.commit(mesh)
+		mesh.surface_set_material(mesh.get_surface_count() - 1, ceiling if top else carpet)
+	var count := mesh.get_surface_count()
+	signs.commit(mesh)
+	if mesh.get_surface_count() &gt; count:
+		mesh.surface_set_material(count, exit_sign)
+	var shown := MeshInstance3D.new()
+	shown.mesh = mesh
+	chunk.add_child(shown)
+	add_child(chunk)
+	return chunk
+
+# A piece of wall between two points of the floor, with its collision. "from_height" leaves a passage under it.
+func box(st: SurfaceTool, body: Node3D, a: Vector3, b: Vector3, from_height := 0.0, half := THICK) -&gt; void:
+	var along := (b - a).normalized()
+	var out := along.cross(Vector3.UP) * half
+	if from_height == 0.0:                     # the ends go a little further, to close the corners
+		a -= along * (half - 0.01 if half == THICK else 0.0)
+		b += along * (half - 0.01 if half == THICK else 0.0)
+	face(st, a + out, b + out, from_height)
+	face(st, b - out, a - out, from_height)
+	if from_height &gt; 0.0:
+		quad(st, a - out + Vector3.UP * from_height, b - a, out * 2, Vector3.DOWN, Vector2.ZERO, Vector2(0.6, 0.1))
+	else:
+		face(st, b + out, b - out)
+		face(st, a - out, a + out)
+	var shape := CollisionShape3D.new()
+	shape.shape = BoxShape3D.new()
+	shape.shape.size = (b - a).abs() + out.abs() * 2 + Vector3.UP * (HEIGHT - from_height)
+	shape.position = (a + b) / 2 + Vector3.UP * (HEIGHT + from_height) / 2
+	body.add_child(shape)
+
+# One side of a wall, in squares of about a metre: small squares keep the texture warp under control.
+func face(st: SurfaceTool, a: Vector3, b: Vector3, from_height := 0.0) -&gt; void:
+	var across := ceili((b - a).length() - 0.3)
+	var rows := 2 if from_height == 0.0 else 1
+	across = maxi(across, 1)
+	var step := (b - a) / across
+	var rise := Vector3.UP * (HEIGHT - from_height) / rows
+	var out := step.normalized().cross(Vector3.UP)
+	for i in across:
+		for r in rows:
+			var p := a + step * i + rise * r + Vector3.UP * from_height
+			var u := absf(p.dot(step.normalized())) / 2
+			quad(st, p, step, rise, out, Vector2(u, -p.y / 2), Vector2(u + step.length() / 2, -(p.y + rise.y) / 2))
+
+func quad(st: SurfaceTool, p: Vector3, right: Vector3, up: Vector3, normal: Vector3, uv0: Vector2, uv1: Vector2, glow := 1.0) -&gt; void:
+	st.set_normal(normal)
+	for c: Vector2 in [Vector2(0, 0), Vector2(0, 1), Vector2(1, 1), Vector2(0, 0), Vector2(1, 1), Vector2(1, 0)]:
+		var v := p + right * c.x + up * c.y
+		var l := light[clampi(roundi(v.x), 0, int(SIZE)) * (int(SIZE) + 1) + clampi(roundi(v.z), 0, int(SIZE))] * glow
+		if normal.y == 0.0:
+			l *= 0.7 + 0.3 * sin(PI * clampf(v.y / HEIGHT + 0.12, 0, 1))      # darker near the floor and the ceiling
+		st.set_color(Color(lamp_color * l, 1.0))
+		st.set_uv(uv0 + (uv1 - uv0) * c)
+		st.add_vertex(v)
+
+func put(chunk: Node3D, scene: PackedScene, at: Vector3, turn: float) -&gt; void:
+	var thing: Node3D = scene.instantiate()
+	thing.position = at
+	thing.rotation_degrees.y = turn
+	chunk.add_child(thing)
+	var l := light[roundi(at.x) * (int(SIZE) + 1) + roundi(at.z)]
+	for m: MeshInstance3D in thing.find_children("*", "MeshInstance3D", true, false):
+		m.set_instance_shader_parameter("lamp", l)</code></pre>
+<h2>Make it yours</h2>
+<ul>
+<li><strong>In the Inspector:</strong> the level number, the view distance, the share of dead lamps, the clutter, and the four materials.</li>
+<li><strong>Your objects:</strong> add a scene to the <code>Things</code> list. It lands in the corner of a cell, never in the middle of the way.</li>
+<li><strong>Another level:</strong> change the three textures and the fog. White tiles and blue fog make poolrooms, concrete makes a car park.</li>
+<li><strong>A way out:</strong> in <code>build</code>, test one cell far from the start and put your door there. <code>dice(x, z, 20)</code> gives you a new number for each place.</li>
+<li><strong>A monster:</strong> only build it within the chunks that exist, and remove it when its chunk goes. For its path, ask <code>wall_at</code> which sides are open instead of baking a navigation mesh.</li>
+</ul>
+<h2>What it doesn't do</h2>
+<ul>
+<li>One floor only, with walls on a grid. No stairs and no slanted walls.</li>
+<li>No monster, no goal, no saved game.</li>
+<li>If the player can break or move things, you have to remember those changes yourself, in a dictionary by cell.</li>
+</ul>
+<h2>Licence</h2>
+<p>The code, the shaders and the scene are free for any project, with no credit. So are the textures, the models and the sounds, with one limit: don't sell or share those files on their own or in an asset pack.</p>
+<h2>More for your level</h2>
+<p>The wallpaper, the carpet and the ceiling are also <a href="../free-backrooms-textures/">on their own page</a>, up to 256 px. They come from <a href="https://noham677.itch.io/psx-horror-textures-2">PSX Horror Textures Vol. 2</a> ($2.99), which has the poolrooms, an asylum, a morgue and sewers. The chair and the locker come from the <a href="https://noham677.itch.io/psx-horror-3d-kits">PSX Horror 3D Kits</a>, 234 models for a hotel, a hospital, a school and a dead forest.</p>
+<p>To go further: a <a href="../free-psx-monster/">free animated monster</a>, <a href="../free-horror-sounds/">8 free sounds</a>, the <a href="../godot-ps1-starter/">PS1 horror starter</a> for Godot, and <a href="../godot-fixed-cameras/">fixed camera angles</a> if you prefer third person.</p>
+</div>
+
+</main>
+<footer><div class="wrap">
+<p>Made by Noham677: <a href="https://noham677.itch.io">asset packs on itch.io</a>, <a href="https://noham677.gumroad.com">Gumroad</a>, <a href="https://bsky.app/profile/noham677.bsky.social">Bluesky</a>.</p>
+<p>No cookies and no trackers on these pages. The tools, the assets and the code were written with the help of an AI; no AI image, sound or 3D generator was used.</p>
+</div></footer>
+<script>
+document.querySelectorAll(".copy").forEach(b => b.onclick = async () => {
+  await navigator.clipboard.writeText(b.parentNode.nextElementSibling.textContent);
+  b.textContent = "Copied"; setTimeout(() => b.textContent = "Copy", 1500);
+});
+</script>
+</body>
+</html>
