@@ -40,7 +40,7 @@ New to the style? [What makes a game look like PS1](https://noham677.github.io/p
 All on one page, with pictures: **[free PSX assets](https://noham677.github.io/psx-tools/free-psx-assets/)**.
 
 - **Godot 4:** a [first-person horror starter project](https://noham677.github.io/psx-tools/godot-ps1-starter/), a [fixed camera project with tank controls](https://noham677.github.io/psx-tools/godot-fixed-cameras/) and a [day/night sky add-on](https://noham677.github.io/psx-tools/godot-day-night-sky/)
-- **Unity:** a [horror starter package](https://noham677.github.io/psx-tools/unity-ps1-starter/) with a player, a flashlight and 20 props, Built-in and URP
+- **Unity:** a [horror starter package](https://noham677.github.io/psx-tools/unity-ps1-starter/) with a player, a flashlight and 20 props, and a [fixed camera project with tank controls](https://noham677.github.io/psx-tools/unity-fixed-cameras/), Built-in and URP
 - **Blender:** an [asset library](https://noham677.github.io/psx-tools/blender-psx-assets/) with 20 models, 12 materials and 12 skies to drag from the Asset Browser
 - **3D models:** a [rigged monster with 7 animations](https://noham677.github.io/psx-tools/free-psx-monster/) and [10 props](https://noham677.github.io/psx-tools/free-psx-props/) and [dead trees](https://noham677.github.io/psx-tools/free-psx-trees/) (GLB, FBX)
 - **Textures:** [12 horror textures](https://noham677.github.io/psx-tools/free-psx-horror-textures/), [Backrooms walls, carpet and ceiling](https://noham677.github.io/psx-tools/free-backrooms-textures/) and a [sci-fi corridor](https://noham677.github.io/psx-tools/free-psx-scifi-textures/)
