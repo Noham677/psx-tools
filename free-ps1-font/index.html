@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Free PS1-style pixel font (TTF), 3 styles</title>
+<meta name="description" content="Dim Hall, a free PSX pixel font for horror games: regular, bold and worn, 242 characters with accents and Cyrillic. Try it here, save text as PNG.">
+<link rel="canonical" href="https://noham677.github.io/psx-tools/free-ps1-font/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Free PS1-style pixel font (TTF), 3 styles">
+<meta property="og:description" content="Dim Hall, a free PSX pixel font for horror games: regular, bold and worn, 242 characters with accents and Cyrillic. Try it here, save text as PNG.">
+<meta property="og:url" content="https://noham677.github.io/psx-tools/free-ps1-font/">
+<meta property="og:image" content="https://noham677.github.io/psx-tools/img/og-font.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#14152a">
+<link rel="icon" href="../img/icon.png">
+<link rel="stylesheet" href="../style.css">
+
+</head>
+<body>
+<nav><div class="wrap">
+<a href="../">PSX Skybox Maker</a>
+<a href="../panorama-to-cubemap/">Cubemap converter</a>
+<a href="../sky-viewer/">Sky viewer</a>
+<a href="../texture-maker/">Texture maker</a>
+<a href="../model-maker/">Model maker</a>
+<a href="../ps1-look/">PS1 look</a>
+<a href="../godot-ps1-skybox/">Godot</a>
+<a href="../unity-ps1-skybox/">Unity</a>
+<a href="../blender-ps1-look/">Blender</a>
+<a href="../free-psx-skyboxes/">Free skyboxes</a>
+<a href="../free-psx-horror-textures/">Free textures</a>
+</div></nav>
+<main class="wrap">
+<h1>Free PS1-style pixel font</h1>
+<p class="lead text">Dim Hall is the font of my own horror games: 5 x 7 pixel letters, small enough for a 320 x 240 screen, still readable. Three styles, 242 characters, free for commercial games.</p>
+<form class="font-try" onsubmit="return false">
+<canvas id="font-out" role="img" aria-label="Your text in the font"></canvas>
+<label class="font-text">Your text<textarea id="font-in" rows="2" maxlength="120" spellcheck="false">DON'T LOOK BACK.
+The door was open.</textarea></label>
+<div class="font-row">
+<fieldset><legend>Style</legend>
+<label><input type="radio" name="st" value="regular"> Regular</label>
+<label><input type="radio" name="st" value="bold"> Bold</label>
+<label><input type="radio" name="st" value="worn" checked> Worn</label></fieldset>
+<label class="cube-check">Size <select id="font-size"><option>16</option><option>32</option><option selected>48</option><option>64</option><option>96</option><option>128</option></select></label>
+<label class="cube-check">Colour <input type="color" id="font-col" value="#d64a42"></label>
+<label class="cube-check"><input type="checkbox" id="font-sh" checked> Shadow</label>
+<button class="btn" type="button" id="font-png">Save as PNG</button>
+</div>
+<p class="cube-say" id="font-say" role="status">The PNG has a transparent background and hard pixels, with no blur on the edges.</p>
+</form>
+<div class="text">
+<p><a class="cta" href="../files/dim-hall-font.zip" download>Download the font (zip, 45 KB)</a></p>
+<p>No account and no e-mail.</p>
+<h2>What's in the zip</h2>
+<div class="table"><table>
+<tr><th>Style</th><th>Good for</th><th>Sharp at</th></tr>
+<tr><td>Regular</td><td>Menus, subtitles, item descriptions</td><td>8, 16, 24, 32 px...</td></tr>
+<tr><td>Bold</td><td>Buttons, headings, prompts</td><td>16, 32, 48 px...</td></tr>
+<tr><td>Worn</td><td>Titles, notes, words on a wall</td><td>16, 32, 48 px...</td></tr>
+</table></div>
+<p>Each style comes as a <strong>TTF</strong> and as a <strong>bitmap font</strong> (PNG + .fnt) for engines that prefer pictures. The letters cover English, French, Spanish, German, Italian, Portuguese, Polish, Turkish and Russian.</p>
+</div>
+<figure><img src="../img/font-letters.png" width="920" height="824" loading="lazy" alt="All three styles of the Dim Hall font: capitals, small letters, digits, accented letters and Cyrillic"><figcaption>Regular, Bold and Worn at 16 px, shown twice as large.</figcaption></figure>
+<div class="text">
+<h2>Keep the pixels sharp</h2>
+<p>A pixel font only looks right at a multiple of the size it was drawn for. At 20 px, some lines get one pixel and others two. Stick to the sizes in the table, and turn off every kind of smoothing.</p>
+<h3>Godot 4</h3>
+<ol>
+<li>Copy the .ttf into the project, click it and open the <strong>Import</strong> tab.</li>
+<li>Set <strong>Antialiasing</strong> to None, <strong>Hinting</strong> to None and <strong>Subpixel Positioning</strong> to Disabled, then Reimport.</li>
+<li>In your theme or on the Label, choose the font and a size from the table.</li>
+</ol>
+<p>If the letters are still blurry, the window is stretching them: set the project's stretch mode to <code>viewport</code> with a whole-number scale, or the default texture filter to Nearest.</p>
+<h3>Unity</h3>
+<ol>
+<li>Open <strong>Window &gt; TextMeshPro &gt; Font Asset Creator</strong> and drop the .ttf in.</li>
+<li>Set <strong>Sampling Point Size</strong> to 16, <strong>Padding</strong> to 1 and <strong>Render Mode</strong> to RASTER. For accents, choose the Extended ASCII set or paste your own list of characters.</li>
+<li>Generate, save, then set the atlas texture's <strong>Filter Mode</strong> to Point.</li>
+</ol>
+<h2>Text that feels like 1998</h2>
+<figure><img src="../img/font-screen.png" width="960" height="720" loading="lazy" alt="A dark hospital corridor in PS1 style with a red title, a yellow prompt and white subtitles"><figcaption>A 320 x 240 screen: title in Worn 32 px, prompt in Bold 16, subtitles in Regular 8.</figcaption></figure>
+<ul>
+<li><strong>Short lines.</strong> At 320 px wide and size 8, about 50 letters fit on a line. Games of that time used two lines at most.</li>
+<li><strong>One hard shadow</strong>, one pixel down and one to the right, instead of an outline. It stays readable on any wall.</li>
+<li><strong>No black box behind it</strong> unless someone speaks. For an examined object, white text on the picture is enough.</li>
+<li><strong>Letter by letter, but fast</strong>: 30 to 40 letters per second, and a button that shows everything at once. Slow text is only scary the first time.</li>
+<li><strong>Keep Worn for a few words.</strong> A full page in it is tiring; three words on a door are not.</li>
+</ul>
+<h2>Licence</h2>
+<p>Free for commercial and personal projects: games, apps, websites, videos, prints. You can embed it, change it and convert it, with no credit. You just can't sell the font files on their own. The letters were drawn pixel by pixel in a script, with the help of an AI coding assistant.</p>
+<h2>See it in a game</h2>
+<p><a href="https://noham677.itch.io/eighth-period">Eighth Period</a> and <a href="../six-cameras/">Six Cameras</a> use it everywhere, in nine languages, right in the browser.</p>
+<p>For the rest of the scene: a <a href="../godot-ps1-starter/">free Godot starter project</a> with the PS1 look, <a href="../free-psx-horror-textures/">12 free textures</a>, <a href="../free-horror-sounds/">8 free sounds</a>, or the <a href="https://noham677.itch.io/psx-horror-starter-pack-free">free starter pack</a> with a bit of everything.</p>
+</div>
+<script>
+(async()=>{
+const $=i=>document.getElementById(i),out=$('font-out'),ctx=out.getContext('2d');
+const S={regular:['DH Regular',8],bold:['DH Bold',16],worn:['DH Worn',16]};
+try{await Promise.all(Object.keys(S).map(async k=>{const f=new FontFace(S[k][0],`url(../font/dim-hall-${k}.woff)`);document.fonts.add(await f.load())}))}
+catch(e){$('font-say').textContent='The preview could not load the font. The download still works.';return}
+const mask=(text,name,size)=>{                       // the text at its own size, every pixel fully on or off
+const c=document.createElement('canvas'),g=c.getContext('2d',{willReadFrequently:true}),lines=text.split('\n'),u=size/8,lh=12*u;
+g.font=size+'px "'+name+'"';
+c.width=Math.max(1,...lines.map(l=>Math.ceil(g.measureText(l).width)))+3*u;c.height=lh*lines.length+2*u;
+g.font=size+'px "'+name+'"';g.textBaseline='alphabetic';g.fillStyle='#fff';
+lines.forEach((l,i)=>g.fillText(l,u,lh*i+10*u));
+const d=g.getImageData(0,0,c.width,c.height);
+for(let i=3;i<d.data.length;i+=4)d.data[i]=d.data[i]>127?255:0;
+return d};
+const render=()=>{
+const st=document.querySelector('input[name=st]:checked').value,[name,size]=S[st],z=$('font-size').value/size,text=$('font-in').value.replace(/\s+$/,'')||' ';
+const m=mask(text,name,size),u=size/8,col=$('font-col').value,sh=$('font-sh').checked;
+const small=document.createElement('canvas');small.width=m.width;small.height=m.height;
+const g=small.getContext('2d'),d=g.createImageData(m.width,m.height),rgb=[1,3,5].map(i=>parseInt(col.slice(i,i+2),16)),on=(x,y)=>x>=0&&y>=0&&m.data[(y*m.width+x)*4+3];
+for(let y=0;y<m.height;y++)for(let x=0;x<m.width;x++){const i=(y*m.width+x)*4;if(on(x,y)){d.data.set(rgb,i);d.data[i+3]=255}else if(sh&&on(x-u,y-u)){d.data[i+3]=255}}
+g.putImageData(d,0,0);
+out.width=m.width*z;out.height=m.height*z;ctx.imageSmoothingEnabled=false;ctx.drawImage(small,0,0,out.width,out.height);
+out.setAttribute('aria-label',text+', '+st+' style')};
+if(innerWidth<640)$('font-size').value='16';
+$('font-in').addEventListener('input',render);
+for(const e of document.querySelectorAll('.font-try input,.font-try select'))e.addEventListener('input',render);
+$('font-png').addEventListener('click',()=>out.toBlob(b=>{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='dim-hall-text.png';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);$('font-say').textContent='Saved: '+out.width+' x '+out.height+' px.'},'image/png'));
+render()})();
+</script>
+
+</main>
+<footer><div class="wrap">
+<p>Made by Noham677: <a href="https://noham677.itch.io">asset packs on itch.io</a>, <a href="https://noham677.gumroad.com">Gumroad</a>, <a href="https://bsky.app/profile/noham677.bsky.social">Bluesky</a>.</p>
+<p>No cookies and no trackers on these pages. The tools, the assets and the code were written with the help of an AI; no AI image, sound or 3D generator was used.</p>
+</div></footer>
+<script>
+document.querySelectorAll(".copy").forEach(b => b.onclick = async () => {
+  await navigator.clipboard.writeText(b.parentNode.nextElementSibling.textContent);
+  b.textContent = "Copied"; setTimeout(() => b.textContent = "Copy", 1500);
+});
+</script>
+</body>
+</html>
