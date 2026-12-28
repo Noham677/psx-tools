@@ -37,6 +37,7 @@
 <figure><img src="../img/unity-low.png" width="320" height="240" alt="Rusty metal and brick blocks under a dithered violet dusk sky, drawn on 240 lines"><figcaption>The scene on 240 lines, made with the two scripts below in Unity 2022.3 (Built-in render pipeline).</figcaption></figure>
 
 <div class="text">
+<p>In a hurry? The <a href="../unity-ps1-starter/">free Unity starter</a> comes with the small picture, the fog, a shader, a player and a flashlight.</p>
 <h2>1. Use faces made for Unity</h2>
 <p>Unity's <code>Skybox/6 Sided</code> shader shows each image the way you see it from inside the box. Cubemap faces in the common OpenGL layout (<code>px</code>, <code>nx</code>, <code>py</code>...) are stored the other way round. Put them straight in the slots and each face is mirrored, so the edges don't line up.</p>
 <p>The <a href="../">skybox maker</a> writes a <code>unity_6_sided</code> folder where the faces are already flipped and named after the slots: <code>_Front</code>, <code>_Back</code>, <code>_Left</code>, <code>_Right</code>, <code>_Up</code>, <code>_Down</code>. Copy that folder into <code>Assets</code>. For a sky that isn't pixelated, the <a href="../panorama-to-cubemap/">panorama to cubemap converter</a> makes the same six faces at full size.</p>

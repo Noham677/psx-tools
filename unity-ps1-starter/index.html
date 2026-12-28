@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Free PS1-style horror starter project for Unity</title>
+<meta name="description" content="A free Unity package with the PS1 look set up: a player with a flashlight, a foggy forest, an abandoned ward, 20 props, 12 textures. Built-in and URP.">
+<link rel="canonical" href="https://noham677.github.io/psx-tools/unity-ps1-starter/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Free PS1-style horror starter project for Unity">
+<meta property="og:description" content="A free Unity package with the PS1 look set up: a player with a flashlight, a foggy forest, an abandoned ward, 20 props, 12 textures. Built-in and URP.">
+<meta property="og:url" content="https://noham677.github.io/psx-tools/unity-ps1-starter/">
+<meta property="og:image" content="https://noham677.github.io/psx-tools/img/og-unity-starter.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#14152a">
+<link rel="icon" href="../img/icon.png">
+<link rel="stylesheet" href="../style.css">
+
+</head>
+<body>
+<nav><div class="wrap">
+<a href="../">PSX Skybox Maker</a>
+<a href="../panorama-to-cubemap/">Cubemap converter</a>
+<a href="../sky-viewer/">Sky viewer</a>
+<a href="../texture-maker/">Texture maker</a>
+<a href="../model-maker/">Model maker</a>
+<a href="../ps1-look/">PS1 look</a>
+<a href="../godot-ps1-skybox/">Godot</a>
+<a href="../unity-ps1-skybox/">Unity</a>
+<a href="../blender-ps1-look/">Blender</a>
+<a href="../free-psx-skyboxes/">Free skyboxes</a>
+<a href="../free-psx-horror-textures/">Free textures</a>
+</div></nav>
+<main class="wrap">
+<h1>PS1-style horror starter for Unity</h1>
+<p class="lead text">Import the package, press Play. You're in a forest at night with a flashlight, and somebody left a lamp on in the abandoned ward.</p>
+<figure><video src="../img/unity-walk.mp4" poster="../img/ustart-door.png" width="640" height="480" controls playsinline preload="none" aria-label="Walk through the foggy forest to a brick building, then inside: a lamp and an armchair, a hospital bed with blood on it"></video><figcaption>The whole starter in 13 seconds, without sound.</figcaption></figure>
+<div class="pair">
+<figure><img src="../img/ustart-forest.png" width="320" height="240" alt="A brick building with lit windows between bare trees in the fog"><figcaption>Where you start.</figcaption></figure>
+<figure><img src="../img/ustart-corner.png" width="320" height="240" alt="An armchair, a lamp on a bedside table and a scratched portrait in a green and white room"><figcaption>Somebody sleeps here.</figcaption></figure>
+</div>
+<div class="text">
+<p><a class="cta" href="../files/ps1-unity-starter.zip" download>Download the package (zip, 3.5 MB)</a></p>
+<p>No account and no e-mail. For Unity 2022.3 or newer, Built-in or URP.</p>
+<ol>
+<li>Create a 3D project, or open yours.</li>
+<li>Double-click <code>RetroHorrorStarter.unitypackage</code>, then Import.</li>
+<li>Open the scene <code>Noham677/RetroHorrorStarter/Demo/RetroHorrorStarter_Walk</code> and press Play.</li>
+</ol>
+<div class="table"><table>
+<tr><th>Key</th><th>What it does</th></tr>
+<tr><td>WASD (ZQSD on a French keyboard) or arrows</td><td>Walk</td></tr>
+<tr><td>Mouse</td><td>Look. Esc frees the pointer</td></tr>
+<tr><td>F</td><td>Flashlight</td></tr>
+</table></div>
+<h2>What's already set up</h2>
+<ul>
+<li><strong>The picture:</strong> 240 lines with hard pixels, few colours, a 4 x 4 dither. One script on the camera, <code>RetroScreen</code>.</li>
+<li><strong>One material shader:</strong> vertices snap to a grid, textures can warp, twigs and decals are cut out. Built-in and URP in the same file.</li>
+<li><strong>A player:</strong> walking, mouse look, flashlight, collisions. One script of about 70 lines, for the old and the new input system.</li>
+<li><strong>Building blocks:</strong> a wall, a window, a doorway, a floor and a ceiling on a 2 m grid.</li>
+<li><strong>20 props:</strong> hospital bed, IV stand, lockers, desk, armchair, lamp, suitcase, dead tree, rock, lantern and ten more.</li>
+<li><strong>12 textures:</strong> 9 seamless surfaces, two blood decals and a missing person poster.</li>
+</ul>
+</div>
+<div class="pair">
+<figure><img src="../img/ustart-ward.png" width="320" height="240" alt="A hospital bed with blood on the mattress, a stool, an IV stand and a red bin in the light of the flashlight"><figcaption>The ward.</figcaption></figure>
+<figure><img src="../img/ustart-props.jpg" width="320" height="180" loading="lazy" alt="The props side by side: locker, bed, armchair, stump, desk, portrait, suitcase, extinguisher"><figcaption>The props, side by side.</figcaption></figure>
+</div>
+<div class="text">
+<h2>Make it yours</h2>
+<ol>
+<li><strong>New room:</strong> set the grid snapping to 2 m on X and Z, then drag pieces from <code>Prefabs/Building</code>. Ceilings go 3 m up.</li>
+<li><strong>New wall:</strong> put another material from <code>Materials/Surfaces</code> on it. The first slot is the inside, the second the outside.</li>
+<li><strong>Your texture:</strong> duplicate a surface material and change its picture. 128 pixels for 2 metres looks right. The <a href="../texture-maker/">PSX Texture Maker</a> makes one from a photo.</li>
+<li><strong>Your model:</strong> use the same shader and set <em>Baked Shading</em> to 0, unless your model has shading in its vertex colours. The <a href="../model-maker/">PSX Model Maker</a> cuts the triangles down.</li>
+</ol>
+<h2>What it doesn't do</h2>
+<ul>
+<li>No enemy, no doors that open, no menus, no sound.</li>
+<li>HDRP isn't supported by the shader.</li>
+<li>I tested it in Unity 2022.3, in Built-in and in URP 14. I haven't tried it in Unity 6.</li>
+</ul>
+<h2>Licence</h2>
+<p>The scripts and the shader are free for any project, with no credit. So are the models, the textures and the scenes, with one limit: don't sell or share those files on their own or in an asset pack.</p>
+<h2>When you need more</h2>
+<p>The props come from four larger sets: a hospital, a school, a hotel and a dead forest. <a href="https://noham677.itch.io/psx-horror-3d-kits">PSX Horror 3D Kits</a> ($12.99) has all of them, 234 models. <a href="https://noham677.gumroad.com/l/retro-horror-template">Retro Horror Template</a> ($14.99) is a complete small game for Unity and Godot: a monster that hunts by sight and sound, hiding spots, locked doors, notes, saves and menus.</p>
+<p>More free pieces: <a href="../free-horror-sounds/">8 sounds</a>, <a href="../free-psx-monster/">an animated monster</a>, <a href="../free-psx-skyboxes/">11 skies</a>, <a href="../free-ps1-font/">a pixel font</a>. The simple version of the shader is explained <a href="../unity-ps1-shader/">on its own page</a>, and there's the <a href="../godot-ps1-starter/">same kind of starter for Godot 4</a>.</p>
+</div>
+
+</main>
+<footer><div class="wrap">
+<p>Made by Noham677: <a href="https://noham677.itch.io">asset packs on itch.io</a>, <a href="https://noham677.gumroad.com">Gumroad</a>, <a href="https://bsky.app/profile/noham677.bsky.social">Bluesky</a>.</p>
+<p>No cookies and no trackers on these pages. The tools, the assets and the code were written with the help of an AI; no AI image, sound or 3D generator was used.</p>
+</div></footer>
+<script>
+document.querySelectorAll(".copy").forEach(b => b.onclick = async () => {
+  await navigator.clipboard.writeText(b.parentNode.nextElementSibling.textContent);
+  b.textContent = "Copied"; setTimeout(() => b.textContent = "Copy", 1500);
+});
+</script>
+</body>
+</html>
