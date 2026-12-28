@@ -35,6 +35,8 @@ New to the style? [What makes a game look like PS1](https://noham677.github.io/p
 
 ## Free downloads
 
+All on one page, with pictures: **[free PSX assets](https://noham677.github.io/psx-tools/free-psx-assets/)**.
+
 - **Godot 4:** a [first-person horror starter project](https://noham677.github.io/psx-tools/godot-ps1-starter/) and a [day/night sky add-on](https://noham677.github.io/psx-tools/godot-day-night-sky/)
 - **Unity:** a [horror starter package](https://noham677.github.io/psx-tools/unity-ps1-starter/) with a player, a flashlight and 20 props, Built-in and URP
 - **Blender:** an [asset library](https://noham677.github.io/psx-tools/blender-psx-assets/) with 20 models, 12 materials and 12 skies to drag from the Asset Browser
