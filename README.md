@@ -26,6 +26,8 @@ The files are in [`code/`](code). Use them in any project, free or paid, without
 | [`code/unity/LowRes.cs`](code/unity/LowRes.cs) | 240p picture without smoothing, Unity | [PS1 look in Unity](https://noham677.github.io/psx-tools/unity-ps1-skybox/) |
 | [`code/godot/ps1_sky.gd`](code/godot/ps1_sky.gd) | A panorama as a sky with hard pixels, and fog that matches, Godot 4 | [PS1 look in Godot 4](https://noham677.github.io/psx-tools/godot-ps1-skybox/) |
 | [`code/unity/Editor/PS1Sky.cs`](code/unity/Editor/PS1Sky.cs) | Makes a skybox material from six pictures in one click, Unity | [PS1 look in Unity](https://noham677.github.io/psx-tools/unity-ps1-skybox/) |
+| [`code/unity/PS1Lit.shader`](code/unity/PS1Lit.shader) | Vertex snapping and affine texture warp for Unity, with lights, shadows and fog. One file for Built-in and URP | [PS1 shader for Unity](https://noham677.github.io/psx-tools/unity-ps1-shader/) |
+| [`code/animated`](code/animated) | Plays a 4 x 4 sprite sheet on a wall or a screen, Godot 4 and Unity | [Animated textures](https://noham677.github.io/psx-tools/animated-textures/) |
 | [`code/day-night`](code/day-night) | Day/night cycle that fades between three skies, Godot 4 and Unity | [Day/night cycle](https://noham677.github.io/psx-tools/day-night-skybox/) |
 | [`code/blender/ps1_look.py`](code/blender/ps1_look.py) | A whole scene rendered like a PS1 game: snapping, warp, dither. Blender 4.5 LTS | [PS1 look in Blender](https://noham677.github.io/psx-tools/blender-ps1-look/) |
 
