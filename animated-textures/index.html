@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Animated textures in Godot 4 and Unity (sprite sheets)</title>
+<meta name="description" content="Play a 4 x 4 sprite sheet on any wall or TV screen: a short shader for Godot 4, a script for Unity, and a free 16-frame TV static to try it with.">
+<link rel="canonical" href="https://noham677.github.io/psx-tools/animated-textures/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Animated textures in Godot 4 and Unity (sprite sheets)">
+<meta property="og:description" content="Play a 4 x 4 sprite sheet on any wall or TV screen: a short shader for Godot 4, a script for Unity, and a free 16-frame TV static to try it with.">
+<meta property="og:url" content="https://noham677.github.io/psx-tools/animated-textures/">
+<meta property="og:image" content="https://noham677.github.io/psx-tools/img/og-animated.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#14152a">
+<link rel="icon" href="../img/icon.png">
+<link rel="stylesheet" href="../style.css">
+
+</head>
+<body>
+<nav><div class="wrap">
+<a href="../">PSX Skybox Maker</a>
+<a href="../panorama-to-cubemap/">Cubemap converter</a>
+<a href="../sky-viewer/">Sky viewer</a>
+<a href="../texture-maker/">Texture maker</a>
+<a href="../model-maker/">Model maker</a>
+<a href="../ps1-look/">PS1 look</a>
+<a href="../godot-ps1-skybox/">Godot</a>
+<a href="../unity-ps1-skybox/">Unity</a>
+<a href="../blender-ps1-look/">Blender</a>
+<a href="../free-psx-skyboxes/">Free skyboxes</a>
+<a href="../free-psx-horror-textures/">Free textures</a>
+</div></nav>
+<main class="wrap">
+<h1>Animated textures in Godot 4 and Unity</h1>
+<p class="lead text">A TV with static, water in a sewer, blood running down a wall: on the PS1 these were a few small pictures shown one after the other. Here's how to do it on any mesh.</p>
+<figure><picture><source media="(prefers-reduced-motion: reduce)" srcset="../img/anim-tv.png"><img src="../img/anim-tv.webp" width="320" height="240" alt="An old TV on a wooden crate in a hospital room, its screen full of moving static that lights the floor"></picture><figcaption>16 frames at 10 per second, in Godot 4 at 320 x 240.</figcaption></figure>
+<div class="text">
+<p><a class="cta" href="../files/psx-horror-textures-free.zip" download>Download the TV static (in the free textures zip, 1.7 MB)</a></p>
+<p>It's <code>sheets/128_psx/tv_static_4x4.png</code>: 16 frames in one picture, read from left to right, then from top to bottom. The walls and the floor above are in the same zip. No account, no e-mail, free for commercial games.</p>
+<h2>Godot 4</h2>
+<ol>
+<li>Copy the sheet into your project. In the Import tab, set <strong>Compress Mode</strong> to Lossless and <strong>Detect 3D, Compress To</strong> to Disabled, then Reimport. Without that, Godot compresses the picture as soon as you use it in 3D, and the pixels smear.</li>
+<li>Save this shader as <code>flipbook.gdshader</code>:</li>
+</ol>
+<div class="file"><span>flipbook.gdshader</span><button class="copy" type="button">Copy</button></div>
+<pre tabindex="0"><code class="gdshader">// flipbook.gdshader: plays a sprite sheet on a mesh, repeated or not.
+shader_type spatial;
+
+uniform sampler2D sheet : source_color, filter_nearest, repeat_disable;
+uniform ivec2 grid = ivec2(4, 4);        // columns, rows
+uniform float fps = 10.0;
+uniform int first_frame = 0;             // so two TVs don't play together
+uniform vec2 uv_scale = vec2(1.0);       // copies across and down
+uniform float glow : hint_range(0.0, 4.0) = 0.0;
+
+void fragment() {
+	int frame = (int(TIME * fps) + first_frame) % (grid.x * grid.y);
+	vec2 cell = vec2(float(frame % grid.x), float(frame / grid.x));
+	vec3 c = texture(sheet, (fract(UV * uv_scale) + cell) / vec2(grid)).rgb;
+	ALBEDO = c;
+	EMISSION = c * glow;
+	ROUGHNESS = 1.0;
+	SPECULAR = 0.0;
+}</code></pre>
+<ol start="3">
+<li>Give a QuadMesh or a PlaneMesh a new ShaderMaterial with this shader, and drop the sheet on <strong>Sheet</strong>. It plays in the editor right away. A BoxMesh won't do: Godot spreads one picture over its six sides.</li>
+<li>For a screen, a fire or an alarm, raise <strong>Glow</strong> to 1. For water or blood, leave it at 0 so the lamps light it.</li>
+</ol>
+<h3>Repeat it on a large surface</h3>
+</div>
+<div class="pair">
+<figure><img src="../img/anim-once.png" width="320" height="240" loading="lazy" alt="A sewer channel with one frame of green water stretched over its whole length"><figcaption>Uv Scale 1 x 1: one copy, stretched</figcaption></figure>
+<figure><img src="../img/anim-repeat.png" width="320" height="240" loading="lazy" alt="The same channel with small, regular patches of water"><figcaption>Uv Scale 2 x 9: small pixels again</figcaption></figure>
+</div>
+<div class="text">
+<p>With a normal material, raising the UV scale of a sheet shows all 16 frames side by side. The shader avoids it: <code>fract()</code> repeats inside one frame. Count about one copy per metre or two, and give both directions the same pixel size.</p>
+<p>If a thin line shows up between the copies, mipmaps are on: turn them off in the Import tab.</p>
+<h3>Let the screen light the room</h3>
+<p>A glowing material doesn't light anything around it in the Compatibility renderer. Put an OmniLight3D in front of the screen, pale blue, with this script:</p>
+<div class="file"><span>tv_light.gd</span><button class="copy" type="button">Copy</button></div>
+<pre tabindex="0"><code class="gdscript"># tv_light.gd: put it on an OmniLight3D just in front of the screen.
+extends OmniLight3D
+
+var _wait := 0.0
+
+
+func _process(delta: float) -&gt; void:
+	_wait -= delta
+	if _wait &lt;= 0.0:
+		_wait = 0.1
+		light_energy = randf_range(1.0, 1.6)</code></pre>
+<p>The shader's clock doesn't stop when you pause the game. If your pause menu shows the room, set <strong>Fps</strong> to 0 while it's open.</p>
+<h2>Unity</h2>
+<ol>
+<li>Import the sheet with <strong>Filter Mode</strong> on Point, <strong>Generate Mip Maps</strong> off and <strong>Compression</strong> on None.</li>
+<li>Put it on a Quad or on any mesh, in a normal lit material.</li>
+<li>Add this script to the object and press Play:</li>
+</ol>
+<div class="file"><span>SheetPlayer.cs</span><button class="copy" type="button">Copy</button></div>
+<pre tabindex="0"><code class="csharp">// SheetPlayer.cs: put it on a mesh whose material uses the sheet, then press Play.
+// Works with the lit shaders of Built-in, URP and HDRP.
+using UnityEngine;
+
+[RequireComponent(typeof(Renderer))]
+public class SheetPlayer : MonoBehaviour
+{
+    public int columns = 4;
+    public int rows = 4;
+    [Tooltip("Frames per second. 8 to 12 looks right.")]
+    public float fps = 10f;
+
+    static readonly string[] Names = { "_MainTex_ST", "_BaseMap_ST", "_BaseColorMap_ST" };   // Built-in, URP, HDRP
+    MaterialPropertyBlock block;
+    int shown = -1;
+
+    void Update()
+    {
+        int frame = (int)(Time.time * fps) % (columns * rows);
+        if (frame != shown) Show(frame);
+    }
+
+    // Frame 0 is the top left one, then left to right.
+    public void Show(int frame)
+    {
+        shown = frame;
+        if (block == null) block = new MaterialPropertyBlock();
+        var target = GetComponent&lt;Renderer&gt;();
+        target.GetPropertyBlock(block);
+        var tiling = new Vector4(1f / columns, 1f / rows, (frame % columns) / (float)columns, 1f - (frame / columns + 1f) / rows);
+        foreach (var n in Names) block.SetVector(n, tiling);
+        target.SetPropertyBlock(block);
+    }
+}</code></pre>
+<p>For a screen that glows, tick <strong>Emission</strong> in the material and put the same sheet in its colour slot, with a white colour: the script moves both. It shows one frame per object, so for a large pool of water, place several quads next to each other.</p>
+<h2>Make a sheet from your own video</h2>
+<p>With <a href="https://ffmpeg.org">ffmpeg</a>, one line turns the first 1.6 seconds of a clip into a 4 x 4 sheet of 128 px frames:</p>
+<pre tabindex="0"><code>ffmpeg -i clip.mp4 -vf "crop='min(iw,ih)':'min(iw,ih)',fps=10,scale=128:128,tile=4x4" -frames:v 1 sheet.png</code></pre>
+<p>Pick a moment where the last frame looks like the first one, or the loop will jump. The <a href="../texture-maker/">PSX Texture Maker</a> does the 16-colour look for still pictures.</p>
+<h2>Which speed?</h2>
+<div class="table"><table>
+<tr><th>What</th><th>Frames per second</th></tr>
+<tr><td>TV static, broken screen</td><td>10 to 15</td></tr>
+<tr><td>Fire</td><td>10 to 12</td></tr>
+<tr><td>Water, mud, fog</td><td>6 to 8</td></tr>
+<tr><td>Something that breathes</td><td>4 to 6</td></tr>
+</table></div>
+<p>Slower than you'd expect is often scarier. Two TVs in one room should start on different frames: that's what <strong>First Frame</strong> is for.</p>
+<h2>More animations</h2>
+<p>The sewer water above comes from <a href="https://noham677.itch.io/psx-horror-animated-textures">PSX Horror Animated Textures</a> ($2.99): 12 loops of 16 frames, with a river of blood, dripping walls, fire, toxic sludge, a flickering neon tube, a red alarm light and a wall of flesh that pulses.</p>
+<p>For the rest of the room: <a href="../free-psx-horror-textures/">12 free textures</a>, <a href="../free-psx-props/">10 free props</a>, <a href="../free-horror-sounds/">8 free sounds</a> and a <a href="../godot-ps1-starter/">free Godot starter project</a> with the PS1 look set up.</p>
+</div>
+
+</main>
+<footer><div class="wrap">
+<p>Made by Noham677: <a href="https://noham677.itch.io">asset packs on itch.io</a>, <a href="https://noham677.gumroad.com">Gumroad</a>, <a href="https://bsky.app/profile/noham677.bsky.social">Bluesky</a>.</p>
+<p>No cookies and no trackers on these pages. The tools, the assets and the code were written with the help of an AI; no AI image, sound or 3D generator was used.</p>
+</div></footer>
+<script>
+document.querySelectorAll(".copy").forEach(b => b.onclick = async () => {
+  await navigator.clipboard.writeText(b.parentNode.nextElementSibling.textContent);
+  b.textContent = "Copied"; setTimeout(() => b.textContent = "Copy", 1500);
+});
+</script>
+</body>
+</html>

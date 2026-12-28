@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Free PS1 shader for Unity, Built-in and URP</title>
+<meta name="description" content="One free shader file for the PS1 look in Unity: vertices that snap, textures that warp, with your lights, shadows and fog. Built-in and URP.">
+<link rel="canonical" href="https://noham677.github.io/psx-tools/unity-ps1-shader/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Free PS1 shader for Unity, Built-in and URP">
+<meta property="og:description" content="One free shader file for the PS1 look in Unity: vertices that snap, textures that warp, with your lights, shadows and fog. Built-in and URP.">
+<meta property="og:url" content="https://noham677.github.io/psx-tools/unity-ps1-shader/">
+<meta property="og:image" content="https://noham677.github.io/psx-tools/img/og-ps1shader.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#14152a">
+<link rel="icon" href="../img/icon.png">
+<link rel="stylesheet" href="../style.css">
+
+</head>
+<body>
+<nav><div class="wrap">
+<a href="../">PSX Skybox Maker</a>
+<a href="../panorama-to-cubemap/">Cubemap converter</a>
+<a href="../sky-viewer/">Sky viewer</a>
+<a href="../texture-maker/">Texture maker</a>
+<a href="../model-maker/">Model maker</a>
+<a href="../ps1-look/">PS1 look</a>
+<a href="../godot-ps1-skybox/">Godot</a>
+<a href="../unity-ps1-skybox/">Unity</a>
+<a href="../blender-ps1-look/">Blender</a>
+<a href="../free-psx-skyboxes/">Free skyboxes</a>
+<a href="../free-psx-horror-textures/">Free textures</a>
+</div></nav>
+<main class="wrap">
+<h1>A free PS1 shader for Unity</h1>
+<p class="lead text">Two flaws of the console made its games look alive: corners that jump from pixel to pixel, and textures that bend when you walk past. This file brings both back, in Built-in and in URP.</p>
+<figure><picture><source media="(prefers-reduced-motion: reduce)" srcset="../img/ps1u-walk.png"><img src="../img/ps1u-walk.webp" width="320" height="240" alt="Walking down a dark hospital corridor with a flashlight: the edges of the crates tremble and the tiles bend slightly"></picture><figcaption>Unity 2022.3, 320 x 240, one flashlight with shadows and one lamp.</figcaption></figure>
+<div class="text">
+<h2>The shader</h2>
+<p>Save it as <code>PS1Lit.shader</code> anywhere in your Assets folder. Unity picks the right half for your render pipeline.</p>
+</div>
+<div class="file"><span>PS1Lit.shader</span><button class="copy" type="button">Copy</button></div>
+<pre tabindex="0"><code class="hlsl">// PS1Lit.shader: vertices that snap, textures that warp, with your own lights, shadows and fog.
+// Built-in render pipeline and URP. Free to use in any project.
+Shader "PS1/Lit"
+{
+    Properties
+    {
+        [MainTexture] _MainTex ("Texture", 2D) = "white" {}
+        [MainColor] _Color ("Tint", Color) = (1, 1, 1, 1)
+        _Lines ("Snap to this many screen lines (0 = off)", Float) = 240
+        _Warp ("Texture warp", Range(0, 1)) = 1
+    }
+
+    SubShader // URP
+    {
+        PackageRequirements { "com.unity.render-pipelines.universal": "12.0" }
+        Tags { "RenderPipeline" = "UniversalPipeline" }
+
+        HLSLINCLUDE
+        #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
+        #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
+        TEXTURE2D(_MainTex); SAMPLER(sampler_MainTex);
+        CBUFFER_START(UnityPerMaterial)
+            float4 _MainTex_ST;
+            half4 _Color;
+            float _Lines, _Warp;
+        CBUFFER_END
+
+        struct Attributes { float4 vertex : POSITION; float3 normal : NORMAL; float2 uv : TEXCOORD0; };
+        struct Varyings { float4 clip : SV_POSITION; float3 uv : TEXCOORD0; float3 world : TEXCOORD1; float3 normal : TEXCOORD2; float fog : TEXCOORD3; };
+
+        Varyings Vert(Attributes v)
+        {
+            Varyings o;
+            o.world = TransformObjectToWorld(v.vertex.xyz);
+            o.normal = TransformObjectToWorldNormal(v.normal);
+            o.clip = TransformWorldToHClip(o.world);
+            if (_Lines &gt; 0 &amp;&amp; o.clip.w &gt; 0)
+            {
+                float2 grid = 0.5 * _Lines * float2(_ScreenParams.x / _ScreenParams.y, 1);
+                o.clip.xy = round(o.clip.xy / o.clip.w * grid) / grid * o.clip.w;
+            }
+            float w = lerp(1, o.clip.w, _Warp); // cancels the perspective correction
+            o.uv = float3(TRANSFORM_TEX(v.uv, _MainTex) * w, w);
+            o.fog = ComputeFogFactor(o.clip.z);
+            return o;
+        }
+
+        half4 Frag(Varyings i) : SV_Target
+        {
+            InputData d = (InputData)0;
+            d.positionWS = i.world;
+            d.normalWS = normalize(i.normal);
+            d.viewDirectionWS = GetWorldSpaceNormalizeViewDir(i.world);
+            d.shadowCoord = TransformWorldToShadowCoord(i.world);
+            d.bakedGI = SampleSH(d.normalWS);
+            d.normalizedScreenSpaceUV = GetNormalizedScreenSpaceUV(i.clip);
+            d.shadowMask = 1;
+            SurfaceData s = (SurfaceData)0;
+            s.albedo = SAMPLE_TEXTURE2D(_MainTex, sampler_MainTex, i.uv.xy / i.uv.z).rgb * _Color.rgb;
+            s.occlusion = s.alpha = 1;
+            half4 c = UniversalFragmentBlinnPhong(d, s);
+            return half4(MixFog(c.rgb, i.fog), 1);
+        }
+
+        half4 Depth(Varyings i) : SV_Target { return 0; }
+        half4 Normals(Varyings i) : SV_Target { return half4(normalize(i.normal), 0); }
+        ENDHLSL
+
+        Pass
+        {
+            Tags { "LightMode" = "UniversalForward" }
+            HLSLPROGRAM
+            #pragma vertex Vert
+            #pragma fragment Frag
+            #pragma multi_compile _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE _MAIN_LIGHT_SHADOWS_SCREEN
+            #pragma multi_compile _ _ADDITIONAL_LIGHTS
+            #pragma multi_compile _ _FORWARD_PLUS
+            #pragma multi_compile_fragment _ _ADDITIONAL_LIGHT_SHADOWS
+            #pragma multi_compile_fragment _ _SHADOWS_SOFT
+            #pragma multi_compile_fog
+            ENDHLSL
+        }
+        Pass
+        {
+            Tags { "LightMode" = "DepthOnly" }
+            ColorMask R
+            HLSLPROGRAM
+            #pragma vertex Vert
+            #pragma fragment Depth
+            ENDHLSL
+        }
+        Pass
+        {
+            Tags { "LightMode" = "DepthNormals" }
+            HLSLPROGRAM
+            #pragma vertex Vert
+            #pragma fragment Normals
+            ENDHLSL
+        }
+        UsePass "Universal Render Pipeline/Lit/ShadowCaster"
+    }
+
+    SubShader // Built-in
+    {
+        CGPROGRAM
+        #pragma surface surf Lambert vertex:vert fullforwardshadows
+        sampler2D _MainTex;
+        float4 _MainTex_ST;
+        fixed4 _Color;
+        float _Lines, _Warp;
+        struct Input { float3 packed; };
+
+        void vert(inout appdata_full v, out Input o)
+        {
+            UNITY_INITIALIZE_OUTPUT(Input, o);
+            float3 view = UnityObjectToViewPos(v.vertex);
+            float depth = dot(UNITY_MATRIX_P[3], float4(view, 1));
+            if (_Lines &gt; 0 &amp;&amp; depth &gt; 0)
+            {
+                float2 zoom = float2(UNITY_MATRIX_P._m00, abs(UNITY_MATRIX_P._m11)) / depth;
+                float2 grid = 0.5 * _Lines * float2(_ScreenParams.x / _ScreenParams.y, 1) * zoom;
+                view.xy = round(view.xy * grid) / grid;
+                v.vertex = mul(unity_WorldToObject, mul(UNITY_MATRIX_I_V, float4(view, 1)));
+            }
+            float w = lerp(1, depth, _Warp); // cancels the perspective correction
+            o.packed = float3(TRANSFORM_TEX(v.texcoord, _MainTex) * w, w);
+        }
+
+        void surf(Input i, inout SurfaceOutput o)
+        {
+            o.Albedo = tex2D(_MainTex, i.packed.xy / i.packed.z).rgb * _Color.rgb;
+        }
+        ENDCG
+    }
+    Fallback "Diffuse"
+}</code></pre>
+<div class="text">
+<p>Then create a material, choose the shader <strong>PS1 &gt; Lit</strong>, drop a texture on it and put it on your meshes. Lights, shadows and fog work as usual, a flashlight included.</p>
+<div class="table"><table>
+<tr><th>Setting</th><th>What it does</th></tr>
+<tr><td>Snap to this many screen lines</td><td>240 is the console. 120 trembles a lot more, 0 turns it off</td></tr>
+<tr><td>Texture warp</td><td>1 is the console, 0 is a modern game. Around 0.5 is easier on the eyes</td></tr>
+</table></div>
+<h2>Cut your walls, or the texture goes mad</h2>
+<p>The console ignored depth when it drew a texture, so one large wall made of two triangles bends like rubber. The games of the time cut their walls into small squares, and you should too: about two cuts per metre near the player, one further away.</p>
+</div>
+<div class="pair">
+<figure><img src="../img/ps1u-cut-1.png" width="320" height="240" loading="lazy" alt="Corridor whose tiles and walls are bent out of shape in long diagonals"><figcaption>Walls made of a single square</figcaption></figure>
+<figure><img src="../img/ps1u-cut-3.png" width="320" height="240" loading="lazy" alt="The same corridor with tiles that are almost straight"><figcaption>The same walls, cut twice per metre</figcaption></figure>
+</div>
+<div class="text">
+<p>Unity's Plane has 10 x 10 squares, so it's fine up to about 5 metres. The Quad and the sides of the Cube have only one: keep them small, or cut them in your 3D program. In Blender, that's Subdivide, or Loop Cut with Ctrl+R.</p>
+<h2>The rest of the look</h2>
+<ul>
+<li><strong>Small screen.</strong> Snapping is hard to see at full resolution. The <a href="../unity-ps1-skybox/">Unity sky guide</a> has the script that draws the game on 240 lines, and the three URP settings that do the same.</li>
+<li><strong>Small textures.</strong> 64 or 128 pixels, Filter Mode on Point, no mip maps, no compression. Here are <a href="../free-psx-horror-textures/">12 free ones</a>, the ones in the pictures, or <a href="../texture-maker/">make one from a photo</a>.</li>
+<li><strong>Short view.</strong> Linear fog that ends where your level does, in the colour of the sky.</li>
+<li><strong>Few triangles.</strong> The <a href="../model-maker/">PSX Model Maker</a> simplifies a GLB model in your browser, and there are <a href="../free-psx-props/">10 free props</a> already done.</li>
+</ul>
+<h2>What it doesn't do</h2>
+<ul>
+<li>No transparency and no cut-out: use another shader for windows and fences.</li>
+<li>In URP, no baked lightmaps and no GPU instancing.</li>
+<li>I tested it in Unity 2022.3, with the Built-in pipeline and with URP 14 (Forward and Forward+). I haven't tried it in Unity 6.</li>
+</ul>
+<h2>Licence</h2>
+<p>Use the shader in any project, free or paid, changed or not, without credit.</p>
+<h2>Want a whole game around it?</h2>
+<p>The <a href="https://noham677.gumroad.com/l/retro-horror-template">Retro Horror Template</a> (paid) is a small finished horror game with full source: doors, keys, a monster, menus, and a longer version of this shader with dithering and cut-outs. The <a href="https://noham677.gumroad.com/l/retro-horror-template-demo">Windows demo</a> is free.</p>
+<p>On another engine? The same look <a href="../godot-ps1-skybox/">in Godot 4</a> and <a href="../blender-ps1-look/">in Blender</a>.</p>
+</div>
+
+</main>
+<footer><div class="wrap">
+<p>Made by Noham677: <a href="https://noham677.itch.io">asset packs on itch.io</a>, <a href="https://noham677.gumroad.com">Gumroad</a>, <a href="https://bsky.app/profile/noham677.bsky.social">Bluesky</a>.</p>
+<p>No cookies and no trackers on these pages. The tools, the assets and the code were written with the help of an AI; no AI image, sound or 3D generator was used.</p>
+</div></footer>
+<script>
+document.querySelectorAll(".copy").forEach(b => b.onclick = async () => {
+  await navigator.clipboard.writeText(b.parentNode.nextElementSibling.textContent);
+  b.textContent = "Copied"; setTimeout(() => b.textContent = "Copy", 1500);
+});
+</script>
+</body>
+</html>
