@@ -29,7 +29,7 @@ The files are in [`code/`](code). Use them in any project, free or paid, without
 | [`code/unity/PS1Lit.shader`](code/unity/PS1Lit.shader) | Vertex snapping and affine texture warp for Unity, with lights, shadows and fog. One file for Built-in and URP | [PS1 shader for Unity](https://noham677.github.io/psx-tools/unity-ps1-shader/) |
 | [`code/animated`](code/animated) | Plays a 4 x 4 sprite sheet on a wall or a screen, Godot 4 and Unity | [Animated textures](https://noham677.github.io/psx-tools/animated-textures/) |
 | [`code/day-night`](code/day-night) | Day/night cycle that fades between three skies, Godot 4 and Unity | [Day/night cycle](https://noham677.github.io/psx-tools/day-night-skybox/) |
-| [`code/blender/ps1_look.py`](code/blender/ps1_look.py) | A whole scene rendered like a PS1 game: snapping, warp, dither. Blender 4.5 LTS | [PS1 look in Blender](https://noham677.github.io/psx-tools/blender-ps1-look/) |
+| [`code/blender/ps1_look.py`](code/blender/ps1_look.py) | A whole scene rendered like a PS1 game: snapping, warp, dither. Blender 4.5 LTS and 5.2 LTS | [PS1 look in Blender](https://noham677.github.io/psx-tools/blender-ps1-look/) |
 
 New to the style? [What makes a game look like PS1](https://noham677.github.io/psx-tools/ps1-look/) shows it in seven steps on one scene.
 

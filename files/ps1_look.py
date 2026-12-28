@@ -1,18 +1,19 @@
-# PS1 look for the whole scene. Scripting tab > New > paste > Run. Tested in Blender 4.5 LTS (EEVEE).
+# PS1 look for the whole scene. Scripting tab > New > paste > Run. Tested in Blender 4.5 LTS and 5.2 LTS (EEVEE).
 # Free to use in any project, no credit needed. Save your file first: it edits every material that has a texture.
 import bpy
 
 W, H = 320, 240          # render size, also the grid the vertices snap to
 SNAP, AFFINE, DITHER = True, True, True
 
-if not (4, 5, 0) <= bpy.app.version < (5, 0, 0):
-    raise RuntimeError("This script was written for Blender 4.5 LTS")
+if bpy.app.version < (4, 5, 0):
+    raise RuntimeError("This script needs Blender 4.5 or newer")
+NEW = bpy.app.version >= (5, 0, 0)                  # Blender 5 changed the compositor
 if bpy.context.scene.camera is None:
     raise RuntimeError("Add a camera first: the vertices snap to its pixels")
 
 scene = bpy.context.scene
 r = scene.render
-r.engine = "BLENDER_EEVEE_NEXT"
+r.engine = "BLENDER_EEVEE" if NEW else "BLENDER_EEVEE_NEXT"
 r.resolution_x, r.resolution_y, r.resolution_percentage = W, H, 100
 r.filter_size = 0                                   # no anti-aliasing
 scene.view_settings.view_transform = "Standard"     # AgX and Filmic would wash out the colours
@@ -118,11 +119,21 @@ def dither():
     img = bpy.data.images.new("PS1 dither", W, H, float_buffer=True, is_data=True)
     img.pixels = [c for y in range(H) for x in range(W) for c in (*(table[(H - 1 - y) % 4][x % 4],) * 3, 1)]
     img.pack()
-    scene.use_nodes = True
-    t = scene.node_tree
-    t.nodes.clear()
-    new, m = t.nodes.new, "CompositorNodeMath"
-    layer, pattern, out = new("CompositorNodeRLayers"), new("CompositorNodeImage"), new("CompositorNodeComposite")
+    if NEW:
+        t = bpy.data.node_groups.new("PS1 dither", "CompositorNodeTree")
+        t.interface.new_socket("Image", in_out="OUTPUT", socket_type="NodeSocketColor")
+        if hasattr(scene, "compositing_node_group"):
+            scene.compositing_node_group = t
+        else:                                                   # 5.3 has a stack of effects
+            scene.compositor_effects.clear()
+            scene.compositor_effects.new("PS1 dither").node_group = t
+    else:
+        scene.use_nodes = True
+        t = scene.node_tree
+        t.nodes.clear()
+    new, m = t.nodes.new, "ShaderNodeMath" if NEW else "CompositorNodeMath"
+    layer, pattern = new("CompositorNodeRLayers"), new("CompositorNodeImage")
+    out = new("NodeGroupOutput" if NEW else "CompositorNodeComposite")
     pattern.image = img
     to, back = new("CompositorNodeConvertColorSpace"), new("CompositorNodeConvertColorSpace")
     to.from_color_space, to.to_color_space = "Linear Rec.709", "sRGB"
@@ -146,7 +157,11 @@ for ob in scene.objects:
         if ob.data.uv_layers and "PS1 look" not in ob.modifiers:
             mod = ob.modifiers.new("PS1 look", "NODES")
             mod.node_group = group
-            mod[next(s.identifier for s in group.interface.items_tree if s.name == "UV map")] = ob.data.uv_layers.active.name
+            key = next(s.identifier for s in group.interface.items_tree if s.name == "UV map")
+            if bpy.app.version >= (5, 2, 0):
+                getattr(mod.properties.inputs, key).value = ob.data.uv_layers.active.name
+            else:
+                mod[key] = ob.data.uv_layers.active.name
 for mat in bpy.data.materials:
     if mat.use_nodes:
         fix_material(mat)
