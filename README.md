@@ -13,7 +13,9 @@ Everything runs in your browser or is one small file. Nothing to install, no acc
 | [![PSX Skybox Maker](img/og.png)](https://noham677.github.io/psx-tools/) | [![Cubemap converter](img/og-cubemap.png)](https://noham677.github.io/psx-tools/panorama-to-cubemap/) |
 | **[Skybox maker](https://noham677.github.io/psx-tools/)**: any 360° panorama into a PS1-style skybox | **[Cubemap converter](https://noham677.github.io/psx-tools/panorama-to-cubemap/)**: a panorama into six faces for Unity, Godot, three.js, Unreal, and [Roblox](https://noham677.github.io/psx-tools/roblox-skybox-converter/) |
 
-Three of them are also single files that work offline: `maker.html` (skies), `texture.html` (textures), `model.html` (models).
+There's also a **[PS1 filter](https://noham677.github.io/psx-tools/ps1-filter/)** that turns a photo into a 1997 game screenshot.
+
+Four of them are single files that work offline: `maker.html` (skies), `texture.html` (textures), `model.html` (models), `filter.html` (photos).
 
 ## PS1 shaders and scripts
 
