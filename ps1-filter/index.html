@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PS1 filter: turn a photo into a PS1 game screenshot (free, no AI)</title>
+<meta name="description" content="Free PS1 filter for your photos, in the browser. Chunky pixels, dithering, wobble, fog and game subtitles. Saves a picture or a short video. No account.">
+<link rel="canonical" href="https://noham677.github.io/psx-tools/ps1-filter/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="PS1 filter: turn a photo into a PS1 game screenshot (free, no AI)">
+<meta property="og:description" content="Free PS1 filter for your photos, in the browser. Chunky pixels, dithering, wobble, fog and game subtitles. Saves a picture or a short video. No account.">
+<meta property="og:url" content="https://noham677.github.io/psx-tools/ps1-filter/">
+<meta property="og:image" content="https://noham677.github.io/psx-tools/img/og-filter.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#14152a">
+<link rel="icon" href="../img/icon.png">
+<link rel="stylesheet" href="../style.css">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "PS1 Photo Filter", "url": "https://noham677.github.io/psx-tools/ps1-filter/", "applicationCategory": "DeveloperApplication", "operatingSystem": "Any", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}}</script>
+</head>
+<body>
+<nav><div class="wrap">
+<a href="../">PSX Skybox Maker</a>
+<a href="../panorama-to-cubemap/">Cubemap converter</a>
+<a href="../sky-viewer/">Sky viewer</a>
+<a href="../texture-maker/">Texture maker</a>
+<a href="../model-maker/">Model maker</a>
+<a href="../ps1-filter/" aria-current=page>PS1 filter</a>
+<a href="../ps1-look/">PS1 look</a>
+<a href="../godot-ps1-skybox/">Godot</a>
+<a href="../unity-ps1-skybox/">Unity</a>
+<a href="../blender-ps1-look/">Blender</a>
+<a href="../free-psx-assets/">Free assets</a>
+<a href="../free-psx-skyboxes/">Free skyboxes</a>
+</div></nav>
+<div class="hero fil" role="img" aria-label="The same teddy bear, a photo on the left and PS1 game pictures on the right"><span style="left:16px">your photo</span><span style="right:16px">PS1 filter</span></div>
+<main class="wrap">
+<h1>PS1 filter: turn a photo into a 1997 game screenshot</h1>
+<p class="lead text">Drop in a photo and get big pixels, few colours, shaking edges and, if you like, a creepy subtitle. It's free, there's no account and no AI, and your photo never leaves your computer.</p>
+<iframe class="tool" id="tool" src="../filter.html" title="PS1 Photo Filter" loading="lazy" allow="clipboard-read"></iframe>
+<p><a href="../filter.html">Open the filter in a full window</a>. On a phone, that's more comfortable. You can also save that page: it's a single file and it works offline.</p>
+<div class="quad smooth">
+<figure><img src="../img/filter-ps1.jpg" width="480" height="360" loading="lazy" alt="A teddy bear on a table at dusk, in big dithered pixels"><figcaption>PS1</figcaption></figure>
+<figure><img src="../img/filter-subtitle.jpg" width="480" height="360" loading="lazy" alt="The same bear in the circle of a flashlight, with the subtitle: The teddy bear wasn't here before"><figcaption>Horror, with a subtitle</figcaption></figure>
+<figure><img src="../img/filter-foggy-town.jpg" width="480" height="360" loading="lazy" alt="The same bear in thick grey fog"><figcaption>Foggy town</figcaption></figure>
+<figure><img src="../img/filter-videotape.jpg" width="480" height="360" loading="lazy" alt="The same bear on an old videotape, with noise and a torn band at the bottom"><figcaption>Videotape</figcaption></figure>
+</div>
+<div class="text">
+<h2>What the filter does</h2>
+<ul>
+<li><strong>240 lines.</strong> Most PS1 games showed a picture of about 320 x 240. Your photo is brought down to that size, then enlarged without any blur.</li>
+<li><strong>32,768 colours and a dither.</strong> The console kept 5 bits each for red, green and blue. To hide the steps, it mixed two colours in a small 4 x 4 pattern. The filter uses the same pattern.</li>
+<li><strong>Small textures.</strong> The photo is laid on a grid of triangles, with fewer pixels than the screen. Move the <em>Texture</em> slider for a rougher look.</li>
+<li><strong>The wobble.</strong> On the console, the corners of each shape jumped to the nearest pixel, so everything trembled. The filter moves the corners of the grid in the same way.</li>
+<li><strong>Flashlight and fog.</strong> The light is worked out at the corners and spread over each triangle, like in the old games. The fog is thicker at the top of the photo, where things are usually farther away.</li>
+</ul>
+<h2>Tips for a good result</h2>
+<ul>
+<li>Pick a photo with one clear subject. Small details are gone at 240 lines.</li>
+<li>Empty places work best: a corridor, a car park, a street at night, a school.</li>
+<li>For the horror look, put the subject in the middle, where the flashlight points.</li>
+<li>Keep subtitles short and flat. "It's locked." is hard to beat.</li>
+<li>Save the video to show the wobble. It lasts 4 seconds, as an MP4 or a WebM file depending on your browser.</li>
+</ul>
+<h2>Questions</h2>
+<h3>Does it use AI?</h3>
+<p>No. It only changes the pixels of your photo, so people and places stay who and what they are. AI filters draw a new picture instead.</p>
+<h3>Is my photo uploaded?</h3>
+<p>No. The page does the work on your computer or your phone, and there's no server behind it.</p>
+<h3>Can I use the pictures?</h3>
+<p>Yes, the filter adds no watermark and no licence of its own. If the photo is yours, so is the result.</p>
+<h3>Can I use it for game textures?</h3>
+<p>The <a href="../texture-maker/">texture maker</a> is better for that: it makes a photo repeat without a seam. For a 3D model, use the <a href="../model-maker/">model maker</a>.</p>
+<h2>Do it for real, in a game</h2>
+<p>These effects come from how the console drew its triangles. <a href="../ps1-look/">What makes a game look like PS1</a> shows them one by one, and there's code for <a href="../godot-ps1-skybox/">Godot 4</a>, <a href="../unity-ps1-shader/">Unity</a> and <a href="../blender-ps1-look/">Blender</a>. To start with something that already works, take the <a href="../free-psx-assets/">free PSX assets</a>, or play <a href="../six-cameras/">a small horror game</a> that looks like your new photo.</p>
+</div>
+
+</main>
+<footer><div class="wrap">
+<p>Made by Noham677: <a href="https://noham677.itch.io">asset packs on itch.io</a>, <a href="https://noham677.gumroad.com">Gumroad</a>, <a href="https://bsky.app/profile/noham677.bsky.social">Bluesky</a>.</p>
+<p>No cookies and no trackers on these pages. The tools, the assets and the code were written with the help of an AI; no AI image, sound or 3D generator was used.</p>
+</div></footer>
+<script>
+document.querySelectorAll(".copy").forEach(b => b.onclick = async () => {
+  await navigator.clipboard.writeText(b.parentNode.nextElementSibling.textContent);
+  b.textContent = "Copied"; setTimeout(() => b.textContent = "Copy", 1500);
+});
+</script>
+</body>
+</html>

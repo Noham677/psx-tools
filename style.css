@@ -24,6 +24,7 @@ nav a:first-child{color:var(--rose);margin-right:auto}
 .hero::after{content:"";position:absolute;inset:0 auto 0 calc(50% - 1px);width:2px;background:var(--cream)}
 .hero.tex{background-image:url(img/hero-tex.jpg)}
 .hero.mod{background-image:url(img/hero-mod.jpg)}
+.hero.fil{background-image:url(img/hero-fil.jpg);image-rendering:auto}
 .hero span{position:absolute;bottom:12px;font:16px "Retro Pixel",sans-serif;color:#fff;text-shadow:2px 2px 0 #000}
 .lead{font-size:19px;color:var(--cream)}
 .btn{display:inline-block;background:var(--rose);color:#211018;border:0;padding:12px 18px;font-size:16px;text-decoration:none;cursor:pointer;margin:0 10px 10px 0}
