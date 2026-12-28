@@ -36,10 +36,12 @@ New to the style? [What makes a game look like PS1](https://noham677.github.io/p
 ## Free downloads
 
 - **Godot 4:** a [first-person horror starter project](https://noham677.github.io/psx-tools/godot-ps1-starter/) and a [day/night sky add-on](https://noham677.github.io/psx-tools/godot-day-night-sky/)
-- **3D models:** a [rigged monster with 7 animations](https://noham677.github.io/psx-tools/free-psx-monster/) and [10 props](https://noham677.github.io/psx-tools/free-psx-props/) (GLB, FBX)
-- **Textures:** [12 horror textures](https://noham677.github.io/psx-tools/free-psx-horror-textures/) and [Backrooms walls, carpet and ceiling](https://noham677.github.io/psx-tools/free-backrooms-textures/)
+- **Unity:** a [horror starter package](https://noham677.github.io/psx-tools/unity-ps1-starter/) with a player, a flashlight and 20 props, Built-in and URP
+- **Blender:** an [asset library](https://noham677.github.io/psx-tools/blender-psx-assets/) with 20 models, 12 materials and 12 skies to drag from the Asset Browser
+- **3D models:** a [rigged monster with 7 animations](https://noham677.github.io/psx-tools/free-psx-monster/) and [10 props](https://noham677.github.io/psx-tools/free-psx-props/) and [dead trees](https://noham677.github.io/psx-tools/free-psx-trees/) (GLB, FBX)
+- **Textures:** [12 horror textures](https://noham677.github.io/psx-tools/free-psx-horror-textures/), [Backrooms walls, carpet and ceiling](https://noham677.github.io/psx-tools/free-backrooms-textures/) and a [sci-fi corridor](https://noham677.github.io/psx-tools/free-psx-scifi-textures/)
 - **Skies:** [11 PS1-style skyboxes](https://noham677.github.io/psx-tools/free-psx-skyboxes/), a [graveyard](https://noham677.github.io/psx-tools/free-horror-skybox/), a [neon city](https://noham677.github.io/psx-tools/free-cyberpunk-skybox/), an [anime sky](https://noham677.github.io/psx-tools/free-anime-skybox/) and [16 Roblox skies](https://noham677.github.io/psx-tools/free-roblox-skyboxes/)
-- **Sounds:** [8 horror sounds](https://noham677.github.io/psx-tools/free-horror-sounds/)
+- **Sounds and font:** [8 horror sounds](https://noham677.github.io/psx-tools/free-horror-sounds/) and a [pixel font](https://noham677.github.io/psx-tools/free-ps1-font/) in three styles
 
 Each page has its own licence lines. In short: use them in your games, free or paid, but don't sell or share the files on their own.
 
