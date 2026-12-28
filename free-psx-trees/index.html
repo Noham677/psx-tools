@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Free PSX dead tree and forest props (GLB, FBX)</title>
+<meta name="description" content="A free low poly dead tree in PS1 style, with a bush, a rock, a stump and a lantern, and how to turn 14 copies into a forest with no end.">
+<link rel="canonical" href="https://noham677.github.io/psx-tools/free-psx-trees/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Free PSX dead tree and forest props (GLB, FBX)">
+<meta property="og:description" content="A free low poly dead tree in PS1 style, with a bush, a rock, a stump and a lantern, and how to turn 14 copies into a forest with no end.">
+<meta property="og:url" content="https://noham677.github.io/psx-tools/free-psx-trees/">
+<meta property="og:image" content="https://noham677.github.io/psx-tools/img/og-trees.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#14152a">
+<link rel="icon" href="../img/icon.png">
+<link rel="stylesheet" href="../style.css">
+
+</head>
+<body>
+<nav><div class="wrap">
+<a href="../">PSX Skybox Maker</a>
+<a href="../panorama-to-cubemap/">Cubemap converter</a>
+<a href="../sky-viewer/">Sky viewer</a>
+<a href="../texture-maker/">Texture maker</a>
+<a href="../model-maker/">Model maker</a>
+<a href="../ps1-look/">PS1 look</a>
+<a href="../godot-ps1-skybox/">Godot</a>
+<a href="../unity-ps1-skybox/">Unity</a>
+<a href="../blender-ps1-look/">Blender</a>
+<a href="../free-psx-skyboxes/">Free skyboxes</a>
+<a href="../free-psx-horror-textures/">Free textures</a>
+</div></nav>
+<main class="wrap">
+<h1>A free PSX dead tree, and how to make a forest of it</h1>
+<p class="lead text">One tree of 788 triangles, a bush, a rock, a stump and a lantern. That's enough for a forest nobody wants to cross, as long as the fog does its half of the work.</p>
+<figure><img src="../img/forest-line.png" width="640" height="480" alt="Foggy forest of bare trees over a floor of dead leaves, with a stump and a rock in front and grey silhouettes of trees far behind"><figcaption>Made with the zip and nothing else: 14 copies of one tree, some fog, and a picture of trees at the back.</figcaption></figure>
+<div class="text">
+<p><a class="cta" href="../files/psx-dead-trees-free.zip" download>Download the forest (zip, 1.2 MB)</a></p>
+<p>No account and no e-mail. Free for commercial games.</p>
+</div>
+<div class="quad">
+<figure><img src="../img/forest-tree_dead_a.png" width="256" height="256" loading="lazy" alt="Bare dead tree with small twigs, PS1-style 3D model"><figcaption>Dead tree, 7.6 m</figcaption></figure>
+<figure><img src="../img/forest-bush_dead.png" width="256" height="256" loading="lazy" alt="Dry bush with a few orange leaves, PS1-style 3D model"><figcaption>Dry bush</figcaption></figure>
+<figure><img src="../img/forest-stump.png" width="256" height="256" loading="lazy" alt="Mossy tree stump with roots, PS1-style 3D model"><figcaption>Stump</figcaption></figure>
+<figure><img src="../img/forest-lantern.png" width="256" height="256" loading="lazy" alt="Rusty oil lantern, lit, PS1-style 3D model"><figcaption>Oil lantern</figcaption></figure>
+</div>
+<div class="text">
+<h2>What's in the zip</h2>
+<div class="table"><table>
+<tr><th>Model</th><th>Triangles</th><th>Width x height x depth, metres</th></tr>
+<tr><td>Dead tree</td><td>788</td><td>4.89 x 7.60 x 4.62</td></tr>
+<tr><td>Dry bush</td><td>12</td><td>1.47 x 1.25 x 1.43</td></tr>
+<tr><td>Rock</td><td>56</td><td>1.32 x 0.85 x 0.90</td></tr>
+<tr><td>Stump</td><td>136</td><td>1.34 x 0.46 x 1.24</td></tr>
+<tr><td>Oil lantern</td><td>184</td><td>0.17 x 0.34 x 0.15</td></tr>
+</table></div>
+<p>Each one comes as GLB (texture inside) and FBX. The <code>textures</code> folder also has <code>leaves.png</code>, a ground that repeats, and <code>treeline.png</code>, the silhouettes for the back.</p>
+<h2>1. One tree, turned 14 times</h2>
+</div>
+<div class="pair">
+<figure><img src="../img/forest-bare.png" width="640" height="480" loading="lazy" alt="The same trees without fog: the ground stops on a hard line and every tree is as clear as the first"><figcaption>14 trees, no fog</figcaption></figure>
+<figure><img src="../img/forest-fog.png" width="640" height="480" loading="lazy" alt="The same trees with fog: the far ones fade into the grey"><figcaption>The same 14 trees, with fog</figcaption></figure>
+</div>
+<div class="text">
+<p>Give each copy another angle and another size, between 0.8 and 1.2. A bare tree looks different from every side, so nobody notices. Put the first two close to the camera, one on each side, and leave the middle open: the eye goes there, and so does the player.</p>
+<p>The ground is one flat plane with <code>leaves.png</code>, one tile for 4 x 4 metres.</p>
+<h2>2. Fog in the colour of the sky</h2>
+<p>The trick only works if the fog and the background have exactly the same colour. Otherwise the far trees become grey shapes cut out on something else.</p>
+<ul>
+<li><strong>Godot 4</strong>: in the Environment, set Background to Custom Color, turn on Fog, set its Mode to Depth, and use the same colour for both. The picture has Depth Begin at 4 m and Depth End at 30 m.</li>
+<li><strong>Unity</strong>: Window, Rendering, Lighting, then Environment: tick Fog, Mode Linear, Start 4, End 30. Set the camera's background to Solid Color, with the same colour.</li>
+</ul>
+<h2>3. A picture of trees behind the trees</h2>
+<figure><img src="../img/forest-treeline.png" width="768" height="256" loading="lazy" alt="Strip of tree silhouettes whose trunks dissolve into dots at the bottom"><figcaption>treeline.png, here in the colour of the fog</figcaption></figure>
+<p>Fog alone leaves a grey wall. Put a flat strip at the back, one repeat for 24 x 8 metres, and the forest goes on for ever. The feet of the trunks melt away in dots, so you don't see where the strip meets the ground.</p>
+<ul>
+<li>Use an unlit material with cutout transparency (alpha scissor).</li>
+<li>The silhouettes are white, so the colour of the material paints them. Take the colour of the fog, 15% darker, and turn on Disable Fog in the material (Godot). Unity's cutout shaders have no such switch: paint the picture black there, and stand it 3 or 4 metres before the end of the fog.</li>
+<li>Stand it just behind the last trees. In the picture it's 35 m from the camera.</li>
+<li>If the player can turn around, place four strips in a square, or bend one into a ring.</li>
+</ul>
+<h2>4. The same place at night</h2>
+<figure><img src="../img/forest-night.png" width="640" height="480" loading="lazy" alt="The same forest at night: a lantern on the ground lights the leaves, the stump and the first tree in orange, the rest is dark blue"></figure>
+<p>Change the fog to a very dark blue, turn the sun almost off, and add one orange light just above the lantern, with a range of 7 metres. The first tree gets its light from below, which trees never do. That's most of the fear, for one lamp.</p>
+<h2>Import notes</h2>
+<ul>
+<li><strong>Godot 4, Blender, Unreal</strong>: use the GLB files.</li>
+<li><strong>Unity</strong>: use the FBX files with <code>forest_atlas.png</code>, Filter Mode on Point, Compression on None, and a cutout material.</li>
+<li>Set the filter to <strong>nearest</strong> and turn mipmaps off, or the twigs turn to mush in the distance.</li>
+<li>The vertex colours hold a soft shading. Multiply them with the texture. Godot does it on import.</li>
+</ul>
+<p>For the wobble and the low resolution, see <a href="../ps1-look/">what makes a game look like PS1</a>, or start from the <a href="../godot-ps1-starter/">free Godot project</a>, where it's all set up.</p>
+<h2>Licence</h2>
+<p>Free for commercial and personal projects, changed or not, with no credit. The one thing you can't do is sell or share the files themselves as an asset pack. The models and their textures were made by code, and no AI image or 3D generator was used.</p>
+<h2>The rest of the forest</h2>
+<figure><img src="../img/forest-pack.jpg" width="640" height="360" loading="lazy" alt="Trail through a foggy dead forest with a signpost, a danger sign, pines and a hunting stand"></figure>
+<p>These five come from <a href="https://noham677.gumroad.com/l/psx-dead-forest">PSX Dead Forest</a> ($6.99): 61 models, with birches and pines, a camp, a well, graves, a hunting stand, trail tiles and a Unity package with the forest you see above.</p>
+<p>For what shows between the branches: <a href="../free-horror-skybox/">a free horror skybox</a>. For inside: <a href="../free-psx-props/">10 free school and hospital props</a>. And for what follows you: <a href="../free-psx-monster/">a free animated monster</a>.</p>
+</div>
+
+</main>
+<footer><div class="wrap">
+<p>Made by Noham677: <a href="https://noham677.itch.io">asset packs on itch.io</a>, <a href="https://noham677.gumroad.com">Gumroad</a>, <a href="https://bsky.app/profile/noham677.bsky.social">Bluesky</a>.</p>
+<p>No cookies and no trackers on these pages. The tools, the assets and the code were written with the help of an AI; no AI image, sound or 3D generator was used.</p>
+</div></footer>
+<script>
+document.querySelectorAll(".copy").forEach(b => b.onclick = async () => {
+  await navigator.clipboard.writeText(b.parentNode.nextElementSibling.textContent);
+  b.textContent = "Copied"; setTimeout(() => b.textContent = "Copy", 1500);
+});
+</script>
+</body>
+</html>
