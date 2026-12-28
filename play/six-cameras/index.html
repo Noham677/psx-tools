@@ -2,7 +2,7 @@
 <html lang="en">
 	<head>
 <script>
-{const parts = {"index.pck": 6, "index.wasm": 6}, get = window.fetch.bind(window);
+{const parts = {"index.pck": 2, "index.wasm": 6, "later.pck": 3}, get = window.fetch.bind(window);
 window.fetch = (u, ...r) => {
   const name = String(u.url || u).split("/").pop(), n = parts[name];
   if (!n) return get(u, ...r);
@@ -69,6 +69,30 @@ window.siteReady = new Promise(r => { window.siteShown = r; });
   };
   // called once the bar is on screen: on a slow computer the page can wait for the graphics card while the programs are handed over
   w.go = () => setTimeout(() => (win ? build() : Promise.resolve('no')).catch(e => 'error ' + e).then(n => { w.note = n; w.all = 0; over(); }), 100);
+})();
+</script>
+<script>// The second half of the game (later rooms, long sounds) comes while the first level is played: tools/eighth/split.py cuts it, portal.gd opens it.
+(() => {
+  let data = null, engine = null, asked = 0;
+  window.siteLater = 0;                                    // 1: the file is in the engine's memory
+  const give = () => { if (data && engine) { engine.copyToFS('/later.pck', data); data = null; window.siteLater = 1; } };
+  const get = n => fetch('later.pck').then(r => { if (!r.ok) throw new Error('later.pck ' + r.status); return r.arrayBuffer(); }).then(b => { data = b; give(); })
+    .catch(e => { console.warn(String(e)); setTimeout(() => get(n + 1), 1000 * Math.min(n + 1, 8)); });
+  window.siteLate = {
+    ask() { if (!asked++) get(0); },                       // the first half has arrived
+    give(e) { engine = e; this.ask(); give(); },           // the engine is ready to take files
+  };
+  // the player is faster than the connection: a thin moving line at the bottom
+  window.siteWait = yes => {
+    let bar = document.getElementById('site-wait');
+    if (yes && !bar) {
+      bar = document.body.appendChild(document.createElement('div'));
+      bar.id = 'site-wait';
+      bar.style.cssText = 'position:fixed;left:0;right:0;bottom:0;height:5px;z-index:9;pointer-events:none;background:linear-gradient(90deg,#0000,#fff,#0000) 0 0/40% 100% repeat-x';
+      bar.animate([{ backgroundPosition: '-70% 0' }, { backgroundPosition: '170% 0' }], { duration: 1100, iterations: Infinity });
+    }
+    if (!yes && bar) bar.remove();
+  };
 })();
 </script>
 		<meta charset="utf-8">
@@ -195,11 +219,11 @@ body {
 
 		<script src="index.js"></script>
 		<script>
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":4999856,"index.wasm":14958713},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":1685940,"index.wasm":14958713},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
 const GODOT_THREADS_ENABLED = false;
 const engine = new Engine(GODOT_CONFIG);
 const engineStart = engine.start;
-engine.start = (...a) => window.siteWarm.end.then(() => engineStart.apply(engine, a));
+engine.start = (...a) => window.siteWarm.end.then(() => { window.siteLate?.give(engine); return engineStart.apply(engine, a); });
 
 (function () {
 	const statusOverlay = document.getElementById('status');
@@ -290,6 +314,7 @@ engine.start = (...a) => window.siteWarm.end.then(() => engineStart.apply(engine
 			'onProgress': function (current, total) {
 				if (current > 0 && total > 0) {
 					window.siteWarm.files(current / total);
+					if (current === total) window.siteLate?.ask();
 					
 				} else {
 					statusProgress.removeAttribute('value');
