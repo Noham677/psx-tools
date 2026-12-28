@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Free PSX sci-fi textures: a spaceship corridor</title>
+<meta name="description" content="Free seamless sci-fi textures in PS1 style: spaceship wall, metal floor, ceiling with lamps, airlock door and slime, with glow maps. No account.">
+<link rel="canonical" href="https://noham677.github.io/psx-tools/free-psx-scifi-textures/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Free PSX sci-fi textures: a spaceship corridor">
+<meta property="og:description" content="Free seamless sci-fi textures in PS1 style: spaceship wall, metal floor, ceiling with lamps, airlock door and slime, with glow maps. No account.">
+<meta property="og:url" content="https://noham677.github.io/psx-tools/free-psx-scifi-textures/">
+<meta property="og:image" content="https://noham677.github.io/psx-tools/img/og-scifi.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#14152a">
+<link rel="icon" href="../img/icon.png">
+<link rel="stylesheet" href="../style.css">
+
+</head>
+<body>
+<nav><div class="wrap">
+<a href="../">PSX Skybox Maker</a>
+<a href="../panorama-to-cubemap/">Cubemap converter</a>
+<a href="../sky-viewer/">Sky viewer</a>
+<a href="../texture-maker/">Texture maker</a>
+<a href="../model-maker/">Model maker</a>
+<a href="../ps1-look/">PS1 look</a>
+<a href="../godot-ps1-skybox/">Godot</a>
+<a href="../unity-ps1-skybox/">Unity</a>
+<a href="../blender-ps1-look/">Blender</a>
+<a href="../free-psx-skyboxes/">Free skyboxes</a>
+<a href="../free-psx-horror-textures/">Free textures</a>
+</div></nav>
+<main class="wrap">
+<h1>Free PSX sci-fi textures: a spaceship corridor</h1>
+<p class="lead text">Wall, floor, ceiling and airlock: enough to build a ship nobody answers from. The lamps have their own glow maps, so they stay lit when everything else goes dark.</p>
+<figure><img src="../img/scifi-room.png" width="640" height="480" alt="Ship corridor with padded cream walls, orange pipes, a tread plate floor, ceiling lamps and a round-windowed airlock on the left"><figcaption>The four textures in one corridor, at 320 x 240, with the 128 px versions.</figcaption></figure>
+<div class="trio">
+<figure><img src="../img/scifi-corridor_full.png" width="256" height="256" alt="Cream padded wall with a pipe and a lamp on top and a vent at the bottom, tiled twice each way"><figcaption>Whole wall</figcaption></figure>
+<figure><img src="../img/scifi-deck_plate.png" width="256" height="256" alt="Grey tread plate floor, tiled twice each way"><figcaption>Floor</figcaption></figure>
+<figure><img src="../img/scifi-ceiling_lights.png" width="256" height="256" alt="Metal ceiling panels with lamps and vents, tiled twice each way"><figcaption>Ceiling</figcaption></figure>
+</div>
+<div class="pair">
+<figure><img src="../img/scifi-airlock_door.png" width="256" height="256" alt="Metal airlock door with a round window and a red light"><figcaption>Airlock door</figcaption></figure>
+<figure><img src="../img/scifi-slime_drip.png" width="256" height="256" alt="Green slime dripping over a metal plate"><figcaption>Slime (transparent decal)</figcaption></figure>
+</div>
+<div class="text">
+<p><a class="cta" href="../files/psx-scifi-corridor-free.zip" download>Download the textures (zip, 491 KB)</a></p>
+<p>No account and no e-mail. Free for commercial games.</p>
+<h2>What's in the zip</h2>
+<div class="table"><table>
+<tr><th>Folder</th><th>What it is</th></tr>
+<tr><td><code>textures</code></td><td>The wall, the floor, the ceiling and the door</td></tr>
+<tr><td><code>glow</code></td><td>Only the lamps, on black, for the wall, the ceiling and the door</td></tr>
+<tr><td><code>decals</code></td><td>The slime, transparent background</td></tr>
+</table></div>
+<p>Each folder has three sizes: <code>128_psx</code> and <code>64_psx</code> with 16 colours, like most textures on the PS1, and <code>256</code> in full colour.</p>
+<h2>Keep the lamps lit in the dark</h2>
+</div>
+<div class="pair">
+<figure><img src="../img/scifi-dark-off.png" width="320" height="240" loading="lazy" alt="The same corridor in the dark, its lamps as grey as the walls"><figcaption>Without the glow maps</figcaption></figure>
+<figure><img src="../img/scifi-dark-on.png" width="320" height="240" loading="lazy" alt="The same dark corridor, with bright lamps along the walls and ceiling and a red light over the door"><figcaption>With the glow maps</figcaption></figure>
+</div>
+<div class="text">
+<p>A normal texture gets darker with the room, lamps included. A glow map (or emission map) is a second picture, black everywhere except where it shines, that the engine adds on top without any light.</p>
+<ul>
+<li><strong>Godot 4</strong>: in the StandardMaterial3D, open Emission, tick Enabled and drop the file from <code>glow</code> on Texture. Energy Multiplier sets how bright it is.</li>
+<li><strong>Unity</strong>: tick Emission in the material, put the file in the small square and set the colour to white.</li>
+<li><strong>Unreal</strong>: plug the file into Emissive Color, multiplied by 1 to 5.</li>
+<li><strong>Blender</strong>: Image Texture into Emission Color, then raise Emission Strength. It's 0 by default, so nothing shows until you do.</li>
+</ul>
+<p>The lamp looks lit, but it doesn't always light the floor under it: in Godot's Compatibility renderer and with Unity's real-time lights, it won't. Place a small, weak light under one lamp out of two or three. The dark parts in between do the scary work.</p>
+<h2>Build the corridor</h2>
+<ul>
+<li><strong>One wall tile from floor to ceiling.</strong> The wall picture holds the pipe, the lamp, the padding and the vent, so it must not repeat vertically. For a ceiling at 2.4 m, one tile is 2.4 x 2.4 m.</li>
+<li><strong>Floor and ceiling: one tile per 2 metres</strong> or so. If the pixels of the floor look much bigger than those of the wall, repeat it more.</li>
+<li><strong>The door is one picture for one door</strong>: put it on its own flat box, 1.3 m wide, a few centimetres in front of the wall.</li>
+<li><strong>Red alert:</strong> turn the white lights off, leave the glow of the door, and add one red light that blinks slowly.</li>
+</ul>
+<p>Set the filter to <strong>nearest (point)</strong> and turn off mipmaps and compression, or the pixels smear. To add the wobble and the warped lines, see <a href="../ps1-look/">what makes a game look like PS1</a>, or open the <a href="../godot-ps1-starter/">free Godot starter project</a>, where it's all set up.</p>
+<h2>Licence</h2>
+<p>Free for commercial and personal projects (games, films, prototypes), changed or not, with no credit. The one thing you can't do is sell or share the files themselves as a texture pack. They were drawn by code, and no AI image model was used.</p>
+<h2>The rest of the ship</h2>
+<p>These come from <a href="https://noham677.gumroad.com/l/psx-scifi-textures">PSX Sci-Fi Horror Textures</a> ($3.99): the same corridor in red alert or with the power out, control rooms, a laboratory, cryo pods, a reactor, and what grew inside. 48 textures, 16 glow maps and 10 decals, with ready-made materials for Godot 4 and Unity.</p>
+<p>For what is outside the window: <a href="https://noham677.itch.io/alien-skyboxes">Alien Skyboxes</a>, or <a href="../free-psx-skyboxes/">9 free PSX skies</a>. For other rooms: <a href="../free-psx-horror-textures/">12 free PS1 horror textures</a> and the <a href="../free-backrooms-textures/">Backrooms set</a>.</p>
+</div>
+
+</main>
+<footer><div class="wrap">
+<p>Made by Noham677: <a href="https://noham677.itch.io">asset packs on itch.io</a>, <a href="https://noham677.gumroad.com">Gumroad</a>, <a href="https://bsky.app/profile/noham677.bsky.social">Bluesky</a>.</p>
+<p>No cookies and no trackers on these pages. The tools, the assets and the code were written with the help of an AI; no AI image, sound or 3D generator was used.</p>
+</div></footer>
+<script>
+document.querySelectorAll(".copy").forEach(b => b.onclick = async () => {
+  await navigator.clipboard.writeText(b.parentNode.nextElementSibling.textContent);
+  b.textContent = "Copied"; setTimeout(() => b.textContent = "Copy", 1500);
+});
+</script>
+</body>
+</html>
