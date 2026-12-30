@@ -21,6 +21,7 @@
 <nav><div class="wrap">
 <a href="../">PSX Skybox Maker</a>
 <a href="../panorama-to-cubemap/">Cubemap converter</a>
+<a href="../sky-generator/">Sky generator</a>
 <a href="../space-skybox-generator/" aria-current=page>Space generator</a>
 <a href="../sky-viewer/">Sky viewer</a>
 <a href="../texture-maker/">Texture maker</a>
@@ -37,7 +38,7 @@
 <h1>Space skybox generator</h1>
 <p class="lead text">Press the button until you like the sky, change what you want, and download it for your engine. It's free, there's no account, and the skies you make are yours.</p>
 <div class="sky cube space">
-<canvas id="view" tabindex="0" aria-label="360 degree preview of the space sky. Drag, or use the arrow keys, to look around."></canvas>
+<canvas id="view" tabindex="0" aria-label="360 degree preview of the sky. Drag, or use the arrow keys, to look around."></canvas>
 <p class="sky-hint">Drag to look around</p>
 </div>
 <p class="cube-say" id="say" role="status"></p>
@@ -47,12 +48,7 @@
 <label class="cube-check">Name <input type="text" id="seed" maxlength="60" spellcheck="false" autocomplete="off"></label>
 </div>
 <div class="sky-packs swatches" id="colors" role="group" aria-label="Colours"></div>
-<div class="sliders">
-<label>Nebula <input type="range" id="gas" min="0" max="100"></label>
-<label>Contrast <input type="range" id="contrast" min="0" max="100"></label>
-<label>Stars <input type="range" id="stars" min="0" max="100"></label>
-<label>Milky Way <input type="range" id="milky" min="0" max="100"></label>
-</div>
+<div class="sliders" id="sliders"></div>
 <div class="sky-bar">
 <label class="cube-check">Planet <select id="world"></select></label>
 <label class="cube-check"><input type="checkbox" id="sun"> Sun</label>
@@ -414,7 +410,9 @@ const SETS = {
     }
     return out.slice(0, o);
   }
-// Générateur de ciels d'espace : nébuleuse, étoiles, soleil et planète calculés dans la direction regardée, donc sans couture ni pôle étiré.
+const sky_mode = null;
+const START = "space";
+// Générateur de ciels : tout est calculé dans la direction regardée, donc sans couture ni pôle étiré. Deux modes : l'espace (ici) et le ciel (site/skygen-sky.js).
 // Repère de site/cubemap.js : haut = +y, centre du panorama = -z, droite du centre = +x. Testé par tools/spacegen/test.py.
 (() => {
   const $ = id => document.getElementById(id), view = $("view"), ctx = view.getContext("2d");
@@ -444,10 +442,15 @@ float noise(vec3 p) {
   vec3 l = floor(p), t = p - l, u = t * t * t * (t * (t * 6. - 15.) + 10.); ivec3 i = ivec3(l);
   return mix(mix(mix(corner(i, ivec3(0, 0, 0), t), corner(i, ivec3(1, 0, 0), t), u.x), mix(corner(i, ivec3(0, 1, 0), t), corner(i, ivec3(1, 1, 0), t), u.x), u.y),
              mix(mix(corner(i, ivec3(0, 0, 1), t), corner(i, ivec3(1, 0, 1), t), u.x), mix(corner(i, ivec3(0, 1, 1), t), corner(i, ivec3(1, 1, 1), t), u.x), u.y), u.z);
-}
+}`, FBM = `
 float fbm(vec3 p, int n) { float s = 0., a = .5; for (int k = 0; k < n; k++) { s += a * noise(p); p = p.yzx * 2.03 + 17.17; a *= .53; } return s; }`;
+  // Bruit lu dans une petite texture 3D : dix fois plus léger à compiler et à calculer, pour les nuages.
+  const SOFT = `
+uniform highp sampler3D vol;
+uvec3 pcg(uvec3 v) { v = v * 1664525u + 1013904223u; v.x += v.y * v.z; v.y += v.z * v.x; v.z += v.x * v.y; v ^= v >> 16u; v.x += v.y * v.z; v.y += v.z * v.x; v.z += v.x * v.y; return v; }
+float noise(vec3 p) { vec3 l = floor(p), u = p - l; u = u * u * u * (u * (u * 6. - 15.) + 10.); return textureLod(vol, (l + u + .5) / 32., 0.).r * 1.24 - .62; }`;
   const FULL = "#version 300 es\nin vec2 p; out vec2 q; void main() { q = p; gl_Position = vec4(p, 0., 1.); }";
-  const GAS = COMMON + NOISE + `
+  const GAS = `
 in vec2 q; out vec4 o;
 uniform vec3 seed, ramp[6], alt[6], band, sun, sunCol; uniform mat3 turn; uniform float gas, sharp, milky, sunOn;
 vec3 grade(vec3 c[6], float v) { v = clamp(v, 0., 1.) * 5.; int i = min(int(v), 4); return mix(c[i], c[i + 1], v - float(i)); }
@@ -506,9 +509,9 @@ void main() {
   }
   o = vec4(col * amp * g, 1.);
 }`;
-  const WORLD = COMMON + NOISE + `
+  const WORLD = COMMON + NOISE + FBM + `
 in vec2 q; out vec4 o;
-uniform vec3 seed, centre, sun, a, b, c; uniform mat3 tilt; uniform float size; uniform int kind;
+uniform vec3 seed, centre, sun, a, b, c; uniform mat3 tilt; uniform float size, solid, dim, rough; uniform int kind;
 vec4 rings(vec3 v, float s, out float dist) {
   vec3 n = tilt[1]; float t = dot(centre, n) / dot(v, n); dist = t;
   vec3 at = v * t - centre; float e = length(at) / s, w = min(fwidth(e), .2);
@@ -529,7 +532,7 @@ void main() {
     vec3 u = n * tilt, g; float shine = 0.;
     if (kind == 1) {
       float t = fbm(u * 2.2 + seed, 8), e = .012; vec3 grad = vec3(fbm((u + vec3(e, 0, 0)) * 2.2 + seed, 8), fbm((u + vec3(0, e, 0)) * 2.2 + seed, 8), fbm((u + vec3(0, 0, e)) * 2.2 + seed, 8)) - t;
-      day = dot(normalize(n - (tilt * grad) * 9.), sun);
+      day = dot(normalize(n - (tilt * grad) * rough), sun);
       g = mix(a, b, smoothstep(-.3, .3, t)); g = mix(g, c, smoothstep(.12, .42, t + .4 * fbm(u * 6. + 9., 4)));
     } else if (kind == 3) {
       vec3 w = vec3(fbm(u * 1.5 + seed, 4), fbm(u * 1.5 + seed + 5., 4), fbm(u * 1.5 + seed + 11., 4));
@@ -548,7 +551,7 @@ void main() {
   }
   if (kind != 1) { vec3 out_ = normalize(v - centre * z); k.rgb += (1. - edge) * air * exp(-max(ang - size, 0.) / (size * .045)) * .55 * smoothstep(-.25, .6, dot(out_, sun)); }
   if (kind == 4) { float t; vec4 g = rings(v, s, t); g.rgb *= g.a; k = t < near ? g + k * (1. - g.a) : k + g * (1. - k.a); }
-  o = k;
+  o = vec4(k.rgb * dim, k.a * solid);
 }`;
 
   function program(vs, fs) {
@@ -566,16 +569,41 @@ void main() {
     for (let i = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS); i--;) { const n = gl.getActiveUniform(p, i).name; at[n.replace("[0]", "")] = gl.getUniformLocation(p, n); }
     return { p, at };
   }
-  const gasP = program(FULL, GAS), starP = program(STARV, STARF), worldP = program(FULL, WORLD);
+  const space_mode = {
+    url: "space-skybox-generator", say: "sky", swatch: p => p[1].split(" ").slice(2, 5), palettes: RAMPS,
+    start: { seed: "silent-harbor-677", color: "violet", gas: 66, contrast: 48, stars: 55, milky: 30, sun: 0, world: 4 },
+    sliders: { gas: "Nebula", contrast: "Contrast", stars: "Stars", milky: "Milky Way" }, worlds: ["No planet", "Rocky planet", "Gas giant", "Ocean planet", "Ringed planet"],
+    words: ["red blue silver golden silent lost broken frozen burning hidden quiet distant ancient velvet iron amber hollow drifting sleeping crystal".split(" "), "drift harbor crown reef veil gate lantern forge garden orchid comet tide anvil mirror feather compass spire echo ember raven".split(" ")],
+    fresh: (r, any) => ({ color: any(Object.keys(RAMPS).slice(0, 11)), gas: 40 + r(46), contrast: 30 + r(50), stars: 35 + r(40), milky: any([0, 0, 25, 40, 60]), sun: +(Math.random() < .35), world: any([0, 0, 0, 1, 2, 3, 4]) }),
+    back: GAS, front: null,
+    build(S, R, W, tools) {
+      const side = R() < .5 ? -1 : 1, names = Object.keys(RAMPS), colors = n => RAMPS[n][1].split(" ").flatMap(hex), near = names[(names.indexOf(S.color) + (R() < .5 ? 1 : names.length - 1)) % names.length];
+      const alt = colors(S.color).map((v, i) => S.color === "black" ? v : v * .55 + .45 * colors(near)[i]);
+      const sun = look(side * (.35 + .5 * W()), .05 + .3 * W()), centre = look(-side * (.25 + .35 * W()), -.05 + .3 * W());
+      const pal = WORLDS[Math.floor(W() * (S.world === 1 ? 6 : 5))].map(hex), hue = [[1, .93, .78], [.8, .89, 1], [1, .72, .5], [1, .97, .93]][Math.floor(W() * 4)];
+      return { seed: [R() * 200, R() * 200, R() * 200], turn: basis(sphere(R)), band: norm([side * (.35 + .3 * R()), .75, .25 * R()]), ramp: colors(S.color), alt, sun, hue, centre,
+        size: S.world === 4 ? .13 + .07 * W() : .16 + .16 * W(), pal, tilt: basis(open(norm([(W() - .5) * 1.1, 1, .2 + .45 * W()]), centre)), light: S.sun ? norm(sun.map((x, i) => x - .8 * centre[i])) : norm([side * .8, .45, .25]),   // la planète tourne vers nous un peu de son côté éclairé
+        solid: 1, dim: 1, rough: 9, belt: S.milky, big: 1, star: () => 1 };
+    },
+    uniforms(gl, u, S, sky) {
+      gl.uniform3fv(u.seed, sky.seed); gl.uniform3fv(u.ramp, sky.ramp); gl.uniform3fv(u.alt, sky.alt); gl.uniform3fv(u.band, sky.band); gl.uniform3fv(u.sun, sky.sun); gl.uniform3fv(u.sunCol, sky.hue);
+      gl.uniformMatrix3fv(u.turn, false, sky.turn); gl.uniform1f(u.gas, S.gas / 100); gl.uniform1f(u.sharp, S.contrast / 100); gl.uniform1f(u.milky, S.milky / 100); gl.uniform1f(u.sunOn, S.sun);
+    } };
+  const M = START === "space" ? space_mode : sky_mode, SLIDERS = Object.keys(M.sliders);
+  const backP = program(FULL, COMMON + NOISE + FBM + M.back), frontP = M.front && program(FULL, COMMON + SOFT + FBM + M.front), starP = program(STARV, STARF), worldP = program(FULL, WORLD);
   const quad = gl.createBuffer(), stars = gl.createBuffer();
   gl.bindBuffer(gl.ARRAY_BUFFER, quad); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
   gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+  if (frontP) {
+    const grain = random("noise"), cube = Uint8Array.from({ length: 32768 }, () => grain() * 256);
+    gl.bindTexture(gl.TEXTURE_3D, gl.createTexture()); gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1); gl.texImage3D(gl.TEXTURE_3D, 0, gl.R8, 32, 32, 32, 0, gl.RED, gl.UNSIGNED_BYTE, cube);
+    for (const k of [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER]) gl.texParameteri(gl.TEXTURE_3D, k, gl.LINEAR);
+  }
   const most = Math.min(gl.getParameter(gl.MAX_TEXTURE_SIZE), gl.getParameter(gl.MAX_RENDERBUFFER_SIZE), 8192), target = gl.createFramebuffer(), buffer = gl.createRenderbuffer();
 
   // Réglages : tout ce qui décrit un ciel, et tient dans l'adresse de la page.
-  const S = { seed: "", color: "violet", gas: 60, contrast: 50, stars: 50, milky: 30, sun: 0, world: 0 }, KEYS = Object.keys(S);
-  const WHAT = ["No planet", "Rocky planet", "Gas giant", "Ocean planet", "Ringed planet"];
-  let sky = null, count = 0, yaw = .1, pitch = .08, held = null, dirty = true, set = "panorama", busy = false, touched = false;
+  const S = { ...M.start }, KEYS = Object.keys(S);
+  let sky = null, count = 0, yaw = .1, pitch = START === "space" ? .08 : .3, held = null, dirty = true, set = "panorama", busy = false, touched = false;
 
   function random(text) {                                   // xmur3 puis mulberry32
     let h = 1779033703 ^ text.length;
@@ -589,21 +617,17 @@ void main() {
   const basis = y => { const x = norm(cross(Math.abs(y[1]) < .9 ? [0, 1, 0] : [1, 0, 0], y)); return [...x, ...y, ...cross(x, y)]; };   // colonnes
 
   const open = (n, c) => { const k = n[0] * c[0] + n[1] * c[1] + n[2] * c[2], want = -Math.max(.2, Math.min(.5, Math.abs(k))); return norm(n.map((v, i) => v + (want - k) * c[i])); };   // des anneaux jamais vus par la tranche
+  const tools = { hex, look, norm, basis, open, worlds: WORLDS };
   function build() {                                        // du nom du ciel aux nombres : chaque élément a son propre tirage, un réglage ne change donc que lui
-    const R = random(S.seed), W = random(S.seed + "/world"), T = random(S.seed + "/stars"), side = R() < .5 ? -1 : 1, names = Object.keys(RAMPS);
-    const colors = n => RAMPS[n][1].split(" ").flatMap(hex), near = names[(names.indexOf(S.color) + (R() < .5 ? 1 : names.length - 1)) % names.length];
-    const alt = colors(S.color).map((v, i) => S.color === "black" ? v : v * .55 + .45 * colors(near)[i]);
-    const sun = look(side * (.35 + .5 * W()), .05 + .3 * W()), centre = look(-side * (.25 + .35 * W()), -.05 + .3 * W());
-    const pal = WORLDS[Math.floor(W() * (S.world === 1 ? 6 : 5))].map(hex), hue = [[1, .93, .78], [.8, .89, 1], [1, .72, .5], [1, .97, .93]][Math.floor(W() * 4)];
-    sky = { seed: [R() * 200, R() * 200, R() * 200], turn: basis(sphere(R)), band: norm([side * (.35 + .3 * R()), .75, .25 * R()]), ramp: colors(S.color), alt, sun, hue, centre,
-      size: S.world === 4 ? .13 + .07 * W() : .16 + .16 * W(), pal, tilt: basis(open(norm([(W() - .5) * 1.1, 1, .2 + .45 * W()]), centre)), light: S.sun ? norm(sun.map((x, i) => x - .8 * centre[i])) : norm([side * .8, .45, .25]) };
+    const T = random(S.seed + "/stars");
+    sky = M.build(S, random(S.seed), random(S.seed + "/world"), tools);
     count = Math.round((S.stars / 100) ** 1.6 * 26000);
-    const big = S.stars ? Math.round(4 + 14 * S.stars / 100) : 0, data = new Float32Array((count + big) * 8);
+    const big = S.stars ? Math.round((4 + 14 * S.stars / 100) * sky.big) : 0, data = new Float32Array((count + big) * 8);
     for (let i = 0; i < count + big; i++) {
       let c = sphere(T);
-      if (S.milky && T() < S.milky / 160) for (let k = 0; k < 12; k++) { const s = (c[0] * sky.band[0] + c[1] * sky.band[1] + c[2] * sky.band[2]) / .22; if (T() < Math.exp(-.5 * s * s)) break; c = sphere(T); }
+      if (sky.belt && T() < sky.belt / 160) for (let k = 0; k < 12; k++) { const s = (c[0] * sky.band[0] + c[1] * sky.band[1] + c[2] * sky.band[2]) / .22; if (T() < Math.exp(-.5 * s * s)) break; c = sphere(T); }
       const heat = T(), white = heat < .18 ? [1, .78, .6] : heat < .4 ? [1, .93, .82] : heat < .75 ? [1, 1, 1] : [.74, .85, 1], spike = i < count ? 0 : .25 + .75 * T() ** 2;
-      data.set([...c, spike ? 1 : .16 + .84 * T() ** 7, ...white, spike], i * 8);
+      data.set([...c, (spike ? 1 : .16 + .84 * T() ** 7) * sky.star(c), ...white, spike], i * 8);
     }
     count += big;
     gl.bindBuffer(gl.ARRAY_BUFFER, stars); gl.bufferData(gl.ARRAY_BUFFER, data, gl.STATIC_DRAW);
@@ -611,14 +635,13 @@ void main() {
   }
 
   // Peint le ciel dans la cible liée. v = { f, r, d } ou null pour le panorama ; zone = [x, y, l, h] en pixels.
-  function paint(v, slope, w, h, zone) {
+  function paint(v, slope, w, h, zone, fine) {
     const flat = v ? 0 : 1, pix = v ? 2 * Math.abs(slope[0]) / w : 2 * Math.PI / w;
     v = v || { f: [0, 0, -1], r: [1, 0, 0], d: [0, -1, 0] };
     const start = P => { gl.useProgram(P.p); gl.uniform3fv(P.at.f, v.f); gl.uniform3fv(P.at.r, v.r); gl.uniform3fv(P.at.d, v.d); gl.uniform2fv(P.at.slope, slope); gl.uniform1i(P.at.flat_, flat); gl.uniform1f(P.at.pix, pix); return P.at; };
     gl.viewport(0, 0, w, h); gl.enable(gl.SCISSOR_TEST); gl.scissor(...(zone || [0, 0, w, h])); gl.disable(gl.BLEND);
-    let u = start(gasP);
-    gl.uniform3fv(u.seed, sky.seed); gl.uniform3fv(u.ramp, sky.ramp); gl.uniform3fv(u.alt, sky.alt); gl.uniform3fv(u.band, sky.band); gl.uniform3fv(u.sun, sky.sun); gl.uniform3fv(u.sunCol, sky.hue);
-    gl.uniformMatrix3fv(u.turn, false, sky.turn); gl.uniform1f(u.gas, S.gas / 100); gl.uniform1f(u.sharp, S.contrast / 100); gl.uniform1f(u.milky, S.milky / 100); gl.uniform1f(u.sunOn, S.sun);
+    let u = start(backP);
+    M.uniforms(gl, u, S, sky, 0, fine);
     gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
     gl.enable(gl.BLEND);
     if (count) {
@@ -630,10 +653,11 @@ void main() {
     }
     if (S.world) {
       gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); u = start(worldP);
-      gl.uniform3fv(u.seed, sky.seed); gl.uniform3fv(u.centre, sky.centre); gl.uniform3fv(u.sun, sky.light); gl.uniformMatrix3fv(u.tilt, false, sky.tilt); gl.uniform1f(u.size, sky.size); gl.uniform1i(u.kind, S.world);
+      gl.uniform3fv(u.seed, sky.seed); gl.uniform3fv(u.centre, sky.centre); gl.uniform3fv(u.sun, sky.light); gl.uniformMatrix3fv(u.tilt, false, sky.tilt); gl.uniform1f(u.size, sky.size); gl.uniform1i(u.kind, S.world); gl.uniform1f(u.solid, sky.solid); gl.uniform1f(u.dim, sky.dim); gl.uniform1f(u.rough, sky.rough);
       gl.uniform3fv(u.a, sky.pal[0]); gl.uniform3fv(u.b, sky.pal[1]); gl.uniform3fv(u.c, sky.pal[2]);
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
     }
+    if (frontP) { gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); M.uniforms(gl, start(frontP), S, sky, 1, fine); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); }
     gl.disable(gl.SCISSOR_TEST);
   }
 
@@ -647,7 +671,7 @@ void main() {
     for (let y = 0; y < h; y += step) for (let x = 0; x < w; x += step) {
       gl.bindFramebuffer(gl.FRAMEBUFFER, target); gl.bindRenderbuffer(gl.RENDERBUFFER, buffer);
       if (!x && !y) { gl.renderbufferStorage(gl.RENDERBUFFER, gl.RGBA8, w, h); gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.RENDERBUFFER, buffer); }
-      paint(face ? spec(face) : null, [1, 1], w, h, [x, y, Math.min(step, w - x), Math.min(step, h - y)]);
+      paint(face ? spec(face) : null, [1, 1], w, h, [x, y, Math.min(step, w - x), Math.min(step, h - y)], true);
       gl.finish();
       if (x + step >= w && y + step >= h) gl.readPixels(0, 0, w, h, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(out.data.buffer));
       gl.bindFramebuffer(gl.FRAMEBUFFER, null);
@@ -681,7 +705,7 @@ void main() {
     $("size").replaceChildren(...list.map(n => new Option(pano ? `${n} x ${n / 2}` : `${n} x ${n}`, n, n === pick, n === pick)));
     $("type").disabled = !!s.hdr || $("ps1").checked;
     $("note").textContent = NOTES[set] || s.note.replace(", and the panorama turned to your front", ", and the panorama");
-    for (const k of ["gas", "contrast", "stars", "milky"]) $(k).value = S[k];
+    for (const k of SLIDERS) $(k).value = S[k];
     $("seed").value = S.seed; $("sun").checked = !!S.sun; $("world").value = S.world;
     if (touched) history.replaceState(null, "", hash());
     dirty = true;
@@ -689,22 +713,21 @@ void main() {
   const hash = () => "#" + KEYS.map(k => `${k}=${encodeURIComponent(S[k])}`).join("&");
   const change = () => { build(); show(true); touched = true; };
 
-  const A = "red blue silver golden silent lost broken frozen burning hidden quiet distant ancient velvet iron amber hollow drifting sleeping crystal".split(" "), B = "drift harbor crown reef veil gate lantern forge garden orchid comet tide anvil mirror feather compass spire echo ember raven".split(" ");
   function fresh() {
     const r = n => Math.floor(Math.random() * n), any = a => a[r(a.length)];
-    Object.assign(S, { seed: `${any(A)}-${any(B)}-${r(1000)}`, color: any(Object.keys(RAMPS).slice(0, 11)), gas: 40 + r(46), contrast: 30 + r(50), stars: 35 + r(40), milky: any([0, 0, 25, 40, 60]), sun: +(Math.random() < .35), world: any([0, 0, 0, 1, 2, 3, 4]) });
+    Object.assign(S, { seed: `${any(M.words[0])}-${any(M.words[1])}-${r(1000)}` }, M.fresh(r, any));
     change();
   }
   function read() {
     const h = new URLSearchParams(location.hash.slice(1));
     if (!h.get("seed")) return false;
-    for (const k of KEYS) if (h.has(k)) S[k] = k === "seed" ? h.get(k).slice(0, 60) : k === "color" ? (RAMPS[h.get(k)] ? h.get(k) : S.color) : Math.max(0, Math.min({ sun: 1, world: 4 }[k] || 100, Math.round(+h.get(k)) || 0));
+    for (const k of KEYS) if (h.has(k)) S[k] = k === "seed" ? h.get(k).slice(0, 60) : k === "color" ? (M.palettes[h.get(k)] ? h.get(k) : S.color) : Math.max(0, Math.min({ sun: 1, world: 4 }[k] || 100, Math.round(+h.get(k)) || 0));
     return true;
   }
 
   async function bundle() {
     const s = MORE[set], n = +$("size").value, ps1 = $("ps1").checked, kind = s.hdr ? "hdr" : ps1 ? "png" : $("type").value, mime = { png: "image/png", jpg: "image/jpeg", webp: "image/webp" }[kind], out = [], jobs = [];
-    const file = S.seed.replace(/[^\w-]+/g, "_") || "space", pre = set === "three" ? "" : `${file}_`;
+    const file = S.seed.replace(/[^\w-]+/g, "_") || "sky", pre = set === "three" ? "" : `${file}_`;
     const one = (w, h) => Object.assign(document.createElement("canvas"), { width: w, height: h });
     if (s.sheet) { const [name, g] = s.sheet; jobs.push([name, async () => { const c = one(g.cols * n, g.rows * n), x = c.getContext("2d"); for (const k in g.cells) x.putImageData(await pixels(s.faces[k], n, n), g.cells[k][0] * n, g.cells[k][1] * n); return c; }]); }
     else for (const k in s.faces) jobs.push([k, async () => { const c = one(n, n); c.getContext("2d").putImageData(await pixels(s.faces[k], n, n), 0, 0); return c; }]);
@@ -718,7 +741,7 @@ void main() {
       out.push([`${pre}${name}.${kind}`, new Uint8Array(await blob.arrayBuffer())]);
       c.width = c.height = 0;
     }
-    const again = "https://noham677.github.io/psx-tools/space-skybox-generator/" + hash();
+    const again = `https://noham677.github.io/psx-tools/${M.url}/` + hash();
     if (set === "panorama" && out.length === 1) return [out[0][0], out[0][1], 1, mime];
     out.push(["HOW-TO.txt", new TextEncoder().encode(`${s.label}\n\n${s.help.replace(/\.png/g, "." + kind).replace("\nThe file comes from a normal image, so it has no extra brightness for the sun.", "")}\n\nThis sky is yours: use it in any project, free or paid, with no credit.\nMake it again, or change it: ${again}\n`)]);
     return [`${file}_${set}.zip`, SkyMaker.zip(out), out.length - 1, "application/zip"];
@@ -737,13 +760,14 @@ void main() {
   }
 
   const button = (text, on, data) => { const b = document.createElement("button"); b.type = "button"; b.textContent = text; b.onclick = on; Object.assign(b.dataset, data); return b; };
-  $("colors").append(...Object.entries(RAMPS).map(([k, [name, c]]) => { const b = button(name, () => { S.color = k; change(); }, { color: k }), i = document.createElement("i"), t = c.split(" "); i.style.background = `linear-gradient(90deg,#${t[2]},#${t[3]},#${t[4]})`; b.prepend(i); return b; }));
+  $("colors").append(...Object.entries(M.palettes).map(([k, p]) => { const b = button(p[0], () => { S.color = k; change(); }, { color: k }), i = document.createElement("i"); i.style.background = `linear-gradient(90deg,${M.swatch(p).map(c => "#" + c)})`; b.prepend(i); return b; }));
   $("sets").append(...Object.entries(MORE).map(([k, s]) => button(s.label, () => { set = k; show(); }, { set: k })));
-  $("world").append(...WHAT.map((t, i) => new Option(t, i)));
-  for (const k of ["gas", "contrast", "stars", "milky"]) $(k).oninput = e => { S[k] = +e.target.value; change(); };
+  $("sliders").append(...SLIDERS.map(k => { const l = document.createElement("label"), i = Object.assign(document.createElement("input"), { type: "range", id: k, min: 0, max: 100 }); l.append(M.sliders[k] + " ", i); return l; }));
+  $("world").append(...M.worlds.map((t, i) => new Option(t, i)));
+  for (const k of SLIDERS) $(k).oninput = e => { S[k] = +e.target.value; change(); };
   $("sun").onchange = e => { S.sun = +e.target.checked; change(); };
   $("world").onchange = e => { S.world = +e.target.value; change(); };
-  $("seed").onchange = e => { S.seed = e.target.value.trim().slice(0, 60) || "space"; change(); };
+  $("seed").onchange = e => { S.seed = e.target.value.trim().slice(0, 60) || "sky"; change(); };
   $("ps1").onchange = () => show();
   $("fresh").onclick = fresh;
   $("get").onclick = save;
@@ -756,8 +780,8 @@ void main() {
   addEventListener("resize", () => { dirty = true; });
   addEventListener("hashchange", () => { if (read()) { change(); view.scrollIntoView({ block: "center" }); } });
   board.addEventListener("webglcontextlost", () => say("The graphics card gave up on this one. Reload the page and pick a smaller size."));
-  if (!read()) Object.assign(S, { seed: "silent-harbor-677", color: "violet", gas: 66, contrast: 48, stars: 55, milky: 30, sun: 0, world: 4 });
-  change();
+  if (read()) touched = true;
+  build(); show(true);
   window.spacegen = { S, change, draw, bundle, pixels, choose: k => { set = k; show(); }, turn: (a, b) => { yaw = a; pitch = b; dirty = true; } };   // pour les tests
   requestAnimationFrame(frame);
 })();
@@ -765,7 +789,7 @@ void main() {
 </script>
 <div class="text">
 <h2>Start from one of these</h2>
-<p>Click a picture to open that sky in the generator.</p>
+<p>Click a picture to open that sky in the generator. Need clouds and a horizon instead? Use the <a href="../sky-generator/">sky generator</a>.</p>
 </div>
 <div class="trio smooth">
 <figure><a href="#seed=silent-harbor-677&amp;color=violet&amp;gas=66&amp;contrast=48&amp;stars=55&amp;milky=30&amp;sun=0&amp;world=4"><img src="../img/space-silent-harbor-677.jpg" width="640" height="360" loading="lazy" alt="Purple nebula with a striped planet and wide rings"></a><figcaption>Violet, ringed planet</figcaption></figure>
