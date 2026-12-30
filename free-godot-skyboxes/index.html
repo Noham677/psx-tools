@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Free skybox for Godot 4: 23 skies, ready to drop in</title>
+<meta name="description" content="23 free skies for Godot 4 as Environment files: sunset, blue sky, night, space, city, horror, anime. Drag one onto a WorldEnvironment. Commercial use is fine.">
+<link rel="canonical" href="https://noham677.github.io/psx-tools/free-godot-skyboxes/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Free skybox for Godot 4: 23 skies, ready to drop in">
+<meta property="og:description" content="23 free skies for Godot 4 as Environment files: sunset, blue sky, night, space, city, horror, anime. Drag one onto a WorldEnvironment. Commercial use is fine.">
+<meta property="og:url" content="https://noham677.github.io/psx-tools/free-godot-skyboxes/">
+<meta property="og:image" content="https://noham677.github.io/psx-tools/img/og-godot-skies.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#14152a">
+<link rel="icon" href="../img/icon.png">
+<link rel="stylesheet" href="../style.css">
+
+</head>
+<body>
+<nav><div class="wrap">
+<a href="../">PSX Skybox Maker</a>
+<a href="../panorama-to-cubemap/">Cubemap converter</a>
+<a href="../space-skybox-generator/">Space generator</a>
+<a href="../sky-viewer/">Sky viewer</a>
+<a href="../texture-maker/">Texture maker</a>
+<a href="../model-maker/">Model maker</a>
+<a href="../ps1-filter/">PS1 filter</a>
+<a href="../ps1-look/">PS1 look</a>
+<a href="../godot-ps1-skybox/">Godot</a>
+<a href="../unity-ps1-skybox/">Unity</a>
+<a href="../blender-ps1-look/">Blender</a>
+<a href="../free-psx-assets/">Free assets</a>
+<a href="../free-psx-skyboxes/">Free skyboxes</a>
+</div></nav>
+<main class="wrap">
+<h1>23 free skyboxes for Godot 4</h1>
+<p class="lead text">Each sky is a ready <code>Environment</code> file. Drag it onto a WorldEnvironment node and your level has a sky, with ambient light and reflections that match.</p>
+<div class="text">
+<p><a class="cta" href="../files/free-godot-skyboxes.zip" download>Download the skies (zip, 15.6 MB)</a></p>
+<p>No account and no e-mail. Free for commercial games, no credit needed.</p>
+<h2>The skies</h2></div>
+<div class="trio smooth">
+<figure><img src="../img/sky-anime_sunset.jpg" width="640" height="360" loading="lazy" alt="Pink and orange cartoon sky with a low sun and curls of wind"><figcaption>anime_sunset (and day, night)</figcaption></figure>
+<figure><img src="../img/sky-fair_weather_day.jpg" width="640" height="360" loading="lazy" alt="Blue sky with scattered white clouds over green hills"><figcaption>fair_weather_day</figcaption></figure>
+<figure><img src="../img/sky-alpine_dusk.jpg" width="640" height="360" loading="lazy" alt="Violet sky with a pink sun going down behind mountains"><figcaption>alpine_dusk (and day, night)</figcaption></figure>
+<figure><img src="../img/sky-rose_nebula.jpg" width="640" height="360" loading="lazy" alt="Orange and red clouds of gas around a bright star"><figcaption>rose_nebula</figcaption></figure>
+<figure><img src="../img/sky-violet_nebula.jpg" width="640" height="360" loading="lazy" alt="Purple clouds of gas and stars"><figcaption>violet_nebula</figcaption></figure>
+<figure><img src="../img/sky-starfield.jpg" width="640" height="360" loading="lazy" alt="Thousands of small stars on black"><figcaption>starfield</figcaption></figure>
+<figure><img src="../img/sky-neon_city_night.jpg" width="640" height="360" loading="lazy" alt="City skyline at night with bright neon signs"><figcaption>neon_city_night (and day, dusk)</figcaption></figure>
+<figure><img src="../img/sky-graveyard_night.jpg" width="640" height="360" loading="lazy" alt="Green night with a moon over a church and gravestones"><figcaption>graveyard_night (and day, dusk)</figcaption></figure>
+<figure><img src="../img/sky-scarecrow_field_dusk.jpg" width="640" height="360" loading="lazy" alt="Scarecrows, corn and a barn under a red sky"><figcaption>scarecrow_field_dusk (and day, night)</figcaption></figure>
+<figure><img src="../img/sky-milky_way_night.jpg" width="640" height="360" loading="lazy" alt="Band of the Milky Way over a dark horizon"><figcaption>milky_way_night</figcaption></figure>
+<figure><img src="../img/sky-crimson_dusk.jpg" width="640" height="360" loading="lazy" alt="Deep red sky with the last light on the horizon"><figcaption>crimson_dusk</figcaption></figure>
+<figure><img src="../img/sky-harvest_moon_night.jpg" width="640" height="360" loading="lazy" alt="Large orange moon in a dark sky"><figcaption>harvest_moon_night (and blood_moon_night)</figcaption></figure>
+</div>
+<div class="text">
+<h2>How to add a skybox in Godot 4</h2>
+<ol>
+<li>Copy the <code>free_skies</code> folder of the zip into your project, and let Godot import the pictures.</li>
+<li>Add a <strong>WorldEnvironment</strong> node to your scene.</li>
+<li>Drag a file from <code>free_skies/environments</code> onto its <strong>Environment</strong> property.</li>
+</ol>
+<p>To see them all first, open the zip's folder as a project and press F5. The arrows change the sky, and the space bar switches between the 4K sky and its PS1 version. I tested it in Godot 4.8 with the Forward+ and the Compatibility renderers.</p>
+<h2>The same thing by hand, with your own panorama</h2>
+<p>You need an equirectangular picture, twice as wide as it is tall. In the WorldEnvironment node:</p>
+<ol>
+<li><strong>Environment</strong>: New Environment.</li>
+<li><strong>Background &gt; Mode</strong>: Sky.</li>
+<li><strong>Sky &gt; Sky</strong>: New Sky. Click it, then <strong>Sky Material</strong>: New PanoramaSkyMaterial.</li>
+<li><strong>Panorama</strong>: your picture.</li>
+</ol>
+<p>Only have six cube faces? The <a href="../">skybox maker</a> and the <a href="../panorama-to-cubemap/">cubemap converter</a> work from panoramas, which is also what Godot wants, so keep the panorama.</p>
+<h2>Useful lines of GDScript</h2>
+</div>
+<pre tabindex="0"><code># change the sky
+$WorldEnvironment.environment = load("res://free_skies/environments/neon_city_night.tres")
+
+# turn it, for example to put the sun behind the player's goal
+$WorldEnvironment.environment.sky_rotation.y = deg_to_rad(90)
+
+# a night that is too dark to play in: more ambient light, same sky
+$WorldEnvironment.environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+$WorldEnvironment.environment.ambient_light_color = Color("5a6480")
+$WorldEnvironment.environment.ambient_light_energy = 0.6</code></pre>
+<div class="text">
+<h2>If the sky looks wrong</h2>
+<div class="table"><table>
+<tr><th>What you see</th><th>What to change</th></tr>
+<tr><td>No sun light and no shadows</td><td>A panorama lights the scene softly from every side. Add a DirectionalLight3D and turn it to match the sun in the picture.</td></tr>
+<tr><td>Coloured blocks in the gradients</td><td>Godot compressed the picture. In the Import tab, set Compress Mode to Lossless and Detect 3D to Disabled, then Reimport. (Done already in this zip.)</td></tr>
+<tr><td>A vertical line in the sky</td><td>The left and right edges of the picture don't match. That's in the panorama itself: roll the picture by half its width in an image editor and paint over the join.</td></tr>
+<tr><td>Fog hides the whole sky</td><td>Lower Fog &gt; Sky Affect. At 0, the fog stays on your level only.</td></tr>
+<tr><td>Soft pixels on a PS1-style sky</td><td>Turn off Filter in the PanoramaSkyMaterial. (Done in the <code>_psx</code> files.)</td></tr>
+</table></div>
+<h2>PS1-style versions</h2>
+<p>Twenty skies also have a <code>_psx</code> file: 1024 x 512, 64 colours, no filter. They look right when the game itself is drawn small, on 240 lines. The guide <a href="../godot-ps1-skybox/">A PS1 look in Godot 4</a> shows the settings, and the <a href="../godot-ps1-starter/">free starter project</a> has them all done.</p>
+<p>Want time to pass? The <a href="../godot-day-night-sky/">free day/night node</a> fades between a day, a dusk and a night of the same place.</p>
+<h2>Licence</h2>
+<p>Use the skies in any game or film, free or paid, changed or not. Don't sell or share the sky files themselves, alone or in an asset pack. Every sky was drawn by code: no photos, and no AI image model.</p>
+<h2>More skies</h2>
+<p>The skies come from packs of 24. <a href="../sky-viewer/">Look around 168 of them in your browser</a>, then take the ones you like: <a href="https://noham677.itch.io/psx-horror-skyboxes-4">horror</a>, <a href="https://noham677.itch.io/psx-cyberpunk-skyboxes">cyberpunk</a>, nature, space, alien planets. The packs on itch.io come with Environment files for Godot.</p>
+<p>For a space game, the <a href="../space-skybox-generator/">space skybox generator</a> makes a new nebula at every click, planets included.</p>
+<p>Also ready to use: the same skies <a href="../free-unity-skyboxes/">for Unity</a> and <a href="../free-roblox-skyboxes/">for Roblox</a>.</p>
+</div>
+
+</main>
+<footer><div class="wrap">
+<p>Made by Noham677: <a href="https://noham677.itch.io">asset packs on itch.io</a>, <a href="https://noham677.gumroad.com">Gumroad</a>, <a href="https://bsky.app/profile/noham677.bsky.social">Bluesky</a>.</p>
+<p>No cookies and no trackers on these pages. The tools, the assets and the code were written with the help of an AI; no AI image, sound or 3D generator was used.</p>
+</div></footer>
+<script>
+document.querySelectorAll(".copy").forEach(b => b.onclick = async () => {
+  await navigator.clipboard.writeText(b.parentNode.nextElementSibling.textContent);
+  b.textContent = "Copied"; setTimeout(() => b.textContent = "Copy", 1500);
+});
+</script>
+</body>
+</html>

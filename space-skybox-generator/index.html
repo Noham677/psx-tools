@@ -1,0 +1,825 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Space skybox generator: free, online, up to 8K</title>
+<meta name="description" content="Make a space skybox in your browser: nebulas, stars, planets, a sun. Download a panorama or six faces named for Unity, Godot, Roblox or Unreal. Free.">
+<link rel="canonical" href="https://noham677.github.io/psx-tools/space-skybox-generator/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Space skybox generator: free, online, up to 8K">
+<meta property="og:description" content="Make a space skybox in your browser: nebulas, stars, planets, a sun. Download a panorama or six faces named for Unity, Godot, Roblox or Unreal. Free.">
+<meta property="og:url" content="https://noham677.github.io/psx-tools/space-skybox-generator/">
+<meta property="og:image" content="https://noham677.github.io/psx-tools/img/og-spacegen.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#14152a">
+<link rel="icon" href="../img/icon.png">
+<link rel="stylesheet" href="../style.css">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "Space skybox generator", "url": "https://noham677.github.io/psx-tools/space-skybox-generator/", "applicationCategory": "DeveloperApplication", "operatingSystem": "Any", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}}</script>
+</head>
+<body>
+<nav><div class="wrap">
+<a href="../">PSX Skybox Maker</a>
+<a href="../panorama-to-cubemap/">Cubemap converter</a>
+<a href="../space-skybox-generator/" aria-current=page>Space generator</a>
+<a href="../sky-viewer/">Sky viewer</a>
+<a href="../texture-maker/">Texture maker</a>
+<a href="../model-maker/">Model maker</a>
+<a href="../ps1-filter/">PS1 filter</a>
+<a href="../ps1-look/">PS1 look</a>
+<a href="../godot-ps1-skybox/">Godot</a>
+<a href="../unity-ps1-skybox/">Unity</a>
+<a href="../blender-ps1-look/">Blender</a>
+<a href="../free-psx-assets/">Free assets</a>
+<a href="../free-psx-skyboxes/">Free skyboxes</a>
+</div></nav>
+<main class="wrap">
+<h1>Space skybox generator</h1>
+<p class="lead text">Press the button until you like the sky, change what you want, and download it for your engine. It's free, there's no account, and the skies you make are yours.</p>
+<div class="sky cube space">
+<canvas id="view" tabindex="0" aria-label="360 degree preview of the space sky. Drag, or use the arrow keys, to look around."></canvas>
+<p class="sky-hint">Drag to look around</p>
+</div>
+<p class="cube-say" id="say" role="status"></p>
+<div class="sky-bar">
+<button type="button" class="btn" id="fresh">New random sky</button>
+<button type="button" class="btn plain" id="link">Copy the link to this sky</button>
+<label class="cube-check">Name <input type="text" id="seed" maxlength="60" spellcheck="false" autocomplete="off"></label>
+</div>
+<div class="sky-packs swatches" id="colors" role="group" aria-label="Colours"></div>
+<div class="sliders">
+<label>Nebula <input type="range" id="gas" min="0" max="100"></label>
+<label>Contrast <input type="range" id="contrast" min="0" max="100"></label>
+<label>Stars <input type="range" id="stars" min="0" max="100"></label>
+<label>Milky Way <input type="range" id="milky" min="0" max="100"></label>
+</div>
+<div class="sky-bar">
+<label class="cube-check">Planet <select id="world"></select></label>
+<label class="cube-check"><input type="checkbox" id="sun"> Sun</label>
+<label class="cube-check"><input type="checkbox" id="ps1"> PS1 look</label>
+</div>
+<div class="sky-packs" id="sets" role="group" aria-label="What to download"></div>
+<p id="note" class="cube-note"></p>
+<div class="sky-bar">
+<label class="cube-check">Size <select id="size"></select></label>
+<label class="cube-check">Format <select id="type"><option value="png">PNG</option><option value="jpg">JPG</option><option value="webp">WebP</option></select></label>
+<button type="button" class="btn" id="get">Download</button>
+</div>
+<script>
+// PSX Skybox Maker, calcul pur (aucun accès au DOM) : panorama 2:1 -> panorama + 6 faces PS1 (palette commune, tramage 4x4).
+// Conventions des packs : haut = +Y, centre du panorama = -Z, droite du centre = +X ; faces en convention OpenGL, ligne 0 = haut.
+// Testé dans Node contre itch/pano_to_cubemap.py (tools/skymaker/test_core.mjs).
+const SkyMaker = (() => {
+  const FACES = ["px", "nx", "py", "ny", "pz", "nz"];
+  const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5].map(v => v / 16 - 0.47);
+
+  // Direction (non normée) du point (s, t) de la face, s et t dans [-1, 1]. Même table que pano_to_cubemap.py.
+  function faceDir(f, s, t, d) {
+    switch (f) {
+      case 0: d[0] = 1; d[1] = -t; d[2] = -s; break;
+      case 1: d[0] = -1; d[1] = -t; d[2] = s; break;
+      case 2: d[0] = s; d[1] = 1; d[2] = t; break;
+      case 3: d[0] = s; d[1] = -1; d[2] = -t; break;
+      case 4: d[0] = s; d[1] = -t; d[2] = 1; break;
+      default: d[0] = -s; d[1] = -t; d[2] = -1;
+    }
+  }
+
+  // Défauts d'un panorama : couture entre les bords gauche et droit, pôles qui ne sont pas d'une seule couleur.
+  function analyse(a, w, h) {
+    let edge = 0, inner = 0;
+    for (let y = 0; y < h; y++) for (let c = 0; c < 3; c++) {
+      const o = y * w * 4 + c;
+      edge += Math.abs(a[o] - a[o + (w - 1) * 4]);
+      for (const x of [w >> 2, w >> 1, 3 * (w >> 2)]) inner += Math.abs(a[o + x * 4] - a[o + (x + 1) * 4]) / 3;
+    }
+    edge /= 3 * h; inner /= 3 * h;
+    const spread = y => {
+      const o = y * w * 4; let worst = 0;
+      for (let c = 0; c < 3; c++) {
+        let m = 0, q = 0;
+        for (let x = 0; x < w; x++) { const v = a[o + x * 4 + c]; m += v; q += v * v; }
+        worst = Math.max(worst, Math.sqrt(Math.max(0, q / w - (m / w) ** 2)));
+      }
+      return worst;
+    };
+    return {edge, inner, seam: edge > 4 && edge > 2.5 * inner, top: spread(0), bottom: spread(h - 1), poles: spread(0) > 9 || spread(h - 1) > 9};
+  }
+
+  // Corrige la source sur place : fondu miroir des bords (6 %), fondu des pôles vers leur couleur moyenne (14 %).
+  function repair(a, w, h, seam, poles) {
+    if (seam) {
+      const m = Math.max(2, Math.round(w * 0.06));
+      for (let y = 0; y < h; y++) for (let x = 0; x < m; x++) {
+        const k = 0.5 * (1 - x / m), l = (y * w + x) * 4, r = (y * w + w - 1 - x) * 4;
+        for (let c = 0; c < 3; c++) { const p = a[l + c], q = a[r + c]; a[l + c] = p + (q - p) * k; a[r + c] = q + (p - q) * k; }
+      }
+    }
+    if (poles) {
+      const p = Math.max(2, Math.round(h * 0.14));
+      for (const bottom of [false, true]) {
+        const m = [0, 0, 0], band = Math.max(1, p >> 2);
+        for (let y = 0; y < band; y++) for (let x = 0; x < w; x++) for (let c = 0; c < 3; c++) m[c] += a[((bottom ? h - 1 - y : y) * w + x) * 4 + c];
+        for (let c = 0; c < 3; c++) m[c] /= band * w;
+        for (let y = 0; y < p; y++) {
+          let k = 1 - y / p; k = k * k * (3 - 2 * k);
+          const o = (bottom ? h - 1 - y : y) * w * 4;
+          for (let x = 0; x < w; x++) for (let c = 0; c < 3; c++) a[o + x * 4 + c] += (m[c] - a[o + x * 4 + c]) * k;
+        }
+      }
+    }
+    return a;
+  }
+
+  // Source RGBA 8 bits (w = 2h) -> images flottantes 0..1 : panorama 4n x 2n et 6 faces n x n, 2 x 2 échantillons par texel.
+  function project(a, w, h, n) {
+    const get = (dx, dy, dz, out) => {                                  // bilinéaire ; colonnes en boucle, lignes bloquées aux pôles
+      const u = (Math.atan2(dx, -dz) / (2 * Math.PI) + 0.5) * w - 0.5;
+      const v = (0.5 - Math.asin(Math.max(-1, Math.min(1, dy))) / Math.PI) * h - 0.5;
+      const u0 = Math.floor(u), v0 = Math.floor(v), fu = u - u0, fv = v - v0;
+      const x0 = ((u0 % w) + w) % w, x1 = (x0 + 1) % w, y0 = Math.max(0, Math.min(h - 1, v0)), y1 = Math.max(0, Math.min(h - 1, v0 + 1));
+      const p = (y0 * w + x0) * 4, q = (y0 * w + x1) * 4, r = (y1 * w + x0) * 4, s = (y1 * w + x1) * 4;
+      for (let c = 0; c < 3; c++) out[c] += (a[p + c] * (1 - fu) + a[q + c] * fu) * (1 - fv) + (a[r + c] * (1 - fu) + a[s + c] * fu) * fv;
+    };
+    const d = [0, 0, 0], acc = [0, 0, 0], faces = [];
+    for (let f = 0; f < 6; f++) {
+      const im = new Float32Array(n * n * 3);
+      for (let y = 0, o = 0; y < n; y++) for (let x = 0; x < n; x++, o += 3) {
+        acc[0] = acc[1] = acc[2] = 0;
+        for (let k = 0; k < 4; k++) {
+          faceDir(f, (x + 0.25 + 0.5 * (k & 1)) / n * 2 - 1, (y + 0.25 + 0.5 * (k >> 1)) / n * 2 - 1, d);
+          const l = Math.hypot(d[0], d[1], d[2]);
+          get(d[0] / l, d[1] / l, d[2] / l, acc);
+        }
+        for (let c = 0; c < 3; c++) im[o + c] = acc[c] / 1020;            // 4 échantillons x 255
+      }
+      faces.push(im);
+    }
+    const W = 4 * n, H = 2 * n, sx = w / W, sy = h / H, pano = new Float32Array(W * H * 3);
+    for (let y = 0, o = 0; y < H; y++) for (let x = 0; x < W; x++, o += 3) {
+      acc[0] = acc[1] = acc[2] = 0;
+      for (let k = 0; k < 4; k++) {
+        const u = (x + 0.25 + 0.5 * (k & 1)) * sx - 0.5, v = (y + 0.25 + 0.5 * (k >> 1)) * sy - 0.5;
+        const u0 = Math.floor(u), v0 = Math.floor(v), fu = u - u0, fv = v - v0;
+        const x0 = (u0 + w) % w, x1 = (x0 + 1) % w, y0 = Math.max(0, v0), y1 = Math.min(h - 1, v0 + 1);
+        const p = (y0 * w + x0) * 4, q = (y0 * w + x1) * 4, r = (y1 * w + x0) * 4, s = (y1 * w + x1) * 4;
+        for (let c = 0; c < 3; c++) acc[c] += (a[p + c] * (1 - fu) + a[q + c] * fu) * (1 - fv) + (a[r + c] * (1 - fu) + a[s + c] * fu) * fv;
+      }
+      for (let c = 0; c < 3; c++) pano[o + c] = acc[c] / 1020;
+    }
+    return {n, pano, faces};
+  }
+
+  // Réglages de couleur : luminosité, contraste (autour de 0,35), saturation, teinte (couleur + force).
+  function grade(im, g) {
+    const out = new Float32Array(im.length), t = g.tint || [1, 1, 1], k = g.tintAmount || 0;
+    for (let i = 0; i < im.length; i += 3) {
+      const l = 0.3 * im[i] + 0.59 * im[i + 1] + 0.11 * im[i + 2];
+      for (let c = 0; c < 3; c++) {
+        let v = l + (im[i + c] - l) * g.saturation;
+        v += (l * t[c] - v) * k;
+        v = (v * g.brightness - 0.35) * g.contrast + 0.35;
+        out[i + c] = v < 0 ? 0 : v > 1 ? 1 : v;
+      }
+    }
+    return out;
+  }
+
+  function rng(seed) { return () => { seed = (seed + 0x6D2B79F5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+
+  // Palette de k couleurs (k-moyennes en espace racine ; les couleurs vives ou claires, rares mais visibles, pèsent plus lourd).
+  function clusters(images, k, snap15) {
+    const rnd = rng(7), N = 24000, total = images.reduce((s, a) => s + a.length / 3, 0);
+    const pts = new Float32Array(N * 3); let n = 0, guard = 0;
+    while (n < N && guard++ < N * 60) {
+      let i = Math.floor(rnd() * total), a = 0;
+      while (i >= images[a].length / 3) i -= images[a++].length / 3;
+      const im = images[a], r = im[i * 3], g = im[i * 3 + 1], b = im[i * 3 + 2];
+      const w = 0.03 + 0.3 * r + 0.59 * g + 0.11 * b + 2 * (Math.max(r, g, b) - Math.min(r, g, b));
+      if (rnd() * 1.6 > w && guard < N * 40) continue;
+      pts[n * 3] = Math.sqrt(r); pts[n * 3 + 1] = Math.sqrt(g); pts[n * 3 + 2] = Math.sqrt(b); n++;
+    }
+    const cen = new Float32Array(k * 3), best = new Float32Array(n).fill(Infinity), own = new Int32Array(n);
+    let pick = Math.floor(rnd() * n), used = 0;
+    for (; used < k; used++) {                                          // k-means++
+      cen.set(pts.subarray(pick * 3, pick * 3 + 3), used * 3);
+      let sum = 0;
+      for (let i = 0; i < n; i++) {
+        const dx = pts[i * 3] - cen[used * 3], dy = pts[i * 3 + 1] - cen[used * 3 + 1], dz = pts[i * 3 + 2] - cen[used * 3 + 2], d = dx * dx + dy * dy + dz * dz;
+        if (d < best[i]) { best[i] = d; own[i] = used; }
+        sum += best[i];
+      }
+      if (sum < 1e-7) { used++; break; }                                // moins de couleurs distinctes que demandé
+      let r = rnd() * sum; pick = n - 1;
+      for (let i = 0; i < n; i++) { r -= best[i]; if (r <= 0) { pick = i; break; } }
+    }
+    const wide = new Float64Array(used), near = new Int32Array(used * used), many = new Int32Array(used);
+    for (let it = 0; it < 10; it++) {
+      const acc = new Float64Array(used * 4); wide.fill(0);
+      for (let i = 0; i < n; i++) {                                     // rayon de chaque groupe
+        const h = own[i] * 3, d = (pts[i * 3] - cen[h]) ** 2 + (pts[i * 3 + 1] - cen[h + 1]) ** 2 + (pts[i * 3 + 2] - cen[h + 2]) ** 2;
+        if (d > wide[own[i]]) wide[own[i]] = d;
+      }
+      for (let a = 0; a < used; a++) {                                  // seuls les groupes à moins de deux rayons peuvent prendre un point
+        let m = 0; const x = cen[a * 3], y = cen[a * 3 + 1], z = cen[a * 3 + 2], lim = wide[a] * 4.02;
+        for (let q = 0; q < used; q++) if ((x - cen[q * 3]) ** 2 + (y - cen[q * 3 + 1]) ** 2 + (z - cen[q * 3 + 2]) ** 2 <= lim) near[a * used + m++] = q;
+        many[a] = m;
+      }
+      for (let i = 0; i < n; i++) {
+        const x = pts[i * 3], y = pts[i * 3 + 1], z = pts[i * 3 + 2], row = own[i] * used, end = row + many[own[i]]; let b = Infinity, j = own[i];
+        for (let v = row; v < end; v++) { const q = near[v], dx = x - cen[q * 3], dy = y - cen[q * 3 + 1], dz = z - cen[q * 3 + 2], d = dx * dx + dy * dy + dz * dz; if (d < b) { b = d; j = q; } }
+        own[i] = j; acc[j * 4] += x; acc[j * 4 + 1] += y; acc[j * 4 + 2] += z; acc[j * 4 + 3]++;
+      }
+      for (let q = 0; q < used; q++) if (acc[q * 4 + 3]) for (let c = 0; c < 3; c++) cen[q * 3 + c] = acc[q * 4 + c] / acc[q * 4 + 3];
+    }
+    const seen = new Map();
+    for (let q = 0; q < used; q++) {
+      const c = [0, 1, 2].map(j => { const v = cen[q * 3 + j] ** 2; if (!snap15) return Math.round(v * 255); const s = Math.round(v * 31); return (s << 3) | (s >> 2); });
+      seen.set(c.join(), c);                                            // l'arrondi 15 bits peut fusionner deux couleurs
+    }
+    return [...seen.values()].sort((a, b) => (0.3 * a[0] + 0.59 * a[1] + 0.11 * a[2]) - (0.3 * b[0] + 0.59 * b[1] + 0.11 * b[2]));
+  }
+
+  // L'arrondi 15 bits fusionne des couleurs proches (ciels sombres) : on demande alors plus de groupes, sans dépasser k.
+  function palette(images, k, snap15) {
+    let best = clusters(images, k, snap15);
+    for (let ask = k * 1.6; snap15 && best.length < 0.85 * k && ask < k * 4.2; ask *= 1.6) {
+      const p = clusters(images, Math.round(ask), true);
+      if (p.length > k) break;
+      if (p.length > best.length) best = p;
+    }
+    return best;
+  }
+
+  // Tramage ordonné 4x4 entre deux couleurs de la palette : p0 la plus proche, p1 celle dont le mélange avec p0 approche le mieux
+  // le pixel (choisies par case d'une table 64³). Bruit minimal : une couleur déjà dans la palette reste unie.
+  function quantizer(pal, dither) {
+    const lin = pal.map(c => c.map(v => v / 255)), sq = lin.map(c => c.map(Math.sqrt)), K = pal.length;
+    const memo = new Int32Array(262144).fill(-1), T = BAYER.map(t => 0.5 + t * dither);
+    const L = new Float64Array(lin.flat()), S = new Float64Array(sq.flat());
+    const pair = (r, g, b) => {
+      const s0 = r / 63, s1 = g / 63, s2 = b / 63, x0 = s0 * s0, x1 = s1 * s1, x2 = s2 * s2;
+      let p0 = 0, best = Infinity;
+      for (let p = 0, o = 0; p < K; p++, o += 3) { const d = (s0 - S[o]) ** 2 + (s1 - S[o + 1]) ** 2 + (s2 - S[o + 2]) ** 2; if (d < best) { best = d; p0 = p; } }
+      let p1 = p0; const h = p0 * 3, a0 = L[h], a1 = L[h + 1], a2 = L[h + 2], e0 = x0 - a0, e1 = x1 - a1, e2 = x2 - a2, floor = best;
+      for (let p = 0, o = 0; p < K; p++, o += 3) {
+        if (p === p0) continue;
+        const d0 = L[o] - a0, d1 = L[o + 1] - a1, d2 = L[o + 2] - a2, dot = e0 * d0 + e1 * d1 + e2 * d2;
+        if (dot <= 0) { if (floor < best) { best = floor; p1 = p; } continue; }   // le mélange n'apporte rien
+        const gap = 0.06 * ((S[o] - S[h]) ** 2 + (S[o + 1] - S[h + 1]) ** 2 + (S[o + 2] - S[h + 2]) ** 2);   // évite de mélanger deux couleurs éloignées
+        if (gap >= best) continue;
+        const f = Math.min(0.5, dot / (d0 * d0 + d1 * d1 + d2 * d2));
+        const err = gap + (Math.sqrt(a0 + f * d0) - s0) ** 2 + (Math.sqrt(a1 + f * d1) - s1) ** 2 + (Math.sqrt(a2 + f * d2) - s2) ** 2;
+        if (err < best) { best = err; p1 = p; }
+      }
+      return p0 << 8 | p1;
+    };
+    const cell = v => v <= 0 ? 0 : v >= 1 ? 63 : Math.round(Math.sqrt(v) * 63);
+    return (im, w) => {
+      const out = new Uint8Array(im.length / 3);
+      for (let i = 0, o = 0; i < out.length; i++, o += 3) {
+        const r = cell(im[o]), g = cell(im[o + 1]), b = cell(im[o + 2]), key = r << 12 | g << 6 | b;
+        let m = memo[key];
+        if (m < 0) m = memo[key] = pair(r, g, b);
+        const p0 = m >> 8, p1 = m & 255;
+        out[i] = p0;
+        if (p1 !== p0 && dither > 0) {
+          const A = lin[p0], B = lin[p1], x = B[0] - A[0], y = B[1] - A[1], z = B[2] - A[2];
+          const f = ((im[o] - A[0]) * x + (im[o + 1] - A[1]) * y + (im[o + 2] - A[2]) * z) / (x * x + y * y + z * z);
+          if (f > T[(Math.floor(i / w) & 3) << 2 | i % w & 3]) out[i] = p1;
+        }
+      }
+      return out;
+    };
+  }
+
+  // Tout le rendu PS1 à partir des images projetées (rapide : rappelé à chaque réglage).
+  function stylise(proj, o) {
+    const pano = grade(proj.pano, o), faces = proj.faces.map(f => grade(f, o));
+    const pal = palette([pano, ...faces], o.colours, o.snap15), q = quantizer(pal, o.dither);
+    return {n: proj.n, pal, pano: q(pano, 4 * proj.n), faces: faces.map(f => q(f, proj.n))};
+  }
+
+  const rgb = (idx, pal) => { const out = new Uint8Array(idx.length * 3); for (let i = 0; i < idx.length; i++) out.set(pal[idx[i]], i * 3); return out; };
+
+  // --- Fichiers : PNG indexé, zip sans compression (les PNG le sont déjà)
+  const CRC = new Uint32Array(256).map((_, i) => { for (let k = 0; k < 8; k++) i = i & 1 ? 0xEDB88320 ^ (i >>> 1) : i >>> 1; return i; });
+  const crc32 = b => { let c = -1; for (let i = 0; i < b.length; i++) c = CRC[(c ^ b[i]) & 255] ^ (c >>> 8); return (c ^ -1) >>> 0; };
+  const text = s => new TextEncoder().encode(s);
+  function join(parts) { const out = new Uint8Array(parts.reduce((s, p) => s + p.length, 0)); let o = 0; for (const p of parts) { out.set(p, o); o += p.length; } return out; }
+  const deflate = async b => new Uint8Array(await new Response(new Blob([b]).stream().pipeThrough(new CompressionStream("deflate"))).arrayBuffer());
+
+  async function png(idx, w, pal, alpha) {                              // alpha : opacité de chaque couleur, facultatif
+    const h = idx.length / w, raw = new Uint8Array((w + 1) * h);
+    for (let y = 0; y < h; y++) raw.set(idx.subarray(y * w, (y + 1) * w), y * (w + 1) + 1);
+    const be = v => Uint8Array.of(v >>> 24, v >>> 16, v >>> 8, v);
+    const chunk = (type, data) => { const body = join([text(type), data]); return join([be(data.length), body, be(crc32(body))]); };
+    return join([Uint8Array.of(137, 80, 78, 71, 13, 10, 26, 10), chunk("IHDR", join([be(w), be(h), Uint8Array.of(8, 3, 0, 0, 0)])),
+                 chunk("PLTE", Uint8Array.from(pal.flat())), ...(alpha ? [chunk("tRNS", alpha)] : []), chunk("IDAT", await deflate(raw)), chunk("IEND", new Uint8Array(0))]);
+  }
+
+  function zip(files, date = new Date()) {
+    const le = (v, n) => Uint8Array.from({length: n}, (_, i) => Math.floor(v / 256 ** i) & 255);
+    const time = le((date.getHours() << 11) | (date.getMinutes() << 5) | (date.getSeconds() >> 1), 2);
+    const day = le(((Math.max(1980, date.getFullYear()) - 1980) << 9) | ((date.getMonth() + 1) << 5) | date.getDate(), 2);
+    const body = [], dir = []; let at = 0;
+    for (const [name, data] of files) {
+      const nm = text(name), head = join([le(20, 2), le(0x800, 2), le(0, 2), time, day, le(crc32(data), 4), le(data.length, 4), le(data.length, 4), le(nm.length, 2), le(0, 2)]);
+      body.push(text("PK\x03\x04"), head, nm, data);
+      dir.push(text("PK\x01\x02"), le(20, 2), head, le(0, 2), le(0, 2), le(0, 2), le(0, 4), le(at, 4), nm);
+      at += 4 + head.length + nm.length + data.length;
+    }
+    const d = join(dir);
+    return join([...body, d, text("PK\x05\x06"), le(0, 4), le(files.length, 2), le(files.length, 2), le(d.length, 4), le(at, 4), le(0, 2)]);
+  }
+
+  function sheet(r) {                                                   // +X -X +Y / -Y +Z -Z
+    const n = r.n, out = new Uint8Array(6 * n * n);
+    r.faces.forEach((f, i) => { for (let y = 0; y < n; y++) out.set(f.subarray(y * n, (y + 1) * n), ((Math.floor(i / 3) * n + y) * 3 + i % 3) * n); });
+    return out;
+  }
+
+  // Shader Unity « Skybox/6 Sided » : images vues de l'intérieur, donc faces OpenGL retournées (x : gauche-droite, y : haut-bas).
+  // La caméra par défaut (+Z) voit le centre du panorama. Vérifié par rendu dans Unity (tools/skymaker/test_engines.py).
+  const UNITY = {Front: ["nz", "x"], Back: ["pz", "x"], Left: ["px", "x"], Right: ["nx", "x"], Up: ["py", "y"], Down: ["ny", "y"]};
+  function flip(im, n, axis) {
+    const out = new Uint8Array(im.length);
+    for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) out[y * n + x] = axis === "x" ? im[y * n + n - 1 - x] : im[(n - 1 - y) * n + x];
+    return out;
+  }
+
+  async function bundle(r, name, readme) {
+    const n = r.n, face = {}, files = [];
+    for (let i = 0; i < 6; i++) face[FACES[i]] = await png(r.faces[i], n, r.pal);
+    files.push([`${name}/README.txt`, text(readme)]);
+    files.push([`${name}/${name}_panorama_${4 * n}x${2 * n}.png`, await png(r.pano, 4 * n, r.pal)]);
+    for (const f of FACES) files.push([`${name}/cubemap/${f}.png`, face[f]]);
+    files.push([`${name}/cubemap/cubemap_3x2.png`, await png(sheet(r), 3 * n, r.pal)]);
+    for (const k in UNITY) files.push([`${name}/unity_6_sided/${name}_${k}.png`, await png(flip(r.faces[FACES.indexOf(UNITY[k][0])], n, UNITY[k][1]), n, r.pal)]);
+    files.push([`${name}/palette.hex`, text(r.pal.map(c => c.map(v => v.toString(16).padStart(2, "0")).join("")).join("\n") + "\n")]);
+    return zip(files);
+  }
+
+  return {FACES, UNITY, analyse, repair, project, grade, palette, quantizer, stylise, rgb, png, zip, sheet, bundle, crc32};
+})();
+if (typeof module !== "undefined") module.exports = SkyMaker;
+
+const SIDE = { front: "-z +x -y", right: "+x +z -y", back: "+z -x -y", left: "-x -z -y", up: "+y +x -z", down: "-y +x +z" };
+const RAW = { px: "+x -z -y", nx: "-x +z -y", py: "+y +x +z", ny: "-y +x -z", pz: "+z +x -y", nz: "-z -x -y" };   // sans retournement (droite x bas = -devant) : lecture directe d'un samplerCube
+const grid = (cols, rows, cells) => ({ cols, rows, cells });
+const SETS = {
+  roblox: { label: "Roblox", max: 1024, faces: { SkyboxFt: SIDE.front, SkyboxBk: SIDE.back, SkyboxLf: SIDE.right, SkyboxRt: SIDE.left, SkyboxUp: "+y -z -x", SkyboxDn: "-y -z +x" },
+    note: "Six images named after the slots of the Sky object. Up and Down are already turned the way Roblox wants them.",
+    help: "In Studio, import the six images with the Asset Manager.\nIn the Explorer, open Lighting and select the Sky object, or insert one.\nPut each image in the property that has the same name: SkyboxFt, SkyboxBk, SkyboxLf, SkyboxRt, SkyboxUp, SkyboxDn.\nNothing to rotate. To turn the whole sky, use the SkyboxOrientation property." },
+  unity: { label: "Unity", faces: { Front: SIDE.front, Back: SIDE.back, Left: SIDE.right, Right: SIDE.left, Up: SIDE.up, Down: SIDE.down },
+    note: "Six images named after the slots of the Skybox/6 Sided material.",
+    help: "Import the six images, set Wrap Mode to Clamp and press Apply.\nCreate a material and pick the shader Skybox/6 Sided.\nPut each image in the slot that has the same name.\nWindow > Rendering > Lighting > Environment > Skybox Material: pick your material.\nThe Left image shows what is on the right of the panorama. That is how this shader works, don't swap them." },
+  godot: { label: "Godot 4", max: 2048, pano: true, sheet: ["cubemap_3x2", grid(3, 2, { px: [0, 0], nx: [1, 0], py: [2, 0], ny: [0, 1], pz: [1, 1], nz: [2, 1] })], faces: RAW,
+    note: "A 3x2 sheet for the Cubemap importer, and the panorama turned to your front.",
+    help: "For a plain sky you only need the panorama: WorldEnvironment > Environment > Sky > PanoramaSkyMaterial.\nFor a shader: select cubemap_3x2 in the FileSystem dock, open the Import tab, choose Cubemap, set Arrangement to 3x2 and reimport.\nThen read it in a sky shader:\n\nshader_type sky;\nuniform samplerCube cube : source_color, filter_linear;\nvoid sky() {\n\tCOLOR = texture(cube, EYEDIR).rgb;\n}" },
+  three: { label: "three.js", faces: { px: "-x -z -y", nx: "+x +z -y", py: "+y -x +z", ny: "-y -x -z", pz: "+z -x -y", nz: "-z +x -y" },
+    note: "px, nx, py, ny, pz, nz in the order CubeTextureLoader wants. Babylon.js uses the same six images.",
+    help: "scene.background = new THREE.CubeTextureLoader().setPath(\"sky/\").load([\"px.png\", \"nx.png\", \"py.png\", \"ny.png\", \"pz.png\", \"nz.png\"]);\nscene.background.colorSpace = THREE.SRGBColorSpace;\n\nThe camera looks at the front of the sky when it is not rotated (towards -z)." },
+  unreal: { label: "Unreal", hdr: true, faces: {},
+    note: "One .hdr panorama. Unreal turns this format into a cubemap when you import it.",
+    help: "Drag the .hdr file into the Content Browser: it becomes a Texture Cube.\nIf it looks blurry, open it, set Mip Gen Settings to NoMipmaps and raise Maximum Texture Size (it is often limited to 512).\nUse it in the HDRI Backdrop plugin, in a Sky Light (Specified Cubemap), or in the material of a sky sphere.\nThe file comes from a normal image, so it has no extra brightness for the sun." },
+  cross: { label: "Cross", max: 2048, sheet: ["cross_4x3", grid(4, 3, { left: [0, 1], front: [1, 1], right: [2, 1], back: [3, 1], up: [1, 0], down: [1, 2] })], faces: SIDE,
+    note: "One image in a 4x3 cross, seen from inside. Handy to paint over the edges.",
+    help: "The middle row is left, front, right, back. Up is above the front and down is below it.\nEvery edge touches its neighbour, so you can paint across them in an image editor." },
+};
+
+  const axis = s => { const v = [0, 0, 0]; v["xyz".indexOf(s[1])] = s[0] === "-" ? -1 : 1; return v; };
+  const spec = s => { const [f, r, d] = s.split(" ").map(axis); return { f, r, d }; };
+  function writeHDR(a, w, h) {
+    const lin = Float32Array.from({ length: 256 }, (_, i) => i <= 10 ? i / 255 / 12.92 : ((i / 255 + 0.055) / 1.055) ** 2.4);
+    const out = new Uint8Array(200 + h * (4 + 4 * (w + Math.ceil(w / 128)))), head = new TextEncoder().encode(`#?RADIANCE\nFORMAT=32-bit_rle_rgbe\n\n-Y ${h} +X ${w}\n`), row = new Uint8Array(4 * w);
+    out.set(head);
+    let o = head.length;
+    for (let y = 0; y < h; y++) {
+      for (let x = 0; x < w; x++) {
+        const p = (y * w + x) * 4, r = lin[a[p]], g = lin[a[p + 1]], b = lin[a[p + 2]], m = Math.max(r, g, b);
+        if (m < 1e-9) { row[x] = row[w + x] = row[2 * w + x] = row[3 * w + x] = 0; continue; }
+        const e = Math.floor(Math.log2(m)) + 1, k = 256 / 2 ** e;
+        row[x] = Math.min(255, Math.round(r * k)); row[w + x] = Math.min(255, Math.round(g * k)); row[2 * w + x] = Math.min(255, Math.round(b * k)); row[3 * w + x] = e + 128;
+      }
+      out[o++] = 2; out[o++] = 2; out[o++] = w >> 8; out[o++] = w & 255;
+      for (let c = 0; c < 4; c++) for (let x = c * w, end = x + w; x < end;) {
+        let n = 1;
+        while (x + n < end && n < 127 && row[x + n] === row[x]) n++;
+        if (n > 3) { out[o++] = 128 + n; out[o++] = row[x]; x += n; continue; }
+        n = 0;
+        while (x + n < end && n < 128 && !(x + n + 3 < end && row[x + n] === row[x + n + 1] && row[x + n] === row[x + n + 2] && row[x + n] === row[x + n + 3])) n++;
+        out[o++] = n; out.set(row.subarray(x, x + n), o); o += n; x += n;
+      }
+    }
+    return out.slice(0, o);
+  }
+// Générateur de ciels d'espace : nébuleuse, étoiles, soleil et planète calculés dans la direction regardée, donc sans couture ni pôle étiré.
+// Repère de site/cubemap.js : haut = +y, centre du panorama = -z, droite du centre = +x. Testé par tools/spacegen/test.py.
+(() => {
+  const $ = id => document.getElementById(id), view = $("view"), ctx = view.getContext("2d");
+  const board = document.createElement("canvas"), gl = board.getContext("webgl2", { antialias: false, alpha: false, preserveDrawingBuffer: true });
+  const say = t => { $("say").textContent = t; };
+  if (!gl) { say("This tool needs WebGL 2. Please open it in a recent browser."); return; }
+  const RAMPS = {
+    violet: ["Violet", "03010a 1c0838 4b1d7a a63d9e f2a5d0 fff1fa"], rose: ["Rose", "060203 2a0d14 6e2a33 c46a5a f1c08f fff6e6"], ember: ["Ember", "050101 2b0703 7a1a0c d1501d f7b059 fff3d6"],
+    gold: ["Gold", "040302 1e1406 4f3510 9c6a1e e8b45a fff2d0"], emerald: ["Emerald", "010504 03241c 0b5c45 1fa37a 8ff0c6 f0fff8"], teal: ["Teal", "010505 032424 0a5050 1d8f86 e0b060 fff6e0"],
+    azure: ["Azure", "01030a 061a3d 0f3f8a 2f86d1 9fd8ff f2fbff"], ice: ["Ice", "010306 0a1a2a 1d4058 4d8aa8 bfe6f2 ffffff"], aurora: ["Aurora", "010304 04201c 0a5a48 2fbf8a c06ad8 f6e8ff"],
+    nebula: ["Blue and pink", "020108 130830 3a1470 2a7ab8 f07ab0 fff4fa"], crimson: ["Crimson", "040001 22030a 5e0a1c b0183a f0605a ffe0d0"], black: ["Black", "000002 05050c 0f0f1e 22223a 45456a 8a8ab0"] };
+  const WORLDS = [["5a3a22", "d9b48a", "efe0c4"], ["14284f", "4a7fc4", "9cc8ef"], ["0d3a3a", "4fa39a", "bfe6d8"], ["4a1a2a", "c87a7a", "f0c8b8"], ["24143f", "8a62b8", "d8c2f0"], ["2b2a2e", "77757c", "c9c4bd"]];
+  const hex = h => [0, 2, 4].map(i => parseInt(h.slice(i, i + 2), 16) / 255);
+
+  const COMMON = `#version 300 es
+precision highp float; precision highp int;
+const float PI = 3.14159265358979;
+uniform vec3 f, r, d; uniform vec2 slope; uniform int flat_; uniform float pix;
+vec3 dir(vec2 c) {
+  if (flat_ == 1) { float a = c.x * PI, b = -c.y * PI * .5; return vec3(sin(a) * cos(b), sin(b), -cos(a) * cos(b)); }
+  return normalize(f + c.x * slope.x * r + c.y * slope.y * d);
+}`;
+  const NOISE = `
+uvec3 pcg(uvec3 v) { v = v * 1664525u + 1013904223u; v.x += v.y * v.z; v.y += v.z * v.x; v.z += v.x * v.y; v ^= v >> 16u; v.x += v.y * v.z; v.y += v.z * v.x; v.z += v.x * v.y; return v; }
+float corner(ivec3 i, ivec3 c, vec3 t) { return dot(vec3(pcg(uvec3(i + c + 32768))) * (2. / 4294967295.) - 1., t - vec3(c)); }
+float noise(vec3 p) {
+  vec3 l = floor(p), t = p - l, u = t * t * t * (t * (t * 6. - 15.) + 10.); ivec3 i = ivec3(l);
+  return mix(mix(mix(corner(i, ivec3(0, 0, 0), t), corner(i, ivec3(1, 0, 0), t), u.x), mix(corner(i, ivec3(0, 1, 0), t), corner(i, ivec3(1, 1, 0), t), u.x), u.y),
+             mix(mix(corner(i, ivec3(0, 0, 1), t), corner(i, ivec3(1, 0, 1), t), u.x), mix(corner(i, ivec3(0, 1, 1), t), corner(i, ivec3(1, 1, 1), t), u.x), u.y), u.z);
+}
+float fbm(vec3 p, int n) { float s = 0., a = .5; for (int k = 0; k < n; k++) { s += a * noise(p); p = p.yzx * 2.03 + 17.17; a *= .53; } return s; }`;
+  const FULL = "#version 300 es\nin vec2 p; out vec2 q; void main() { q = p; gl_Position = vec4(p, 0., 1.); }";
+  const GAS = COMMON + NOISE + `
+in vec2 q; out vec4 o;
+uniform vec3 seed, ramp[6], alt[6], band, sun, sunCol; uniform mat3 turn; uniform float gas, sharp, milky, sunOn;
+vec3 grade(vec3 c[6], float v) { v = clamp(v, 0., 1.) * 5.; int i = min(int(v), 4); return mix(c[i], c[i + 1], v - float(i)); }
+void main() {
+  vec3 v = dir(q), p = turn * v * 1.15 + seed;
+  vec3 w = vec3(fbm(p * 1.3, 4), fbm(p * 1.3 + 31.4, 4), fbm(p * 1.3 + 62.8, 4));
+  float x = fbm(p * 1.7 + 1.9 * w, 8), dust = fbm(p * 2.4 + 1.5 * w.yzx + 9.7, 6), where = fbm(p * .8 + 71., 2);
+  float ridge = 1. - abs(fbm(p * 2.1 + 2.4 * w.zxy + 44., 6)) * 4.;
+  float n = clamp((x + .34) / .78, 0., 1.), dn = clamp((dust + .3) / .6, 0., 1.);
+  float mask = clamp(gas * 1.5 - .25 + where * 2.4 + .5 * dot(v, vec3(0., .1, -1.)) * gas, 0., 1.) * smoothstep(0., .08, gas);
+  float k = 1.2 * pow(n, mix(1.1, 2.3, sharp)) * clamp(1.35 - 1.3 * dn, .08, 1.);
+  k += .16 * n * smoothstep(.35, 1., ridge) * (1. - .7 * dn);
+  float side = dot(v, band), belt = exp(-.5 * pow((side + .12 * w.x) / .24, 2.)) * milky, lane = exp(-.5 * pow((side + .1 * w.y) / .07, 2.)) * clamp((dn - .4) * 3.2, 0., 1.) * milky;
+  k *= clamp(mask + .35 * belt, 0., 1.) * (1. - .85 * lane);
+  vec3 c = mix(grade(ramp, k), grade(alt, k), smoothstep(-.12, .2, w.z));
+  c += ramp[1] * .3 * clamp(n + .3, 0., 1.) * smoothstep(0., .3, gas);
+  c += belt * (.5 + .6 * n) * (1. - .92 * lane) * mix(vec3(.85, .8, .74), ramp[4], .35) * .2;
+  if (sunOn > 0.) {
+    float a = acos(clamp(dot(v, sun), -1., 1.));
+    c += sunCol * (1.6 * smoothstep(.034, .022, a) + .55 * exp(-a / .035) + .16 * exp(-a / .16));
+    c += vec3(1.) * smoothstep(.03, .012, a);
+  }
+  c = 1. - exp(-c * 1.25);
+  c += (vec3(pcg(uvec3(ivec3(gl_FragCoord.xy, 7)))) / 4294967295. - .5) / 255.;
+  o = vec4(c, 1.);
+}`;
+  const STARV = COMMON + `
+in vec2 p; in vec4 star; in vec4 tint; out vec2 q; flat out vec3 c, e1, e2, col; flat out float s, amp, spike, reach; uniform float wrap;
+void main() {
+  c = star.xyz; e1 = normalize(cross(c, abs(c.y) < .9 ? vec3(0., 1., 0.) : vec3(1., 0., 0.))); e2 = cross(c, e1);
+  spike = tint.w; col = tint.rgb;
+  float s0 = mix(.00055, .0013, star.w) * (1. + 1.4 * spike); s = max(s0, .52 * pix); amp = star.w * min(1., pow(s0 / s, .8) * 1.15);
+  reach = spike > 0. ? .02 + .05 * spike : 4. * s;
+  vec2 at, h;
+  if (flat_ == 1) {
+    float lat = asin(clamp(c.y, -1., 1.));
+    at = vec2(atan(c.x, -c.z) / PI + wrap, -lat / (PI * .5));
+    h = vec2(abs(lat) + reach > 1.55 ? 2. : asin(clamp(sin(reach) / cos(lat), -1., 1.)) / PI * 1.05, reach / (PI * .5) * 1.05);
+  } else {
+    float z = dot(c, f);
+    if (z < .08) { gl_Position = vec4(3., 3., 0., 1.); return; }
+    at = vec2(dot(c, r), dot(c, d)) / z / slope; h = abs(reach / slope / (z * z) * 1.4);
+  }
+  q = at + p * h; gl_Position = vec4(q, 0., 1.);
+}`;
+  const STARF = COMMON + `
+in vec2 q; flat in vec3 c, e1, e2, col; flat in float s, amp, spike, reach; out vec4 o;
+void main() {
+  if (flat_ == 1 && abs(q.y) > 1.) discard;
+  vec3 v = dir(q); if (dot(v, c) < 0.) discard;
+  float x = dot(v, e1), y = dot(v, e2), m = length(vec2(x, y)), g = exp(-.5 * m * m / (s * s));
+  if (spike > 0.) {
+    float L = reach / 5., t = s * .75;
+    g += .55 * (exp(-abs(x) / L) * exp(-.5 * y * y / (t * t)) + exp(-abs(y) / L) * exp(-.5 * x * x / (t * t))) + .13 * exp(-m / (reach * .16));
+    g *= smoothstep(reach, reach * .7, m);
+  }
+  o = vec4(col * amp * g, 1.);
+}`;
+  const WORLD = COMMON + NOISE + `
+in vec2 q; out vec4 o;
+uniform vec3 seed, centre, sun, a, b, c; uniform mat3 tilt; uniform float size; uniform int kind;
+vec4 rings(vec3 v, float s, out float dist) {
+  vec3 n = tilt[1]; float t = dot(centre, n) / dot(v, n); dist = t;
+  vec3 at = v * t - centre; float e = length(at) / s, w = min(fwidth(e), .2);
+  if (t <= 0.) return vec4(0.);
+  float in_ = smoothstep(1.38 - w, 1.38 + w, e) * smoothstep(2.35 + w, 2.35 - w, e);
+  if (in_ <= 0.) return vec4(0.);
+  float k = .55 + .9 * noise(vec3(e * 9., seed.xy)) + .5 * noise(vec3(e * 31., seed.yz)); k *= smoothstep(.0, .03 + w, abs(e - 1.93) - .02);
+  float along = dot(at, sun), far = length(at - sun * along) / s, lit = along < 0. ? smoothstep(.96, 1.04, far) : 1.;
+  return vec4(mix(b, c, .5 + noise(vec3(e * 14., 3., 1.))) * (.12 + .88 * lit) * .95, clamp(k, 0., 1.) * in_ * .85);
+}
+void main() {
+  vec3 v = dir(q); float s = sin(size), z = dot(v, centre), ang = acos(clamp(z, -1., 1.)), h = z * z - 1. + s * s, near = 1e3;
+  vec4 k = vec4(0.); float edge = smoothstep(size + .7 * pix, size - .7 * pix, ang);
+  vec3 n = normalize(v * (z - sqrt(max(h, 0.))) - centre), air = kind == 3 ? vec3(.35, .62, 1.) : kind == 1 ? vec3(.5, .45, .4) : mix(b, c, .5);
+  float day = dot(n, sun);
+  if (edge > 0.) {
+    near = z - sqrt(max(h, 0.));
+    vec3 u = n * tilt, g; float shine = 0.;
+    if (kind == 1) {
+      float t = fbm(u * 2.2 + seed, 8), e = .012; vec3 grad = vec3(fbm((u + vec3(e, 0, 0)) * 2.2 + seed, 8), fbm((u + vec3(0, e, 0)) * 2.2 + seed, 8), fbm((u + vec3(0, 0, e)) * 2.2 + seed, 8)) - t;
+      day = dot(normalize(n - (tilt * grad) * 9.), sun);
+      g = mix(a, b, smoothstep(-.3, .3, t)); g = mix(g, c, smoothstep(.12, .42, t + .4 * fbm(u * 6. + 9., 4)));
+    } else if (kind == 3) {
+      vec3 w = vec3(fbm(u * 1.5 + seed, 4), fbm(u * 1.5 + seed + 5., 4), fbm(u * 1.5 + seed + 11., 4));
+      float t = fbm(u * 1.6 + seed + w, 8), land = smoothstep(.015, .035, t), cloud = smoothstep(.02, .3, fbm(u * vec3(2.2, 3.4, 2.2) + 2.2 * w + 40., 7));
+      g = mix(vec3(.02, .09, .24), vec3(.04, .24, .4), smoothstep(-.12, .02, t));
+      g = mix(g, mix(vec3(.13, .26, .1), vec3(.42, .34, .2), smoothstep(.02, .22, t + .3 * w.x)), land);
+      g = mix(g, vec3(.9, .95, 1.), smoothstep(.8, .9, abs(u.y) + .3 * w.y));
+      shine = pow(max(dot(reflect(v, n), sun), 0.), 40.) * (1. - land) * (1. - cloud) * .7; g = mix(g, vec3(1.), cloud * .92);
+    } else {
+      float t = u.y * 5. + .55 * fbm(u * vec3(2., 7., 2.) + seed, 6) + .25 * fbm(u * vec3(5., 16., 5.) + seed, 5), l = noise(vec3(t * 1.1, seed.xy)) + .5 * noise(vec3(t * 3.1, seed.yz));
+      g = mix(mix(a, b, smoothstep(-.45, .1, l)), c, smoothstep(.02, .5, l)); vec3 spot = u - normalize(vec3(.5, -.32, .8)); spot.y *= 1.9;
+      g = mix(g, mix(a, c, .25), .7 * smoothstep(.26, .12, length(spot) + .05 * noise(u * 9.)));
+    }
+    float lit = smoothstep(-.12, .3, day) * (.25 + .75 * max(day, 0.)) * 1.15, rim = pow(1. - max(dot(n, -v), 0.), 3.);
+    k = vec4(g * lit + shine * lit + air * rim * smoothstep(-.2, .5, dot(n, sun)) * (kind == 1 ? .15 : .75), 1.) * edge;
+  }
+  if (kind != 1) { vec3 out_ = normalize(v - centre * z); k.rgb += (1. - edge) * air * exp(-max(ang - size, 0.) / (size * .045)) * .55 * smoothstep(-.25, .6, dot(out_, sun)); }
+  if (kind == 4) { float t; vec4 g = rings(v, s, t); g.rgb *= g.a; k = t < near ? g + k * (1. - g.a) : k + g * (1. - k.a); }
+  o = k;
+}`;
+
+  function program(vs, fs) {
+    const p = gl.createProgram();
+    for (const [t, s] of [[gl.VERTEX_SHADER, vs], [gl.FRAGMENT_SHADER, fs]]) {
+      const h = gl.createShader(t);
+      gl.shaderSource(h, s); gl.compileShader(h);
+      if (!gl.getShaderParameter(h, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(h));
+      gl.attachShader(p, h);
+    }
+    gl.bindAttribLocation(p, 0, "p"); gl.bindAttribLocation(p, 1, "star"); gl.bindAttribLocation(p, 2, "tint");
+    gl.linkProgram(p);
+    if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p));
+    const at = {};
+    for (let i = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS); i--;) { const n = gl.getActiveUniform(p, i).name; at[n.replace("[0]", "")] = gl.getUniformLocation(p, n); }
+    return { p, at };
+  }
+  const gasP = program(FULL, GAS), starP = program(STARV, STARF), worldP = program(FULL, WORLD);
+  const quad = gl.createBuffer(), stars = gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER, quad); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
+  gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+  const most = Math.min(gl.getParameter(gl.MAX_TEXTURE_SIZE), gl.getParameter(gl.MAX_RENDERBUFFER_SIZE), 8192), target = gl.createFramebuffer(), buffer = gl.createRenderbuffer();
+
+  // Réglages : tout ce qui décrit un ciel, et tient dans l'adresse de la page.
+  const S = { seed: "", color: "violet", gas: 60, contrast: 50, stars: 50, milky: 30, sun: 0, world: 0 }, KEYS = Object.keys(S);
+  const WHAT = ["No planet", "Rocky planet", "Gas giant", "Ocean planet", "Ringed planet"];
+  let sky = null, count = 0, yaw = .1, pitch = .08, held = null, dirty = true, set = "panorama", busy = false, touched = false;
+
+  function random(text) {                                   // xmur3 puis mulberry32
+    let h = 1779033703 ^ text.length;
+    for (let i = 0; i < text.length; i++) { h = Math.imul(h ^ text.charCodeAt(i), 3432918353); h = h << 13 | h >>> 19; }
+    h = Math.imul(h ^ h >>> 16, 2246822507); h = Math.imul(h ^ h >>> 13, 3266489909); h ^= h >>> 16;
+    return () => { h = h + 0x6D2B79F5 | 0; let t = Math.imul(h ^ h >>> 15, 1 | h); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+  }
+  const norm = v => { const l = Math.hypot(...v); return v.map(x => x / l); }, cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+  const look = (yaw, up) => [Math.sin(yaw) * Math.cos(up), Math.sin(up), -Math.cos(yaw) * Math.cos(up)];
+  const sphere = R => { const y = 2 * R() - 1, a = 2 * Math.PI * R(), s = Math.sqrt(1 - y * y); return [s * Math.cos(a), y, s * Math.sin(a)]; };
+  const basis = y => { const x = norm(cross(Math.abs(y[1]) < .9 ? [0, 1, 0] : [1, 0, 0], y)); return [...x, ...y, ...cross(x, y)]; };   // colonnes
+
+  const open = (n, c) => { const k = n[0] * c[0] + n[1] * c[1] + n[2] * c[2], want = -Math.max(.2, Math.min(.5, Math.abs(k))); return norm(n.map((v, i) => v + (want - k) * c[i])); };   // des anneaux jamais vus par la tranche
+  function build() {                                        // du nom du ciel aux nombres : chaque élément a son propre tirage, un réglage ne change donc que lui
+    const R = random(S.seed), W = random(S.seed + "/world"), T = random(S.seed + "/stars"), side = R() < .5 ? -1 : 1, names = Object.keys(RAMPS);
+    const colors = n => RAMPS[n][1].split(" ").flatMap(hex), near = names[(names.indexOf(S.color) + (R() < .5 ? 1 : names.length - 1)) % names.length];
+    const alt = colors(S.color).map((v, i) => S.color === "black" ? v : v * .55 + .45 * colors(near)[i]);
+    const sun = look(side * (.35 + .5 * W()), .05 + .3 * W()), centre = look(-side * (.25 + .35 * W()), -.05 + .3 * W());
+    const pal = WORLDS[Math.floor(W() * (S.world === 1 ? 6 : 5))].map(hex), hue = [[1, .93, .78], [.8, .89, 1], [1, .72, .5], [1, .97, .93]][Math.floor(W() * 4)];
+    sky = { seed: [R() * 200, R() * 200, R() * 200], turn: basis(sphere(R)), band: norm([side * (.35 + .3 * R()), .75, .25 * R()]), ramp: colors(S.color), alt, sun, hue, centre,
+      size: S.world === 4 ? .13 + .07 * W() : .16 + .16 * W(), pal, tilt: basis(open(norm([(W() - .5) * 1.1, 1, .2 + .45 * W()]), centre)), light: S.sun ? norm(sun.map((x, i) => x - .8 * centre[i])) : norm([side * .8, .45, .25]) };
+    count = Math.round((S.stars / 100) ** 1.6 * 26000);
+    const big = S.stars ? Math.round(4 + 14 * S.stars / 100) : 0, data = new Float32Array((count + big) * 8);
+    for (let i = 0; i < count + big; i++) {
+      let c = sphere(T);
+      if (S.milky && T() < S.milky / 160) for (let k = 0; k < 12; k++) { const s = (c[0] * sky.band[0] + c[1] * sky.band[1] + c[2] * sky.band[2]) / .22; if (T() < Math.exp(-.5 * s * s)) break; c = sphere(T); }
+      const heat = T(), white = heat < .18 ? [1, .78, .6] : heat < .4 ? [1, .93, .82] : heat < .75 ? [1, 1, 1] : [.74, .85, 1], spike = i < count ? 0 : .25 + .75 * T() ** 2;
+      data.set([...c, spike ? 1 : .16 + .84 * T() ** 7, ...white, spike], i * 8);
+    }
+    count += big;
+    gl.bindBuffer(gl.ARRAY_BUFFER, stars); gl.bufferData(gl.ARRAY_BUFFER, data, gl.STATIC_DRAW);
+    dirty = true;
+  }
+
+  // Peint le ciel dans la cible liée. v = { f, r, d } ou null pour le panorama ; zone = [x, y, l, h] en pixels.
+  function paint(v, slope, w, h, zone) {
+    const flat = v ? 0 : 1, pix = v ? 2 * Math.abs(slope[0]) / w : 2 * Math.PI / w;
+    v = v || { f: [0, 0, -1], r: [1, 0, 0], d: [0, -1, 0] };
+    const start = P => { gl.useProgram(P.p); gl.uniform3fv(P.at.f, v.f); gl.uniform3fv(P.at.r, v.r); gl.uniform3fv(P.at.d, v.d); gl.uniform2fv(P.at.slope, slope); gl.uniform1i(P.at.flat_, flat); gl.uniform1f(P.at.pix, pix); return P.at; };
+    gl.viewport(0, 0, w, h); gl.enable(gl.SCISSOR_TEST); gl.scissor(...(zone || [0, 0, w, h])); gl.disable(gl.BLEND);
+    let u = start(gasP);
+    gl.uniform3fv(u.seed, sky.seed); gl.uniform3fv(u.ramp, sky.ramp); gl.uniform3fv(u.alt, sky.alt); gl.uniform3fv(u.band, sky.band); gl.uniform3fv(u.sun, sky.sun); gl.uniform3fv(u.sunCol, sky.hue);
+    gl.uniformMatrix3fv(u.turn, false, sky.turn); gl.uniform1f(u.gas, S.gas / 100); gl.uniform1f(u.sharp, S.contrast / 100); gl.uniform1f(u.milky, S.milky / 100); gl.uniform1f(u.sunOn, S.sun);
+    gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+    gl.enable(gl.BLEND);
+    if (count) {
+      gl.blendFunc(gl.ONE, gl.ONE); u = start(starP);
+      gl.bindBuffer(gl.ARRAY_BUFFER, stars);
+      for (const k of [1, 2]) { gl.enableVertexAttribArray(k); gl.vertexAttribPointer(k, 4, gl.FLOAT, false, 32, (k - 1) * 16); gl.vertexAttribDivisor(k, 1); }
+      for (const wrap of flat ? [-2, 0, 2] : [0]) { gl.uniform1f(u.wrap, wrap); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, count); }
+      for (const k of [1, 2]) gl.disableVertexAttribArray(k);
+    }
+    if (S.world) {
+      gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); u = start(worldP);
+      gl.uniform3fv(u.seed, sky.seed); gl.uniform3fv(u.centre, sky.centre); gl.uniform3fv(u.sun, sky.light); gl.uniformMatrix3fv(u.tilt, false, sky.tilt); gl.uniform1f(u.size, sky.size); gl.uniform1i(u.kind, S.world);
+      gl.uniform3fv(u.a, sky.pal[0]); gl.uniform3fv(u.b, sky.pal[1]); gl.uniform3fv(u.c, sky.pal[2]);
+      gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+    }
+    gl.disable(gl.SCISSOR_TEST);
+  }
+
+  const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5].map(v => v / 16 - .47);
+  function dither(a, w, h) {                                // 5 bits par couleur et trame 4 x 4, comme la puce vidéo de la PS1
+    for (let y = 0, i = 0; y < h; y++) for (let x = 0; x < w; x++, i += 4) { const b = BAYER[(y & 3) * 4 + (x & 3)]; for (let c = 0; c < 3; c++) a[i + c] = Math.max(0, Math.min(31, Math.round(a[i + c] / 255 * 31 + b))) * 255 / 31; }
+  }
+  // Une image de sortie, rangée du haut d'abord, par carreaux pour ne pas bloquer une petite carte graphique.
+  async function pixels(face, w, h) {
+    const out = new ImageData(w, h), step = 1024;
+    for (let y = 0; y < h; y += step) for (let x = 0; x < w; x += step) {
+      gl.bindFramebuffer(gl.FRAMEBUFFER, target); gl.bindRenderbuffer(gl.RENDERBUFFER, buffer);
+      if (!x && !y) { gl.renderbufferStorage(gl.RENDERBUFFER, gl.RGBA8, w, h); gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.RENDERBUFFER, buffer); }
+      paint(face ? spec(face) : null, [1, 1], w, h, [x, y, Math.min(step, w - x), Math.min(step, h - y)]);
+      gl.finish();
+      if (x + step >= w && y + step >= h) gl.readPixels(0, 0, w, h, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(out.data.buffer));
+      gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+      if (w * h > 3e6) await new Promise(r => setTimeout(r));
+    }
+    if ($("ps1").checked) dither(out.data, w, h);
+    return out;
+  }
+
+  function draw() {
+    dirty = false;
+    const ps1 = $("ps1").checked, wide = view.clientHeight < view.clientWidth, k = ps1 ? 0 : Math.min(1.5, devicePixelRatio || 1);
+    const w = ps1 ? (wide ? 480 : 240) : Math.round(view.clientWidth * k), h = Math.round(w * view.clientHeight / view.clientWidth), sy = wide ? .62 : .75, sx = sy * w / h;
+    if (view.width !== w || view.height !== h) { view.width = board.width = w; view.height = board.height = h; }
+    view.style.imageRendering = ps1 ? "pixelated" : "auto";
+    const [a, b, c, e] = [Math.cos(yaw), Math.sin(yaw), Math.cos(pitch), Math.sin(pitch)];
+    paint({ f: [b * c, e, -a * c], r: [a, 0, b], d: [b * e, -c, -a * e] }, [sx, -sy], w, h);
+    ctx.drawImage(board, 0, 0);
+    if (ps1) { const i = ctx.getImageData(0, 0, w, h); dither(i.data, w, h); ctx.putImageData(i, 0, 0); }
+  }
+  function frame() { if (dirty && sky && !busy) draw(); requestAnimationFrame(frame); }
+
+  const MORE = { panorama: { label: "Panorama", faces: {}, note: "One 2:1 image for Godot's PanoramaSkyMaterial, Unity's Skybox/Panoramic, Blender's World or a sky sphere in Unreal.",
+    help: "Godot 4: WorldEnvironment > Environment > Background: Sky > Sky Material: PanoramaSkyMaterial > Panorama.\nUnity: a material with the shader Skybox/Panoramic. Set Max Size to the width of the image and turn off mip maps.\nBlender: World > Color > Environment Texture.\nUnreal: use the Unreal button of the tool to get an .hdr file." }, ...SETS };
+  const NOTES = { godot: "A 3x2 sheet for the Cubemap importer, and the panorama." };
+  const sizes = () => { const s = MORE[set], pano = set === "panorama" || s.hdr; return $("ps1").checked ? (pano ? [512, 1024, 2048] : [64, 128, 256, 512]) : (pano ? [2048, 4096, 8192] : [512, 1024, 2048]).filter(n => n <= Math.min(most, s.max || most) && (!s.sheet || n * s.sheet[1].cols <= most)); };
+  function show(keep) {
+    const s = MORE[set], list = sizes(), old = +$("size").value, pick = keep && list.includes(old) ? old : list[Math.min(1, list.length - 1)], pano = set === "panorama" || s.hdr;
+    document.querySelectorAll("#sets button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.set === set)));
+    document.querySelectorAll("#colors button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.color === S.color)));
+    $("size").replaceChildren(...list.map(n => new Option(pano ? `${n} x ${n / 2}` : `${n} x ${n}`, n, n === pick, n === pick)));
+    $("type").disabled = !!s.hdr || $("ps1").checked;
+    $("note").textContent = NOTES[set] || s.note.replace(", and the panorama turned to your front", ", and the panorama");
+    for (const k of ["gas", "contrast", "stars", "milky"]) $(k).value = S[k];
+    $("seed").value = S.seed; $("sun").checked = !!S.sun; $("world").value = S.world;
+    if (touched) history.replaceState(null, "", hash());
+    dirty = true;
+  }
+  const hash = () => "#" + KEYS.map(k => `${k}=${encodeURIComponent(S[k])}`).join("&");
+  const change = () => { build(); show(true); touched = true; };
+
+  const A = "red blue silver golden silent lost broken frozen burning hidden quiet distant ancient velvet iron amber hollow drifting sleeping crystal".split(" "), B = "drift harbor crown reef veil gate lantern forge garden orchid comet tide anvil mirror feather compass spire echo ember raven".split(" ");
+  function fresh() {
+    const r = n => Math.floor(Math.random() * n), any = a => a[r(a.length)];
+    Object.assign(S, { seed: `${any(A)}-${any(B)}-${r(1000)}`, color: any(Object.keys(RAMPS).slice(0, 11)), gas: 40 + r(46), contrast: 30 + r(50), stars: 35 + r(40), milky: any([0, 0, 25, 40, 60]), sun: +(Math.random() < .35), world: any([0, 0, 0, 1, 2, 3, 4]) });
+    change();
+  }
+  function read() {
+    const h = new URLSearchParams(location.hash.slice(1));
+    if (!h.get("seed")) return false;
+    for (const k of KEYS) if (h.has(k)) S[k] = k === "seed" ? h.get(k).slice(0, 60) : k === "color" ? (RAMPS[h.get(k)] ? h.get(k) : S.color) : Math.max(0, Math.min({ sun: 1, world: 4 }[k] || 100, Math.round(+h.get(k)) || 0));
+    return true;
+  }
+
+  async function bundle() {
+    const s = MORE[set], n = +$("size").value, ps1 = $("ps1").checked, kind = s.hdr ? "hdr" : ps1 ? "png" : $("type").value, mime = { png: "image/png", jpg: "image/jpeg", webp: "image/webp" }[kind], out = [], jobs = [];
+    const file = S.seed.replace(/[^\w-]+/g, "_") || "space", pre = set === "three" ? "" : `${file}_`;
+    const one = (w, h) => Object.assign(document.createElement("canvas"), { width: w, height: h });
+    if (s.sheet) { const [name, g] = s.sheet; jobs.push([name, async () => { const c = one(g.cols * n, g.rows * n), x = c.getContext("2d"); for (const k in g.cells) x.putImageData(await pixels(s.faces[k], n, n), g.cells[k][0] * n, g.cells[k][1] * n); return c; }]); }
+    else for (const k in s.faces) jobs.push([k, async () => { const c = one(n, n); c.getContext("2d").putImageData(await pixels(s.faces[k], n, n), 0, 0); return c; }]);
+    if (s.pano || set === "panorama") { const w = set === "panorama" ? n : Math.min(4 * n, most); jobs.push(["panorama", async () => { const c = one(w, w / 2); c.getContext("2d").putImageData(await pixels(null, w, w / 2), 0, 0); return c; }]); }
+    if (s.hdr) out.push([`${pre}panorama.hdr`, writeHDR((await pixels(null, n, n / 2)).data, n, n / 2)]);
+    for (const [i, [name, make]] of jobs.entries()) {
+      say(`Drawing image ${i + 1} of ${jobs.length}...`);
+      await new Promise(r => setTimeout(r));
+      const c = await make(), blob = await new Promise(r => c.toBlob(r, mime, .94));
+      if (!blob || blob.type !== mime) throw new Error("The browser ran out of memory. Pick a smaller size.");
+      out.push([`${pre}${name}.${kind}`, new Uint8Array(await blob.arrayBuffer())]);
+      c.width = c.height = 0;
+    }
+    const again = "https://noham677.github.io/psx-tools/space-skybox-generator/" + hash();
+    if (set === "panorama" && out.length === 1) return [out[0][0], out[0][1], 1, mime];
+    out.push(["HOW-TO.txt", new TextEncoder().encode(`${s.label}\n\n${s.help.replace(/\.png/g, "." + kind).replace("\nThe file comes from a normal image, so it has no extra brightness for the sun.", "")}\n\nThis sky is yours: use it in any project, free or paid, with no credit.\nMake it again, or change it: ${again}\n`)]);
+    return [`${file}_${set}.zip`, SkyMaker.zip(out), out.length - 1, "application/zip"];
+  }
+  async function save() {
+    if (busy) return;
+    busy = true; $("get").disabled = true;
+    try {
+      say("Drawing the sky...");
+      const [name, data, n, mime] = await bundle(), a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([data], { type: mime })); a.download = name; a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+      say(`${name} is ready: ${n} image${n > 1 ? "s" : ""}, ${(data.length / 1e6).toFixed(1)} MB.`);
+    } catch (e) { say(e.message); }
+    busy = false; $("get").disabled = false; dirty = true;
+  }
+
+  const button = (text, on, data) => { const b = document.createElement("button"); b.type = "button"; b.textContent = text; b.onclick = on; Object.assign(b.dataset, data); return b; };
+  $("colors").append(...Object.entries(RAMPS).map(([k, [name, c]]) => { const b = button(name, () => { S.color = k; change(); }, { color: k }), i = document.createElement("i"), t = c.split(" "); i.style.background = `linear-gradient(90deg,#${t[2]},#${t[3]},#${t[4]})`; b.prepend(i); return b; }));
+  $("sets").append(...Object.entries(MORE).map(([k, s]) => button(s.label, () => { set = k; show(); }, { set: k })));
+  $("world").append(...WHAT.map((t, i) => new Option(t, i)));
+  for (const k of ["gas", "contrast", "stars", "milky"]) $(k).oninput = e => { S[k] = +e.target.value; change(); };
+  $("sun").onchange = e => { S.sun = +e.target.checked; change(); };
+  $("world").onchange = e => { S.world = +e.target.value; change(); };
+  $("seed").onchange = e => { S.seed = e.target.value.trim().slice(0, 60) || "space"; change(); };
+  $("ps1").onchange = () => show();
+  $("fresh").onclick = fresh;
+  $("get").onclick = save;
+  $("link").onclick = async () => { history.replaceState(null, "", hash()); try { await navigator.clipboard.writeText(location.href); say("Link copied. It opens this exact sky."); } catch { say("Copy the address of this page: it opens this exact sky."); } };
+  view.onpointerdown = e => { held = [e.clientX, e.clientY]; view.setPointerCapture(e.pointerId); };
+  const go = (x, y) => { yaw += x; pitch = Math.max(-1.57, Math.min(1.57, pitch + y)); dirty = true; };
+  view.onpointermove = e => { if (!held) return; const k = 1.2 / view.clientHeight; go((held[0] - e.clientX) * k, (e.clientY - held[1]) * k); held = [e.clientX, e.clientY]; };
+  view.onpointerup = view.onpointercancel = () => { held = null; };
+  view.onkeydown = e => { const d = { ArrowLeft: [-.1, 0], ArrowRight: [.1, 0], ArrowUp: [0, .1], ArrowDown: [0, -.1] }[e.key]; if (d) { e.preventDefault(); go(...d); } };
+  addEventListener("resize", () => { dirty = true; });
+  addEventListener("hashchange", () => { if (read()) { change(); view.scrollIntoView({ block: "center" }); } });
+  board.addEventListener("webglcontextlost", () => say("The graphics card gave up on this one. Reload the page and pick a smaller size."));
+  if (!read()) Object.assign(S, { seed: "silent-harbor-677", color: "violet", gas: 66, contrast: 48, stars: 55, milky: 30, sun: 0, world: 4 });
+  change();
+  window.spacegen = { S, change, draw, bundle, pixels, choose: k => { set = k; show(); }, turn: (a, b) => { yaw = a; pitch = b; dirty = true; } };   // pour les tests
+  requestAnimationFrame(frame);
+})();
+
+</script>
+<div class="text">
+<h2>Start from one of these</h2>
+<p>Click a picture to open that sky in the generator.</p>
+</div>
+<div class="trio smooth">
+<figure><a href="#seed=silent-harbor-677&amp;color=violet&amp;gas=66&amp;contrast=48&amp;stars=55&amp;milky=30&amp;sun=0&amp;world=4"><img src="../img/space-silent-harbor-677.jpg" width="640" height="360" loading="lazy" alt="Purple nebula with a striped planet and wide rings"></a><figcaption>Violet, ringed planet</figcaption></figure>
+<figure><a href="#seed=hidden-garden-5&amp;color=emerald&amp;gas=88&amp;contrast=49&amp;stars=65&amp;milky=0&amp;sun=1&amp;world=3"><img src="../img/space-hidden-garden-5.jpg" width="640" height="360" loading="lazy" alt="Green nebula with a small white sun and a blue planet with clouds"></a><figcaption>Emerald, sun, ocean planet</figcaption></figure>
+<figure><a href="#seed=quiet-spire-12&amp;color=ice&amp;gas=74&amp;contrast=47&amp;stars=55&amp;milky=60&amp;sun=1&amp;world=4"><img src="../img/space-quiet-spire-12.jpg" width="640" height="360" loading="lazy" alt="Pale blue nebula with a sun and a violet ringed planet"></a><figcaption>Ice, sun, ringed planet</figcaption></figure>
+<figure><a href="#seed=velvet-comet-12&amp;color=nebula&amp;gas=88&amp;contrast=69&amp;stars=65&amp;milky=30&amp;sun=0&amp;world=3"><img src="../img/space-velvet-comet-12.jpg" width="640" height="360" loading="lazy" alt="Purple and pink nebula with a planet like Earth"></a><figcaption>Blue and pink, ocean planet</figcaption></figure>
+<figure><a href="#seed=distant-anvil-14&amp;color=ember&amp;gas=88&amp;contrast=54&amp;stars=65&amp;milky=0&amp;sun=0&amp;world=2"><img src="../img/space-distant-anvil-14.jpg" width="640" height="360" loading="lazy" alt="Orange clouds of gas behind a cream coloured gas giant"></a><figcaption>Ember, gas giant</figcaption></figure>
+<figure><a href="#seed=drifting-lantern-40&amp;color=teal&amp;gas=95&amp;contrast=60&amp;stars=45&amp;milky=30&amp;sun=0&amp;world=0"><img src="../img/space-drifting-lantern-40.jpg" width="640" height="360" loading="lazy" alt="Teal and gold nebula with bright stars"></a><figcaption>Teal, no planet</figcaption></figure>
+<figure><a href="#seed=b-1&amp;color=rose&amp;gas=80&amp;contrast=50&amp;stars=55&amp;milky=0&amp;sun=0&amp;world=4"><img src="../img/space-b-1.jpg" width="640" height="360" loading="lazy" alt="Copper red nebula with a sand coloured ringed planet"></a><figcaption>Rose, ringed planet</figcaption></figure>
+<figure><a href="#seed=c-9&amp;color=azure&amp;gas=70&amp;contrast=60&amp;stars=60&amp;milky=50&amp;sun=1&amp;world=4"><img src="../img/space-c-9.jpg" width="640" height="360" loading="lazy" alt="Blue nebula with a sun and a dark teal ringed planet"></a><figcaption>Azure, sun, ringed planet</figcaption></figure>
+<figure><a href="#seed=amber-crown-8&amp;color=gold&amp;gas=81&amp;contrast=73&amp;stars=60&amp;milky=60&amp;sun=0&amp;world=2"><img src="../img/space-amber-crown-8.jpg" width="640" height="360" loading="lazy" alt="Golden clouds behind a blue striped planet"></a><figcaption>Gold, gas giant</figcaption></figure>
+</div>
+<div class="text">
+<h2>Put the sky in your game</h2>
+<p>Pick your engine under the sliders. The names and the turns of the six images are already the ones it expects, and the zip has the steps in <code>HOW-TO.txt</code>.</p>
+</div>
+<div class="table"><table>
+<tr><th>Engine</th><th>What you get</th><th>Where it goes</th></tr>
+<tr><td>Unity</td><td>Front, Back, Left, Right, Up, Down</td><td>A material with the shader <code>Skybox/6 Sided</code>, then Lighting &gt; Environment &gt; Skybox Material</td></tr>
+<tr><td>Godot 4</td><td>A 3x2 sheet and a panorama</td><td>The panorama goes in a PanoramaSkyMaterial. The sheet is for sky shaders</td></tr>
+<tr><td>Roblox</td><td>SkyboxFt, Bk, Lf, Rt, Up, Dn</td><td>The Sky object in Lighting. Turn off CelestialBodiesShown</td></tr>
+<tr><td>Unreal</td><td>One .hdr panorama</td><td>Drag it into the Content Browser: it becomes a Texture Cube</td></tr>
+<tr><td>three.js, Babylon.js</td><td>px, nx, py, ny, pz, nz</td><td><code>CubeTextureLoader</code>, in that order</td></tr>
+<tr><td>Blender</td><td>One panorama</td><td>World &gt; Color &gt; Environment Texture</td></tr>
+</table></div>
+<div class="text">
+<h2>Questions</h2>
+<h3>Can I use the skies in a commercial game?</h3>
+<p>Yes, in anything you like, with no credit. If you'd like to help, tell someone else about this page.</p>
+<h3>Is this an AI image generator?</h3>
+<p>No. The nebulas, the planets and the stars are drawn by formulas (layers of noise) on your own graphics card. No picture is sent anywhere. The same name and the same settings always give the same sky, so a link is enough to share one or to come back to it.</p>
+<h3>Is there a seam, or a pinch at the top?</h3>
+<p>No. Every pixel is computed from the direction you look in, so the left and right edges of the panorama match and the poles are clean. The six faces are drawn one by one, not cut from the panorama, so the stars stay sharp in the corners.</p>
+<h3>Which size should I take?</h3>
+<p>4096 x 2048, or faces of 1024, suit most games. Take 8192, or faces of 2048, for a PC game where the player stares at the sky. Roblox stops at 1024 per image.</p>
+<h3>What does "PS1 look" do?</h3>
+<p>It draws the sky small, cuts it to 15-bit colour and adds the 4 x 4 dither of the PlayStation. Use nearest (point) filtering in your engine to keep the pixels hard. The guides for <a href="../unity-ps1-skybox/">Unity</a> and <a href="../godot-ps1-skybox/">Godot</a> show how to make the rest of the game match.</p>
+<h3>The page is slow or stays black</h3>
+<p>It needs WebGL 2, so a browser from the last few years with hardware acceleration turned on. On an old laptop, download 4096 instead of 8192.</p>
+<h2>Black holes, galaxies, twin suns</h2>
+<p>Some things are too heavy to draw live. I rendered 24 of those skies in advance: <a href="https://noham677.itch.io/space-skyboxes-hd">Space Skyboxes HD</a> in 4K, and <a href="https://noham677.itch.io/psx-space-skyboxes">PSX Space Skyboxes</a> in PS1 style. <a href="https://noham677.itch.io/space-skyboxes-free">Three of them are free</a>, and you can <a href="../sky-viewer/">look around the others</a> in your browser.</p>
+<p>Need a sky with a ground under it? Here are 23 free ones, set up for <a href="../free-unity-skyboxes/">Unity</a> and for <a href="../free-godot-skyboxes/">Godot 4</a>. Got a panorama from somewhere else? The <a href="../panorama-to-cubemap/">cubemap converter</a> cuts it into six faces.</p>
+</div>
+
+</main>
+<footer><div class="wrap">
+<p>Made by Noham677: <a href="https://noham677.itch.io">asset packs on itch.io</a>, <a href="https://noham677.gumroad.com">Gumroad</a>, <a href="https://bsky.app/profile/noham677.bsky.social">Bluesky</a>.</p>
+<p>No cookies and no trackers on these pages. The tools, the assets and the code were written with the help of an AI; no AI image, sound or 3D generator was used.</p>
+</div></footer>
+<script>
+document.querySelectorAll(".copy").forEach(b => b.onclick = async () => {
+  await navigator.clipboard.writeText(b.parentNode.nextElementSibling.textContent);
+  b.textContent = "Copied"; setTimeout(() => b.textContent = "Copy", 1500);
+});
+</script>
+</body>
+</html>
