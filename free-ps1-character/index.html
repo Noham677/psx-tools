@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Free animated PS1-style character (GLB, FBX, Godot project)</title>
+<meta name="description" content="A free low poly PSX character, rigged in a T-pose, with 8 animations and a flashlight: idle, walk, run, interact, hit, death. For Godot, Unity and Blender.">
+<link rel="canonical" href="https://noham677.github.io/psx-tools/free-ps1-character/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Free animated PS1-style character (GLB, FBX, Godot project)">
+<meta property="og:description" content="A free low poly PSX character, rigged in a T-pose, with 8 animations and a flashlight: idle, walk, run, interact, hit, death. For Godot, Unity and Blender.">
+<meta property="og:url" content="https://noham677.github.io/psx-tools/free-ps1-character/">
+<meta property="og:image" content="https://noham677.github.io/psx-tools/img/og-character.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#14152a">
+<link rel="icon" href="../img/icon.png">
+<link rel="stylesheet" href="../style.css">
+
+</head>
+<body>
+<nav><div class="wrap">
+<a href="../">PSX Skybox Maker</a>
+<a href="../panorama-to-cubemap/">Cubemap converter</a>
+<a href="../sky-generator/">Sky generator</a>
+<a href="../space-skybox-generator/">Space generator</a>
+<a href="../sky-viewer/">Sky viewer</a>
+<a href="../texture-maker/">Texture maker</a>
+<a href="../model-maker/">Model maker</a>
+<a href="../ps1-filter/">PS1 filter</a>
+<a href="../ps1-look/">PS1 look</a>
+<a href="../godot-ps1-skybox/">Godot</a>
+<a href="../unity-ps1-skybox/">Unity</a>
+<a href="../blender-ps1-look/">Blender</a>
+<a href="../free-psx-assets/">Free assets</a>
+<a href="../free-psx-skyboxes/">Free skyboxes</a>
+</div></nav>
+<main class="wrap">
+<h1>A free animated PS1-style character</h1>
+<p class="lead text">Eli has a school bag, red sneakers and a flashlight. 982 triangles, 18 bones, 8 clips, and a small Godot project where you already walk around with him.</p>
+<div class="quad">
+<figure><img src="../img/prop-eli_idle.webp" width="256" height="192" alt="idle, 3.2 s, loop, PS1-style 3D model"><figcaption>idle, 3.2 s, loop</figcaption></figure>
+<figure><img src="../img/prop-eli_walk.webp" width="256" height="192" alt="walk, 1.1 s, loop, PS1-style 3D model"><figcaption>walk, 1.1 s, loop</figcaption></figure>
+<figure><img src="../img/prop-eli_run.webp" width="256" height="192" alt="run, 0.7 s, loop, PS1-style 3D model"><figcaption>run, 0.7 s, loop</figcaption></figure>
+<figure><img src="../img/prop-eli_light_idle.webp" width="256" height="192" alt="light_idle, 3.2 s, loop, PS1-style 3D model"><figcaption>light_idle, 3.2 s, loop</figcaption></figure>
+<figure><img src="../img/prop-eli_light_walk.webp" width="256" height="192" alt="light_walk, 1.1 s, loop, PS1-style 3D model"><figcaption>light_walk, 1.1 s, loop</figcaption></figure>
+<figure><img src="../img/prop-eli_interact.webp" width="256" height="192" alt="interact, 1 s, PS1-style 3D model"><figcaption>interact, 1 s</figcaption></figure>
+<figure><img src="../img/prop-eli_hit.webp" width="256" height="192" alt="hit, 0.5 s, PS1-style 3D model"><figcaption>hit, 0.5 s</figcaption></figure>
+<figure><img src="../img/prop-eli_death.webp" width="256" height="192" alt="death, 1.9 s, PS1-style 3D model"><figcaption>death, 1.9 s</figcaption></figure>
+</div>
+<div class="text">
+<p><a class="cta" href="../files/psx-horror-characters-free.zip" download>Download Eli (zip, 1.9 MB)</a></p>
+<p>No account and no e-mail. The room in the pictures isn't in the download, it comes from my <a href="https://noham677.gumroad.com/l/psx-school-kit">school kit</a>.</p>
+<h2>Import it</h2>
+<ul>
+<li><strong>Godot 4:</strong> open the folder <code>godot-demo</code> as a project and press F5, then P to walk around. For your own game, drop <code>eli.glb</code> into it: the clips arrive in an AnimationPlayer and the loops already loop. Set the texture filter of the material to Nearest.</li>
+<li><strong>Unity:</strong> use <code>eli.fbx</code> and <code>humans_atlas.png</code>. Rig type Humanoid works, since the rest pose is a T-pose. Turn Loop Time on for the loops, set the texture to Point with no mipmaps.</li>
+<li><strong>Blender:</strong> import the GLB. Each clip is an action.</li>
+<li><strong>Unreal:</strong> the FBX and the GLB should both work, but I haven't tested them there.</li>
+</ul>
+<h2>Walk without sliding feet</h2>
+<p>The clips stay in place, so your code moves the character. At these speeds the feet stick to the floor:</p>
+<div class="table"><table>
+<tr><th>Clip</th><th>Speed</th></tr>
+<tr><td>walk</td><td>0.95 m/s</td></tr>
+<tr><td>light_walk</td><td>0.83 m/s</td></tr>
+<tr><td>run</td><td>4.25 m/s</td></tr>
+</table></div>
+<p>This is the whole third-person walk, for a CharacterBody3D with <code>eli.glb</code> as its child, named Eli. The camera can be anywhere, so it also works with fixed cameras:</p>
+<div class="file"><span>eli_walk.gd</span><button class="copy" type="button">Copy</button></div>
+<pre tabindex="0"><code class="gdscript">extends CharacterBody3D
+
+const WALK := 0.95
+const RUN := 4.25
+
+@onready var anim: AnimationPlayer = $Eli/AnimationPlayer
+
+
+func _physics_process(delta: float) -&gt; void:
+	var keys := Input.get_vector("ui_left", "ui_right", "ui_up", "ui_down")
+	var camera := get_viewport().get_camera_3d()
+	var way := Vector3(keys.x, 0, keys.y).rotated(Vector3.UP, camera.global_rotation.y)
+	var speed := 0.0
+	if way.length() &gt; 0.1:
+		var running := Input.is_key_pressed(KEY_SHIFT)
+		speed = RUN if running else WALK
+		anim.play("run" if running else "walk", 0.15)
+		rotation.y = rotate_toward(rotation.y, atan2(way.x, way.z), 10.0 * delta)
+	else:
+		anim.play("idle", 0.15)
+	velocity = way.normalized() * speed + Vector3.UP * (velocity.y - 12.0 * delta)
+	move_and_slide()</code></pre>
+<h2>Put the flashlight in his hand</h2>
+<p>Add a BoneAttachment3D under the Skeleton3D, choose the bone <code>hand_r</code>, and put the thing under it. Turning it the right way by hand is slow, so <code>character.gd</code> in the zip does it for you: <code>c.hold(load("res://glb/item_flashlight.glb").instantiate())</code>.</p>
+<h2>Good to know</h2>
+<ul>
+<li>Each part follows one bone, as on the first PlayStation. The joints are hard on purpose.</li>
+<li>No fingers and no face bones. The face is painted.</li>
+<li>The soft shading is stored in the vertex colours. Multiply them with the texture to see it.</li>
+</ul>
+<h2>Licence</h2>
+<p>Free for commercial and personal projects, changed or not, with no credit. The one thing you can't do is sell or share the files themselves as an asset pack. The model, its texture and its clips were made by code, and no AI image, 3D or animation generator was used.</p>
+<h2>Seven more people, eight more clips</h2>
+<p>Eli comes from <a href="https://noham677.gumroad.com/l/psx-horror-characters">PSX Horror Characters</a>, $9.99: a detective, a girl who looks for her sister, a night guard, a doctor, a mechanic, a priest and the old neighbour. They share his skeleton and also sneak, crouch, limp, cower, sit, talk and pick things up. There are 5 things for their hands, a Unity package with prefabs and the Blender file.</p>
+<p>He needs a reason to run: take the <a href="../free-psx-monster/">free monster</a>, the <a href="../free-psx-props/">10 free props</a>, the <a href="../godot-crt-vhs-shader/">CRT and VHS shaders</a> and the <a href="../godot-fixed-cameras/">fixed cameras for Godot</a>.</p>
+</div>
+
+</main>
+<footer><div class="wrap">
+<p>Made by Noham677: <a href="https://noham677.itch.io">asset packs on itch.io</a>, <a href="https://noham677.gumroad.com">Gumroad</a>, <a href="https://bsky.app/profile/noham677.bsky.social">Bluesky</a>.</p>
+<p>No cookies and no trackers on these pages. The tools, the assets and the code were written with the help of an AI; no AI image, sound or 3D generator was used.</p>
+</div></footer>
+<script>
+document.querySelectorAll(".copy").forEach(b => b.onclick = async () => {
+  await navigator.clipboard.writeText(b.parentNode.nextElementSibling.textContent);
+  b.textContent = "Copied"; setTimeout(() => b.textContent = "Copy", 1500);
+});
+</script>
+</body>
+</html>
