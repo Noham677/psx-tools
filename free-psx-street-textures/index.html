@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Free PSX street textures, and an endless street for Godot 4</title>
+<meta name="description" content="8 free PS1-style city textures: brick building with lit windows, shop, shutter, door, road, crossing, pavement. With a Godot 4 street that never ends, playable here.">
+<link rel="canonical" href="https://noham677.github.io/psx-tools/free-psx-street-textures/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Free PSX street textures, and an endless street for Godot 4">
+<meta property="og:description" content="8 free PS1-style city textures: brick building with lit windows, shop, shutter, door, road, crossing, pavement. With a Godot 4 street that never ends, playable here.">
+<meta property="og:url" content="https://noham677.github.io/psx-tools/free-psx-street-textures/">
+<meta property="og:image" content="https://noham677.github.io/psx-tools/img/og-street.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#14152a">
+<link rel="icon" href="../img/icon.png">
+<link rel="stylesheet" href="../style.css">
+
+</head>
+<body>
+<nav><div class="wrap">
+<a href="../">PSX Skybox Maker</a>
+<a href="../panorama-to-cubemap/">Cubemap converter</a>
+<a href="../sky-generator/">Sky generator</a>
+<a href="../space-skybox-generator/">Space generator</a>
+<a href="../sky-viewer/">Sky viewer</a>
+<a href="../texture-maker/">Texture maker</a>
+<a href="../model-maker/">Model maker</a>
+<a href="../ps1-character-maker/">Character maker</a>
+<a href="../ps1-filter/">PS1 filter</a>
+<a href="../ps1-look/">PS1 look</a>
+<a href="../godot-ps1-skybox/">Godot</a>
+<a href="../unity-ps1-skybox/">Unity</a>
+<a href="../blender-ps1-look/">Blender</a>
+<a href="../free-psx-assets/">Free assets</a>
+<a href="../free-psx-skyboxes/">Free skyboxes</a>
+</div></nav>
+<main class="wrap">
+<h1>Free PSX street textures, and a street that never ends</h1>
+<p class="lead text">Two brick fronts, a pharmacy, a shutter, a door, a road, a crossing and a pavement: a whole street at night fits in 8 small pictures. The Godot project in the zip puts them together and keeps building while you walk.</p>
+<div class="game" id="game" style="background-image:url(../img/street-play.jpg)"><button type="button" class="btn" id="play">Walk in it here</button><a class="btn" href="../play/street/">Open it in a full window</a></div>
+<p>Click the picture, then W A S D or the arrows, and the mouse. On a phone, the left half walks and the right half looks around. About 5 MB to load, once. No sound.</p>
+<script>
+document.getElementById("play").onclick = () => {
+  const f = document.createElement("iframe");
+  f.src = "../play/street/"; f.title = "Endless street demo"; f.allow = "fullscreen; autoplay";
+  document.getElementById("game").replaceChildren(f); f.focus();
+};
+</script>
+<div class="text">
+<p><a class="cta" href="../files/psx-street-free.zip" download>Download the textures and the project (zip, 1.1 MB)</a></p>
+<p>No account and no e-mail. Free for commercial games.</p>
+</div>
+<div class="quad">
+<figure><img src="../img/tex-street_facade_brick_lit.png" width="256" height="256" alt="Front, lights on, PS1-style texture"><figcaption>Front, lights on</figcaption></figure>
+<figure><img src="../img/tex-street_facade_brick.png" width="256" height="256" alt="Front, lights off, PS1-style texture"><figcaption>Front, lights off</figcaption></figure>
+<figure><img src="../img/tex-street_shop_dark.png" width="256" height="256" alt="Shop, PS1-style texture"><figcaption>Shop</figcaption></figure>
+<figure><img src="../img/tex-street_shutter_graffiti.png" width="256" height="256" alt="Shutter, PS1-style texture"><figcaption>Shutter</figcaption></figure>
+<figure><img src="../img/tex-street_building_door.png" width="256" height="256" alt="Door, PS1-style texture"><figcaption>Door</figcaption></figure>
+<figure><img src="../img/tex-street_road_line.png" width="256" height="256" alt="Road, PS1-style texture"><figcaption>Road</figcaption></figure>
+<figure><img src="../img/tex-street_road_crosswalk.png" width="256" height="256" alt="Crossing, PS1-style texture"><figcaption>Crossing</figcaption></figure>
+<figure><img src="../img/tex-street_sidewalk_curb.png" width="256" height="256" alt="Pavement and kerb, PS1-style texture"><figcaption>Pavement and kerb</figcaption></figure>
+</div>
+<div class="text">
+<h2>What's in the zip</h2>
+<div class="table"><table>
+<tr><th>Folder</th><th>What it is</th></tr>
+<tr><td><code>textures</code></td><td>The 8 textures above</td></tr>
+<tr><td><code>glow</code></td><td>Only the lit windows and the bulb over the door, on black</td></tr>
+<tr><td><code>decals</code></td><td>A sprayed eye, transparent background</td></tr>
+<tr><td><code>godot</code></td><td>The endless street, one script of 150 lines</td></tr>
+</table></div>
+<p>The pictures come in three sizes: <code>128_psx</code> and <code>64_psx</code> with 16 colours, like most textures on the PS1, and <code>256</code> in full colour.</p>
+<h2>Build a street in any engine</h2>
+<p>You only need flat rectangles. These sizes keep the pixels about as big on the walls as on the ground:</p>
+<div class="table"><table>
+<tr><th>Piece</th><th>One tile</th><th>How to repeat it</th></tr>
+<tr><td>Shop, shutter, door</td><td>4 x 4 m</td><td>One tile high, side by side</td></tr>
+<tr><td>Brick front</td><td>4 m wide, 5.6 m high</td><td>Two floors per tile, stack 1 to 4</td></tr>
+<tr><td>Pavement</td><td>2.5 m wide</td><td>Along the street, kerb towards the road</td></tr>
+<tr><td>Road</td><td>3.5 x 3.5 m</td><td>Two side by side, moved by half a tile, so the line is in the middle</td></tr>
+<tr><td>Crossing</td><td>3.5 x 3.5 m</td><td>Two side by side, 1 cm above the road</td></tr>
+</table></div>
+<ul>
+<li><strong>Change the height from one building to the next.</strong> A flat skyline looks like a corridor. When a building is taller than its neighbour, close its side with the front that has no light.</li>
+<li><strong>One street lamp every 8 m, left then right.</strong> Orange light, 10 m of range. The dark between two lamps does the scary part.</li>
+<li><strong>Give the fog and the sky the same colour.</strong> The far end of the street melts away, and nobody sees the buildings appear.</li>
+<li><strong>Set the filter to nearest</strong> (Point in Unity) and turn off mipmaps and compression, or the pixels smear.</li>
+</ul>
+<h2>Keep the windows lit</h2>
+<p>A texture gets darker with the street, windows included. The files in <code>glow</code> fix that: in Godot, open Emission in the StandardMaterial3D and drop the file with the same name on Texture. In Unity, tick Emission, put the file in its slot and set the colour to white. In Unreal, plug it into Emissive Color.</p>
+<h2>How the street never ends</h2>
+<p>Every block has a number: block 12 is 96 m from the start. The script keeps the ones around the camera and deletes the others. The number also feeds the random generator, so when you walk back, the same pharmacy is still at the same place, and there is nothing to save.</p>
+<p>This short version works with your own building scenes:</p>
+<div class="file"><span>endless_street.gd</span><button class="copy" type="button">Copy</button></div>
+<pre tabindex="0"><code class="gdscript">extends Node3D
+## Any endless street: fill "buildings" with your own scenes, 8 m wide, front towards +X.
+
+const BLOCK := 8.0                          # length of one building
+const WALL := 6.0                           # from the middle of the road to the fronts
+@export var buildings: Array[PackedScene]
+var blocks := {}                            # number of the block -&gt; its node
+
+
+func _process(_delta: float) -&gt; void:
+	var here := floori(-get_viewport().get_camera_3d().global_position.z / BLOCK)
+	for i in range(here - 3, here + 12):
+		if not blocks.has(i):
+			blocks[i] = make_block(i)
+			add_child(blocks[i])
+	for i: int in blocks.keys():
+		if i &lt; here - 4 or i &gt; here + 12:
+			blocks[i].queue_free()
+			blocks.erase(i)
+
+
+func make_block(i: int) -&gt; Node3D:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash([7, i])                 # same number, same block: 7 is the seed of the street
+	var block := Node3D.new()
+	block.position.z = -i * BLOCK
+	for side: float in [-1.0, 1.0]:
+		var house: Node3D = buildings[rng.randi() % buildings.size()].instantiate()
+		house.position = Vector3(side * WALL, 0, -BLOCK / 2)
+		house.rotation.y = 0.0 if side &lt; 0 else PI
+		block.add_child(house)
+	return block</code></pre>
+<p>A test script walked 1 km in the project: 20 blocks stay in memory, never more. Made and tested in Godot 4.8, on Windows and in a browser.</p>
+<h2>Licence</h2>
+<p>Free for commercial and personal projects (games, films, prototypes), changed or not, with no credit. The one thing you can't do is sell or share the textures themselves as a texture pack. The scripts are yours. The pictures were drawn by code, and no AI image model was used.</p>
+<h2>The rest of the town</h2>
+<p>These come from <a href="https://noham677.gumroad.com/l/psx-street-textures">PSX Street Horror Textures</a> ($3.99): a night store, a clothes shop with mannequins, a neon bar, a cinema, office blocks, burnt and boarded fronts, wet roads, tram rails and the whole subway. 48 textures, 12 glow maps and 10 decals, with ready-made materials for Godot 4 and Unity.</p>
+<p>An empty street needs people: <a href="../free-low-poly-people/">8 free ones</a>, who can also <a href="../godot-npc-wander/">walk around by themselves</a>. Above the roofs, put one of the <a href="../free-psx-skyboxes/">free PSX skies</a>. For the inside, take the <a href="../free-psx-horror-textures/">12 horror textures</a> or the <a href="../godot-backrooms/">endless Backrooms</a>.</p>
+</div>
+
+</main>
+<footer><div class="wrap">
+<p>Made by Noham677: <a href="https://noham677.itch.io">asset packs on itch.io</a>, <a href="https://noham677.gumroad.com">Gumroad</a>, <a href="https://bsky.app/profile/noham677.bsky.social">Bluesky</a>.</p>
+<p>No cookies and no trackers on these pages. The tools, the assets and the code were written with the help of an AI; no AI image, sound or 3D generator was used.</p>
+</div></footer>
+<script>
+document.querySelectorAll(".copy").forEach(b => b.onclick = async () => {
+  await navigator.clipboard.writeText(b.parentNode.nextElementSibling.textContent);
+  b.textContent = "Copied"; setTimeout(() => b.textContent = "Copy", 1500);
+});
+</script>
+</body>
+</html>
