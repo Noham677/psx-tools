@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Free low poly people, rigged and animated (GLB, FBX)</title>
+<meta name="description" content="8 free low poly people in PS1 style, rigged with 8 animations each: idle, walk, stroll, run, talk, wave, look around, arms crossed. GLB and FBX for Godot, Unity and Blender.">
+<link rel="canonical" href="https://noham677.github.io/psx-tools/free-low-poly-people/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Free low poly people, rigged and animated (GLB, FBX)">
+<meta property="og:description" content="8 free low poly people in PS1 style, rigged with 8 animations each: idle, walk, stroll, run, talk, wave, look around, arms crossed. GLB and FBX for Godot, Unity and Blender.">
+<meta property="og:url" content="https://noham677.github.io/psx-tools/free-low-poly-people/">
+<meta property="og:image" content="https://noham677.github.io/psx-tools/img/og-people.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#14152a">
+<link rel="icon" href="../img/icon.png">
+<link rel="stylesheet" href="../style.css">
+
+</head>
+<body>
+<nav><div class="wrap">
+<a href="../">PSX Skybox Maker</a>
+<a href="../panorama-to-cubemap/">Cubemap converter</a>
+<a href="../sky-generator/">Sky generator</a>
+<a href="../space-skybox-generator/">Space generator</a>
+<a href="../sky-viewer/">Sky viewer</a>
+<a href="../texture-maker/">Texture maker</a>
+<a href="../model-maker/">Model maker</a>
+<a href="../ps1-character-maker/">Character maker</a>
+<a href="../ps1-filter/">PS1 filter</a>
+<a href="../ps1-look/">PS1 look</a>
+<a href="../godot-ps1-skybox/">Godot</a>
+<a href="../unity-ps1-skybox/">Unity</a>
+<a href="../blender-ps1-look/">Blender</a>
+<a href="../free-psx-assets/">Free assets</a>
+<a href="../free-psx-skyboxes/">Free skyboxes</a>
+</div></nav>
+<main class="wrap">
+<h1>8 free low poly people, rigged and animated</h1>
+<p class="lead text">A nurse, a builder, a student, a tourist, a grandmother and three more, to fill a street or a waiting room. Each one has around 1,000 triangles, one 256 px texture and 8 clips.</p>
+<div class="quad">
+<figure><img src="../img/prop-npc_hiker.webp" width="240" height="320" alt="Hiker, walk, PS1-style 3D model"><figcaption>Hiker, walk</figcaption></figure>
+<figure><img src="../img/prop-npc_nurse.webp" width="240" height="320" alt="Nurse, talk, PS1-style 3D model"><figcaption>Nurse, talk</figcaption></figure>
+<figure><img src="../img/prop-npc_student_hoodie.webp" width="240" height="320" alt="Student, wave, PS1-style 3D model"><figcaption>Student, wave</figcaption></figure>
+<figure><img src="../img/prop-npc_builder.webp" width="240" height="320" alt="Builder, arms_crossed, PS1-style 3D model"><figcaption>Builder, arms_crossed</figcaption></figure>
+<figure><img src="../img/prop-npc_grandmother.webp" width="240" height="320" alt="Grandmother, stroll, PS1-style 3D model"><figcaption>Grandmother, stroll</figcaption></figure>
+<figure><img src="../img/prop-npc_tourist.webp" width="240" height="320" alt="Tourist, look_around, PS1-style 3D model"><figcaption>Tourist, look_around</figcaption></figure>
+<figure><img src="../img/prop-npc_manager.webp" width="240" height="320" alt="Manager, idle, PS1-style 3D model"><figcaption>Manager, idle</figcaption></figure>
+<figure><img src="../img/prop-npc_security_guard.webp" width="240" height="320" alt="Security guard, run, PS1-style 3D model"><figcaption>Security guard, run</figcaption></figure>
+</div>
+<div class="text">
+<p><a class="cta" href="../files/free-low-poly-people.zip" download>Download the 8 people (zip, 4.2 MB)</a></p>
+<p>No account and no e-mail. In the zip: a GLB and an FBX per person, and the textures as PNG. Every person has every clip, not only the one in the picture.</p>
+<h2>Want them to walk around by themselves?</h2>
+<p>Take one of these instead. The same 8 people come with a script that makes them walk, stop, look around and talk to the player:</p>
+</div>
+<figure><a href="../godot-npc-wander/"><img src="../img/card-godot-npc-wander.jpg" width="480" height="252" loading="lazy" alt=""></a><figcaption><a href="../godot-npc-wander/">Godot 4 project</a><br>NavigationServer, one script</figcaption></figure>
+<figure><a href="../unity-npc-wander/"><img src="../img/card-unity-npc-wander.jpg" width="480" height="252" loading="lazy" alt=""></a><figcaption><a href="../unity-npc-wander/">Unity package</a><br>NavMesh, one script. Built-in and URP</figcaption></figure>
+<div class="text">
+<h2>Import them</h2>
+<ul>
+<li><strong>Godot 4:</strong> drop a GLB into your project. The clips arrive in an AnimationPlayer and the ones that end in <code>_loop</code> already loop. Set the texture filter of the material to Nearest.</li>
+<li><strong>Unity:</strong> use the FBX. In the Rig tab, Animation Type Humanoid gives a valid avatar for all eight, so other Humanoid clips play on them too. Tick Loop Time on the loops, and set the textures to Point with no mipmaps.</li>
+<li><strong>Blender:</strong> import the GLB. Each clip is an action.</li>
+<li><strong>Unreal:</strong> the FBX and the GLB should both work, but I haven't tested them there.</li>
+</ul>
+<h2>The people</h2>
+<div class="table"><table>
+<tr><th>Person</th><th>Triangles</th></tr>
+<tr><td>Builder</td><td>938</td></tr>
+<tr><td>Nurse</td><td>984</td></tr>
+<tr><td>Manager</td><td>996</td></tr>
+<tr><td>Security guard</td><td>1,012</td></tr>
+<tr><td>Student</td><td>1,030</td></tr>
+<tr><td>Hiker</td><td>1,052</td></tr>
+<tr><td>Tourist</td><td>1,164</td></tr>
+<tr><td>Grandmother</td><td>1,200</td></tr>
+</table></div>
+<p>One mesh and one material each. They share the same 18 bones (the grandmother has one more, for her skirt) and the same clips, so one animation controller is enough for the whole crowd.</p>
+<h2>Walk without sliding feet</h2>
+<p>The clips stay in place, so your code moves the person. At these speeds the feet stick to the floor, for someone of 1.79 m. For a shorter person, go slower in proportion.</p>
+<div class="table"><table>
+<tr><th>Clip</th><th>Length</th><th>Speed</th></tr>
+<tr><td>stroll</td><td>1.4 s</td><td>0.56 m/s</td></tr>
+<tr><td>walk</td><td>1.1 s</td><td>0.95 m/s</td></tr>
+<tr><td>run</td><td>0.7 s</td><td>4.25 m/s</td></tr>
+</table></div>
+<p>The five others are idle (3.2 s), look_around (4.8 s), arms_crossed (3.6 s), talk (3.6 s) and wave (1.7 s). All of them loop except wave.</p>
+<h2>Good to know</h2>
+<ul>
+<li>Each part follows one bone, as on the first PlayStation. The joints are hard on purpose.</li>
+<li>No fingers and no face bones. The face is painted.</li>
+<li>The soft shading is stored in the vertex colours. Multiply them with the texture to see it.</li>
+</ul>
+<h2>Licence</h2>
+<p>Free for commercial and personal projects, changed or not, with no credit. The one thing you can't do is sell or share the files themselves as an asset pack. The models, their textures and their clips were made by code, and no AI image, 3D or animation generator was used.</p>
+<h2>You need someone else?</h2>
+<p>The <a href="../ps1-character-maker/">PS1 character maker</a> is free too: choose a face, hair, clothes and colours in your browser and download a GLB with the same skeleton. There is also <a href="../free-ps1-character/">Eli</a>, a student with a flashlight, and a <a href="../free-psx-monster/">monster</a> to chase them all.</p>
+<p>These eight come from <a href="https://noham677.gumroad.com/l/psx-townsfolk">PSX Townsfolk</a>, $9.99: 48 people and 26 clips. They also sit, text, lean on a wall, sweep, carry a box or sleep. The pack has a Unity package with 48 prefabs and the Blender file.</p>
+</div>
+
+</main>
+<footer><div class="wrap">
+<p>Made by Noham677: <a href="https://noham677.itch.io">asset packs on itch.io</a>, <a href="https://noham677.gumroad.com">Gumroad</a>, <a href="https://bsky.app/profile/noham677.bsky.social">Bluesky</a>.</p>
+<p>No cookies and no trackers on these pages. The tools, the assets and the code were written with the help of an AI; no AI image, sound or 3D generator was used.</p>
+</div></footer>
+<script>
+document.querySelectorAll(".copy").forEach(b => b.onclick = async () => {
+  await navigator.clipboard.writeText(b.parentNode.nextElementSibling.textContent);
+  b.textContent = "Copied"; setTimeout(() => b.textContent = "Copy", 1500);
+});
+</script>
+</body>
+</html>
