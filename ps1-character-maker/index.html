@@ -1,0 +1,555 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PS1 character creator: free low poly characters, rigged and animated</title>
+<meta name="description" content="Make a PS1-style character in your browser: hair, clothes, colours, size. Download it rigged with 6 animations (GLB) for Godot, Blender, Unity. Free.">
+<link rel="canonical" href="https://noham677.github.io/psx-tools/ps1-character-maker/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="PS1 character creator: free low poly characters, rigged and animated">
+<meta property="og:description" content="Make a PS1-style character in your browser: hair, clothes, colours, size. Download it rigged with 6 animations (GLB) for Godot, Blender, Unity. Free.">
+<meta property="og:url" content="https://noham677.github.io/psx-tools/ps1-character-maker/">
+<meta property="og:image" content="https://noham677.github.io/psx-tools/img/og-charmaker.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#14152a">
+<link rel="icon" href="../img/icon.png">
+<link rel="stylesheet" href="../style.css">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "PS1 character maker", "url": "https://noham677.github.io/psx-tools/ps1-character-maker/", "applicationCategory": "DeveloperApplication", "operatingSystem": "Any", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}}</script>
+</head>
+<body>
+<nav><div class="wrap">
+<a href="../">PSX Skybox Maker</a>
+<a href="../panorama-to-cubemap/">Cubemap converter</a>
+<a href="../sky-generator/">Sky generator</a>
+<a href="../space-skybox-generator/">Space generator</a>
+<a href="../sky-viewer/">Sky viewer</a>
+<a href="../texture-maker/">Texture maker</a>
+<a href="../model-maker/">Model maker</a>
+<a href="../ps1-character-maker/" aria-current=page>Character maker</a>
+<a href="../ps1-filter/">PS1 filter</a>
+<a href="../ps1-look/">PS1 look</a>
+<a href="../godot-ps1-skybox/">Godot</a>
+<a href="../unity-ps1-skybox/">Unity</a>
+<a href="../blender-ps1-look/">Blender</a>
+<a href="../free-psx-assets/">Free assets</a>
+<a href="../free-psx-skyboxes/">Free skyboxes</a>
+</div></nav>
+<main class="wrap">
+<h1>PS1 character maker</h1>
+<p class="lead text">Press the button until you like someone, change what you want, and download them ready to walk. It's free, there's no account, and the characters you make are yours.</p>
+<div class="maker">
+<div class="mk-stage">
+<canvas id="who" tabindex="0" aria-label="3D preview of your character. Drag, or use the left and right arrow keys, to turn it."></canvas>
+<div class="sky-packs" id="clips" role="group" aria-label="Animation"></div>
+<div class="sky-bar">
+<label class="cube-check"><input type="checkbox" id="spin" checked> Turn</label>
+<label class="cube-check"><input type="checkbox" id="ps1" checked> PS1 look</label>
+</div>
+</div>
+<div class="mk-options">
+<div class="sky-bar">
+<button type="button" class="btn" id="fresh" disabled>Random person</button>
+<button type="button" class="btn plain" id="link" disabled>Copy the link</button>
+</div>
+<div id="rows"></div>
+<div class="sliders" id="sizes"></div>
+</div>
+</div>
+<p id="facts" class="cube-note"></p>
+<div class="sky-bar">
+<label class="cube-check">Name <input type="text" id="name" maxlength="40" spellcheck="false" autocomplete="off" value="Character"></label>
+<button type="button" class="btn" id="glb" disabled>Download the character (GLB)</button>
+<button type="button" class="btn plain" id="png" disabled>Texture (PNG)</button>
+<button type="button" class="btn plain" id="ten" disabled>10 random people (zip)</button>
+</div>
+<p class="cube-say" id="say" role="status"></p>
+<script>
+// PS1 character maker: puts the pieces of charmaker.bin.gz together, dyes the textures and writes a rigged, animated GLB.
+// Pure functions first (tools/charmaker/test.mjs runs them in node), the page itself is at the end.
+const CM = (() => {
+  const TILE = 64, HEAD = [0, 1.545, 0], SKULL = [0, 1.655, 0.016];
+  const LIST = {
+    face: { ray: 'Stubble', maya: 'Calm', guard: 'Stern', doctor: 'Neat', mech: 'Tired', priest: 'Old', student: 'Young', gran: 'Grandmother', girl: 'Make-up', tough: 'Scar', teen: 'Teen', dead: 'Dead' },
+    hair: { bald: 'Bald', short: 'Short', messy: 'Messy', buzz: 'Buzz cut', thin: 'Going bald', ponytail: 'Ponytail', bun: 'Bun', long: 'Long', bob: 'Bob', pigtails: 'Pigtails', spiky: 'Spiky', mohawk: 'Mohawk', afro: 'Afro' },
+    hat: { none: 'No hat', cap: 'Baseball cap', beanie: 'Beanie', police: 'Police cap', hardhat: 'Hard hat', bag: 'Paper bag' },
+    gear: { none: 'Nothing', glasses: 'Glasses', beard: 'Beard', both: 'Beard and glasses', mask: 'Medical mask' },
+    top: { tee: 'T-shirt', tank: 'Tank top', plaid: 'Plaid shirt', sweater: 'Striped sweater', hoodie: 'Hoodie', jacket: 'Jacket', leather: 'Leather jacket', cardigan: 'Cardigan', overall: 'Overalls', uniform: 'Uniform', suit: 'Suit' },
+    bottom: { jeans: 'Jeans', slacks: 'Trousers', cargo: 'Cargo', track: 'Tracksuit', work: 'Overalls', shorts: 'Shorts', skirt: 'Short skirt', dress: 'Long skirt' },
+    shoes: { sneaker: 'Sneakers', shoe: 'Shoes', workboot: 'Boots', bare: 'Barefoot' },
+    back: { none: 'Nothing', bag: 'Backpack' }
+  };
+  const SKIN = ['f2cdb0', 'e3b08c', 'cf9670', 'b57a52', '8f5b3a', '66402a', '8fa08a'];
+  const HAIR = ['1c1a1c', '3b2a20', '6b472c', 'a5672f', 'd2ab62', '9b3a22', '8d8d8d', 'e4e0d6', '3f7f8f', 'b0558a'];
+  const DYE = ['', '1f2126', '5d6168', 'd9d6cc', '7d2320', 'c0632a', 'c9a23c', '4b6b35', '2f6f6b', '2d4a7c', '5b3d78', 'b0607f', '6b4a30', 'a68b62'];
+  const DEF = { face: 'maya', hair: 'ponytail', hat: 'none', gear: 'none', top: 'jacket', bottom: 'jeans', shoes: 'sneaker', back: 'none', cs: 'e3b08c', ch: '3b2a20', ct: '', cb: '', cf: '', cx: '', build: 40, tall: 174, head: 100 };
+  const FACE = { ray: 'f_ray', maya: 'f_maya', guard: 'f_guard', doctor: 'f_doctor', mech: 'f_mech', priest: 'f_priest', student: 'f_student', gran: 'f_gran', girl: 'f_girl', tough: 'f_tough', teen: 'f_teen', dead: 'f_dead' };
+  const RANGE = { build: [-30, 140], tall: [120, 205], head: [85, 150] };
+  const TALL = 179.2;                                        // height of the model in centimetres
+
+  function parse(buf) {
+    const n = new DataView(buf).getUint32(0, true), D = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 4, n))), o = 4 + n;
+    const get = (T, at, len) => new T(buf, o + at, len);
+    for (const p of D.parts) Object.assign(p, { pos: get(Int16Array, p.pos, p.n * 6), uv: get(Uint16Array, p.uv, p.n * 2), nrm: get(Int8Array, p.nrm, p.n * 4), tile: get(Uint8Array, p.tile, p.n), col: get(Uint8Array, p.col, p.n * 4), joint: get(Uint8Array, p.joint, p.n * 4), weight: get(Uint8Array, p.weight, p.n * 4), index: get(Uint16Array, p.index, p.t * 3) });
+    for (const c of D.clips) Object.assign(c, { time: get(Float32Array, c.time, c.keys), rot: get(Int16Array, c.rot, c.keys * D.joints.length * 4), move: get(Float32Array, c.move, c.keys * 3) });
+    for (const j of D.joints) { const l = Math.hypot(...j.q); j.q = j.q.map(a => a / l); }
+    D.at = Object.fromEntries(D.tiles.map((t, i) => [t, i]));
+    return D;
+  }
+
+  // ---- which pieces, in which colour
+  function pieces(D, s) {
+    const out = [], add = (slot, name, dye, swap) => { const p = D.parts.find(p => p.slot === slot && p.name === name); if (p) out.push({ p, dye, swap }); };
+    const face = FACE[s.face] || 'f_maya', bag = s.hat === 'bag';
+    add('head', 'head', 'skin', { f_ray: face });
+    if (s.hair !== 'bald' && !bag) add('hair', s.hair, 'hair');
+    if (s.hat !== 'none') add('hat', s.hat, 'hat');
+    if (!bag && (s.gear === 'beard' || s.gear === 'both')) add('face', 'beard', 'hair');
+    if (!bag && (s.gear === 'glasses' || s.gear === 'both')) add('face', 'glasses', '');
+    if (!bag && s.gear === 'mask') add('face', 'mask', '');
+    add('top', s.top, 'top');
+    const shoe = s.shoes === 'bare' ? 'skin' : s.shoes, swap = { shoe };
+    if (s.bottom === 'shorts') swap.shin = 'skin';
+    add('bottom', s.bottom, 'bottom', swap);
+    if (s.back === 'bag') add('back', 'bag', '');
+    return out;
+  }
+
+  const role = (tile, dye) => tile === 'skin' || tile === 'hand' || tile.startsWith('f_') ? 'skin' : tile === 'hair' ? 'hair' : ['shoe', 'sneaker', 'workboot'].includes(tile) ? 'shoes' : dye;
+
+  function assemble(D, s) {
+    const list = pieces(D, s), skirt = list.some(l => l.p.slot === 'bottom' && (l.p.name === 'skirt' || l.p.name === 'dress'));
+    const joints = D.joints.map((j, i) => ({ ...j, old: i })).filter(j => skirt || j.name !== 'skirt'), to = {};
+    joints.forEach((j, i) => { to[j.old] = i; });
+    const b = s.build / 100, H = s.tall / TALL, hs = s.head / 100, headJoint = D.joints.findIndex(j => j.name === 'head');
+    const shin = D.joints.map(j => j.name.startsWith('shin'));
+    const n = list.reduce((a, l) => a + l.p.n, 0), t = list.reduce((a, l) => a + l.p.t, 0);
+    const M = { n, tris: t, pos: new Float32Array(n * 3), nrm: new Float32Array(n * 3), uv: new Float32Array(n * 2), col: new Uint8Array(n * 4), joint: new Uint8Array(n * 4), weight: new Uint8Array(n * 4), index: new Uint16Array(t * 3), cells: [], H };
+    const cell = {}, cellOf = new Uint8Array(n), hat = s.hat !== 'none' && s.hat !== 'bag';
+    let v = 0, f = 0;
+    for (const { p, dye, swap } of list) {
+      for (let i = 0; i < p.n; i++) {
+        const o = (v + i) * 3, q = [0, 1, 2].map(c => (p.pos[i * 6 + c] + (p.pos[i * 6 + 3 + c] - p.pos[i * 6 + c]) * b) / 16000), j0 = p.joint[i * 4];
+        if (p.slot === 'hair' && hat && q[1] > SKULL[1] + 0.045) {                      // tucked in under the hat
+          const x = q[0], z = (q[2] - SKULL[2]) / 1.13, r = Math.hypot(x, z), k = r > 0.094 ? 0.094 / r : 1;
+          q[0] = x * k; q[2] = SKULL[2] + z * k * 1.13; q[1] = Math.min(q[1], SKULL[1] + 0.088);
+        }
+        if (j0 === headJoint) for (let c = 0; c < 3; c++) q[c] = HEAD[c] + (q[c] - HEAD[c]) * hs;
+        for (let c = 0; c < 3; c++) { M.pos[o + c] = q[c] * H; M.nrm[o + c] = p.nrm[i * 4 + c] / 127; }
+        const l = Math.hypot(M.nrm[o], M.nrm[o + 1], M.nrm[o + 2]) || 1; for (let c = 0; c < 3; c++) M.nrm[o + c] /= l;
+        for (let c = 0; c < 3; c++) M.col[(v + i) * 4 + c] = p.col[i * 4 + c];
+        M.col[(v + i) * 4 + 3] = 255;
+        for (let c = 0; c < 4; c++) { M.weight[(v + i) * 4 + c] = p.weight[i * 4 + c]; M.joint[(v + i) * 4 + c] = p.weight[i * 4 + c] ? to[p.joint[i * 4 + c]] : 0; }
+        let tile = D.tiles[p.tile[i]];
+        if (swap) tile = shin[j0] && swap.shin && p.weight[i * 4] === 255 ? swap.shin : swap[tile] || tile;
+        const r = role(tile, dye), key = tile + '|' + r;
+        if (!(key in cell)) { cell[key] = M.cells.length; M.cells.push({ tile, role: r }); }
+        cellOf[v + i] = cell[key];
+      }
+      for (let i = 0; i < p.t * 3; i++) M.index[f + i] = p.index[i] + v;
+      v += p.n; f += p.t * 3;
+    }
+    M.wide = 4; M.high = M.cells.length <= 8 ? 2 : M.cells.length <= 16 ? 4 : 8;
+    v = 0;
+    for (const { p } of list) for (let i = 0; i < p.n; i++, v++) {
+      const c = cellOf[v];
+      M.uv[v * 2] = (c % M.wide + p.uv[i * 2] / 512 / TILE) / M.wide;
+      M.uv[v * 2 + 1] = ((c / M.wide | 0) + p.uv[i * 2 + 1] / 512 / TILE) / M.high;
+    }
+    M.joints = joints.map(j => ({ name: j.name, old: j.old, parent: j.parent < 0 ? -1 : to[j.parent], q: j.q, t: j.t.map((a, c) => (a + (j.t2[c] - a) * b) * H) }));
+    M.bind = world(M.joints);
+    M.inv = M.bind.map(invert);
+    return M;
+  }
+
+  // ---- texture
+  const hex = h => [0, 2, 4].map(i => parseInt(h.slice(i, i + 2), 16));
+  const lum = (r, g, b) => 0.3 * r + 0.59 * g + 0.11 * b;
+  const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
+
+  // tiles: RGBA of charmaker.png, colours in the upper half and masks in the lower one (red = cloth or skin, green = skin seen through clothes, blue = eyebrows and beard).
+  function paint(D, tiles, cells, s, wide, high) {
+    const W = wide * TILE, out = new Uint8ClampedArray(W * high * TILE * 4), dye = { skin: s.cs, hair: s.ch, top: s.ct, bottom: s.cb, shoes: s.cf, hat: s.cx };
+    const skin = hex(s.cs), hair = hex(s.ch);
+    cells.forEach((c, i) => {
+      const at = D.at[c.tile], X = at % 8 * TILE, Y = (at / 8 | 0) * TILE, px = (x, y, low) => ((Y + y + (low ? 512 : 0)) * 512 + X + x) * 4;
+      const mean = [0, 0, 0], sum = [0, 0, 0];
+      for (let y = 0; y < TILE; y++) for (let x = 0; x < TILE; x++) {
+        const a = px(x, y), m = px(x, y, true), l = lum(tiles[a], tiles[a + 1], tiles[a + 2]);
+        for (let k = 0; k < 3; k++) { mean[k] += l * tiles[m + k]; sum[k] += tiles[m + k]; }
+      }
+      const main = dye[c.role] ? hex(dye[c.role]) : null, tint = [main, skin, hair];
+      for (let y = 0; y < TILE; y++) for (let x = 0; x < TILE; x++) {
+        const a = px(x, y), m = px(x, y, true), o = (((i / wide | 0) * TILE + y) * W + i % wide * TILE + x) * 4, l = lum(tiles[a], tiles[a + 1], tiles[a + 2]);
+        const c3 = [tiles[a], tiles[a + 1], tiles[a + 2]];
+        for (let k = 0; k < 3; k++) if (tint[k] && tiles[m + k] && sum[k]) {
+          const r = l / (mean[k] / sum[k]), w = tiles[m + k] / 255;
+          for (let ch = 0; ch < 3; ch++) c3[ch] += (Math.min(255, tint[k][ch] * r) - c3[ch]) * w;
+        }
+        const d = (BAYER[(y & 3) * 4 + (x & 3)] + 0.5) / 16 - 0.5;                       // 15-bit colour, as on the console
+        for (let ch = 0; ch < 3; ch++) { const v5 = Math.max(0, Math.min(31, Math.round(c3[ch] / 255 * 31 + d * 0.9))); out[o + ch] = Math.round(v5 * 255 / 31); }
+        out[o + 3] = 255;
+      }
+    });
+    return out;
+  }
+
+  // ---- matrices, column by column
+  function trs(t, q) {
+    const [x, y, z, w] = q;
+    return [1 - 2 * (y * y + z * z), 2 * (x * y + z * w), 2 * (x * z - y * w), 0, 2 * (x * y - z * w), 1 - 2 * (x * x + z * z), 2 * (y * z + x * w), 0, 2 * (x * z + y * w), 2 * (y * z - x * w), 1 - 2 * (x * x + y * y), 0, t[0], t[1], t[2], 1];
+  }
+  function mul(a, b) {
+    const o = new Array(16);
+    for (let c = 0; c < 4; c++) for (let r = 0; r < 4; r++) o[c * 4 + r] = a[r] * b[c * 4] + a[4 + r] * b[c * 4 + 1] + a[8 + r] * b[c * 4 + 2] + a[12 + r] * b[c * 4 + 3];
+    return o;
+  }
+  const invert = m => {                                                                  // rotation and translation only
+    const o = [m[0], m[4], m[8], 0, m[1], m[5], m[9], 0, m[2], m[6], m[10], 0, 0, 0, 0, 1];
+    for (let r = 0; r < 3; r++) o[12 + r] = -(o[r] * m[12] + o[4 + r] * m[13] + o[8 + r] * m[14]);
+    return o;
+  };
+  function world(joints, pose) {
+    const W = [];
+    joints.forEach((j, i) => { const m = pose ? trs(pose[i].t, pose[i].q) : trs(j.t, j.q); W.push(j.parent < 0 ? m : mul(W[j.parent], m)); });
+    return W;
+  }
+  function pose(D, M, clip, time) {
+    let k = 0;
+    while (k + 1 < clip.keys && clip.time[k + 1] <= time + 1e-5) k++;
+    const N = D.joints.length, P = M.joints.map(j => {
+      const o = (k * N + j.old) * 4, q = [0, 1, 2, 3].map(c => clip.rot[o + c] / 32767), l = Math.hypot(...q);
+      return { q: q.map(a => a / l), t: j.name === 'hips' ? [0, 1, 2].map(c => clip.move[k * 3 + c] * M.H) : j.t };
+    });
+    return world(M.joints, P).map((m, i) => mul(m, M.inv[i]));
+  }
+
+  // ---- GLB
+  function glb(D, M, png, name, clips = D.clips) {
+    const chunks = [], views = [], acc = []; let size = 0;
+    const view = (data, target) => {
+      const u = new Uint8Array(data.buffer, data.byteOffset, data.byteLength), pad = (4 - size % 4) % 4;
+      if (pad) { chunks.push(new Uint8Array(pad)); size += pad; }
+      views.push({ buffer: 0, byteOffset: size, byteLength: u.length, ...(target ? { target } : {}) }); chunks.push(u); size += u.length;
+      return views.length - 1;
+    };
+    const put = (data, type, comp, count, more = {}, target) => { acc.push({ bufferView: view(data, target), componentType: comp, count, type, ...more }); return acc.length - 1; };
+    const lo = [9, 9, 9], hi = [-9, -9, -9];
+    for (let i = 0; i < M.n * 3; i++) { lo[i % 3] = Math.min(lo[i % 3], M.pos[i]); hi[i % 3] = Math.max(hi[i % 3], M.pos[i]); }
+    const attributes = {
+      POSITION: put(M.pos, 'VEC3', 5126, M.n, { min: lo, max: hi }, 34962), NORMAL: put(M.nrm, 'VEC3', 5126, M.n, {}, 34962), TEXCOORD_0: put(M.uv, 'VEC2', 5126, M.n, {}, 34962),
+      COLOR_0: put(M.col, 'VEC4', 5121, M.n, { normalized: true }, 34962), JOINTS_0: put(M.joint, 'VEC4', 5121, M.n, {}, 34962), WEIGHTS_0: put(M.weight, 'VEC4', 5121, M.n, { normalized: true }, 34962)
+    };
+    const indices = put(M.index, 'SCALAR', 5123, M.tris * 3, {}, 34963), ibm = put(new Float32Array(M.inv.flat()), 'MAT4', 5126, M.joints.length);
+    const J = 2, nodes = [{ name, children: [J, 1] }, { name: name + '_mesh', mesh: 0, skin: 0 }];
+    M.joints.forEach((j, i) => { const kids = M.joints.map((k, n) => k.parent === i ? n + J : 0).filter(Boolean); nodes.push({ name: j.name, translation: j.t, rotation: j.q, ...(kids.length ? { children: kids } : {}) }); });
+    const animations = clips.map(c => {
+      const samplers = [], channels = [], N = D.joints.length, input = put(new Float32Array(c.time), 'SCALAR', 5126, c.keys, { min: [c.time[0]], max: [c.time[c.keys - 1]] });
+      const first = put(new Float32Array([c.time[0]]), 'SCALAR', 5126, 1, { min: [c.time[0]], max: [c.time[0]] });
+      const track = (node, path, data, w) => {
+        let still = true;
+        for (let i = w; i < data.length && still; i++) still = Math.abs(data[i] - data[i % w]) < 1e-5;
+        samplers.push({ input: still ? first : input, output: put(still ? data.slice(0, w) : data, w === 4 ? 'VEC4' : 'VEC3', 5126, still ? 1 : c.keys), interpolation: 'STEP' });
+        channels.push({ sampler: samplers.length - 1, target: { node, path } });
+      };
+      M.joints.forEach((j, i) => {
+        const q = new Float32Array(c.keys * 4);
+        for (let k = 0; k < c.keys; k++) { const o = (k * N + j.old) * 4, r = [0, 1, 2, 3].map(a => c.rot[o + a] / 32767), l = Math.hypot(...r); r.forEach((a, n) => { q[k * 4 + n] = a / l; }); }
+        track(i + J, 'rotation', q, 4);
+        if (j.name === 'hips') track(i + J, 'translation', Float32Array.from(c.move, a => a * M.H), 3);
+      });
+      return { name: c.name, samplers, channels };
+    });
+    const image = view(png), g = {
+      asset: { version: '2.0', generator: 'PS1 Character Maker, noham677.github.io/psx-tools' }, scene: 0, scenes: [{ name, nodes: [0] }], nodes,
+      meshes: [{ name, primitives: [{ attributes, indices, material: 0 }] }], skins: [{ name, joints: M.joints.map((_, i) => i + J), inverseBindMatrices: ibm, skeleton: J }],
+      materials: [{ name, pbrMetallicRoughness: { baseColorTexture: { index: 0 }, metallicFactor: 0, roughnessFactor: 1 } }],
+      textures: [{ source: 0, sampler: 0 }], images: [{ name: name + '_texture', mimeType: 'image/png', bufferView: image }], samplers: [{ magFilter: 9728, minFilter: 9728, wrapS: 33071, wrapT: 33071 }],
+      ...(animations.length ? { animations } : {}), accessors: acc, bufferViews: views, buffers: [{ byteLength: size + (4 - size % 4) % 4 }]
+    };
+    let js = new TextEncoder().encode(JSON.stringify(g)); const jl = js.length + (4 - js.length % 4) % 4, bl = g.buffers[0].byteLength, out = new Uint8Array(12 + 8 + jl + 8 + bl), dv = new DataView(out.buffer);
+    dv.setUint32(0, 0x46546C67, true); dv.setUint32(4, 2, true); dv.setUint32(8, out.length, true); dv.setUint32(12, jl, true); dv.setUint32(16, 0x4E4F534A, true);
+    out.fill(32, 20, 20 + jl); out.set(js, 20); dv.setUint32(20 + jl, bl, true); dv.setUint32(24 + jl, 0x004E4942, true);
+    let o = 28 + jl; for (const c of chunks) { out.set(c, o); o += c.length; }
+    return out;
+  }
+
+  // ---- random people, and the text after # in the link
+  function random(rnd = Math.random) {
+    const any = a => a[Math.floor(rnd() * a.length)], keys = (k, no = []) => Object.keys(LIST[k]).filter(x => !no.includes(x));
+    const old = rnd() < 0.18, woman = rnd() < 0.5, s = { ...DEF };
+    s.face = any(woman ? ['maya', 'girl', 'student', 'doctor', ...(old ? ['gran', 'gran', 'gran'] : [])] : old ? ['priest', 'priest', 'mech'] : ['ray', 'guard', 'mech', 'student', 'tough', 'teen', 'doctor']);
+    if (rnd() < 0.03) s.face = 'dead';
+    s.hair = any(woman ? ['ponytail', 'bun', 'long', 'bob', 'pigtails', 'messy', 'long', 'bob', 'afro', 'short'] : ['short', 'messy', 'buzz', 'thin', 'bald', 'spiky', 'mohawk', 'afro', 'short', 'buzz', 'long']);
+    s.hat = rnd() < 0.72 ? 'none' : any(keys('hat', ['none', ...(rnd() < 0.8 ? ['bag'] : [])]));
+    s.gear = rnd() < 0.62 ? 'none' : any(woman ? ['glasses', 'glasses', 'mask'] : ['glasses', 'beard', 'both', 'mask', 'beard']);
+    s.top = any(keys('top')); s.bottom = any(woman ? keys('bottom') : keys('bottom', ['skirt', 'dress'])); s.shoes = any(keys('shoes', rnd() < 0.9 ? ['bare'] : []));
+    if (s.top === 'overall') s.bottom = 'work'; else if (s.bottom === 'work') s.bottom = 'jeans';
+    if (s.top === 'suit' && s.bottom !== 'skirt') { s.bottom = 'slacks'; s.shoes = 'shoe'; }
+    s.back = rnd() < 0.2 ? 'bag' : 'none';
+    s.cs = s.face === 'dead' ? SKIN[6] : any(SKIN.slice(0, 6)); s.ch = old ? any(['8d8d8d', 'e4e0d6']) : any(rnd() < 0.9 ? HAIR.slice(0, 6) : HAIR);
+    s.ct = rnd() < 0.3 ? '' : any(DYE.slice(1)); s.cb = rnd() < 0.5 ? '' : any(DYE.slice(1, 3).concat(DYE.slice(4))); s.cf = rnd() < 0.6 ? '' : any(DYE.slice(1)); s.cx = rnd() < 0.4 ? '' : any(DYE.slice(1));
+    if (s.top === 'overall') s.cb = s.ct; if (s.top === 'suit') s.cb = s.ct;
+    s.build = Math.round((rnd() + rnd()) * 60 - 15 + (woman ? -10 : 8)); s.tall = Math.round((woman ? 158 : 168) + (rnd() + rnd()) * 11); s.head = Math.round(97 + rnd() * 9);
+    if (s.face === 'teen') { s.tall -= 10; s.head += 5; }
+    return s;
+  }
+  const COLOR = { cs: SKIN, ch: HAIR, ct: DYE, cb: DYE, cf: DYE, cx: DYE };
+  function write(s) { return Object.keys(DEF).filter(k => s[k] !== DEF[k]).map(k => k + '=' + s[k]).join('&') || 'default'; }
+  function read(text) {
+    const s = { ...DEF };
+    for (const kv of text.replace(/^#/, '').split('&')) {
+      const [k, v = ''] = kv.split('=');
+      if (k in LIST && v in LIST[k]) s[k] = v;
+      else if (k in COLOR && (/^[0-9a-f]{6}$/.test(v) || v === '' && COLOR[k] === DYE)) s[k] = v;
+      else if (k in RANGE && /^-?\d+$/.test(v)) s[k] = Math.max(RANGE[k][0], Math.min(RANGE[k][1], +v));
+    }
+    return s;
+  }
+  return { parse, assemble, paint, pose, glb, random, write, read, LIST, SKIN, HAIR, DYE, DEF, RANGE, COLOR, TILE };
+})();
+if (typeof module !== 'undefined') module.exports = CM;
+// ==== page
+(async () => {
+    const CRC = new Uint32Array(256).map((_, i) => { for (let k = 0; k < 8; k++) i = i & 1 ? 0xEDB88320 ^ (i >>> 1) : i >>> 1; return i; });
+  const crc32 = b => { let c = -1; for (let i = 0; i < b.length; i++) c = CRC[(c ^ b[i]) & 255] ^ (c >>> 8); return (c ^ -1) >>> 0; };
+  const text = s => new TextEncoder().encode(s);
+  function join(parts) { const out = new Uint8Array(parts.reduce((s, p) => s + p.length, 0)); let o = 0; for (const p of parts) { out.set(p, o); o += p.length; } return out; }
+  function zip(files, date = new Date()) {
+    const le = (v, n) => Uint8Array.from({length: n}, (_, i) => Math.floor(v / 256 ** i) & 255);
+    const time = le((date.getHours() << 11) | (date.getMinutes() << 5) | (date.getSeconds() >> 1), 2);
+    const day = le(((Math.max(1980, date.getFullYear()) - 1980) << 9) | ((date.getMonth() + 1) << 5) | date.getDate(), 2);
+    const body = [], dir = []; let at = 0;
+    for (const [name, data] of files) {
+      const nm = text(name), head = join([le(20, 2), le(0x800, 2), le(0, 2), time, day, le(crc32(data), 4), le(data.length, 4), le(data.length, 4), le(nm.length, 2), le(0, 2)]);
+      body.push(text("PK\x03\x04"), head, nm, data);
+      dir.push(text("PK\x01\x02"), le(20, 2), head, le(0, 2), le(0, 2), le(0, 2), le(0, 4), le(at, 4), nm);
+      at += 4 + head.length + nm.length + data.length;
+    }
+    const d = join(dir);
+    return join([...body, d, text("PK\x05\x06"), le(0, 4), le(files.length, 2), le(files.length, 2), le(d.length, 4), le(at, 4), le(0, 2)]);
+  }
+  const $ = id => document.getElementById(id), view = $('who'), say = t => { $('say').textContent = t; };
+  const NAMES = 'Ada Bruno Carla Denis Edith Frank Gina Hugo Irma Jonas Karin Leon Mona Nils Olga Pete Rosa Sam Tess Ulf Vera Walt Yara Zack Agnes Boris Celia Doug Elsa Felix Greta Hank Iris Jack Kim Lou Mira Ned Opal Paul'.split(' ');
+  const ROWS = [['face', 'Face', 'cs'], ['hair', 'Hair', 'ch'], ['hat', 'Hat', 'cx'], ['gear', 'On the face'], ['top', 'Top', 'ct'], ['bottom', 'Bottom', 'cb'], ['shoes', 'Shoes', 'cf'], ['back', 'On the back']];
+  const DYES = { cs: 'Skin colour', ch: 'Hair colour', cx: 'Hat colour', ct: 'Top colour', cb: 'Bottom colour', cf: 'Shoe colour' };
+  let S = location.hash.length > 1 ? CM.read(location.hash) : { ...CM.DEF }, D, tiles, M, clip, once = false, t0 = 0, yaw = 0.5, spin = true, held = null, dirty = true, gl, G = {}, count = 0;
+
+  // ---- options
+  const el = (tag, o = {}, ...kids) => { const e = Object.assign(document.createElement(tag), o); e.append(...kids); return e; };
+  for (const [k, label, dye] of ROWS) {
+    const list = el('select', { id: 'o-' + k }, ...Object.entries(CM.LIST[k]).map(([v, t]) => new Option(t, v)));
+    const step = d => () => { const n = list.options.length; list.selectedIndex = (list.selectedIndex + d + n) % n; list.onchange(); };
+    list.onchange = () => { S[k] = list.value; change(); };
+    const row = el('div', { className: 'mk-row' }, el('label', { htmlFor: 'o-' + k }, label), el('span', { className: 'mk-pick' }, el('button', { type: 'button', textContent: '<', ariaLabel: 'Previous: ' + label, onclick: step(-1) }), list, el('button', { type: 'button', textContent: '>', ariaLabel: 'Next: ' + label, onclick: step(1) })));
+    if (dye) {
+      const free = el('input', { type: 'color', id: 'c-' + dye, title: 'Any colour', ariaLabel: DYES[dye] + ', any' });
+      free.oninput = () => { S[dye] = free.value.slice(1); change(); };
+      row.append(el('span', { className: 'mk-dyes', role: 'group', ariaLabel: DYES[dye] }, ...CM.COLOR[dye].map((c, i) => { const b = el('button', { type: 'button', title: c ? '#' + c : 'As painted', ariaLabel: c ? DYES[dye] + ' ' + (i + (CM.COLOR[dye][0] ? 1 : 0)) : DYES[dye] + ', as painted' }); b.dataset[dye] = c; if (c) b.style.background = '#' + c; b.onclick = () => { S[dye] = c; change(); }; return b; }), free));
+    }
+    $('rows').append(row);
+  }
+  for (const [k, label, unit] of [['build', 'Build', '%'], ['tall', 'Height', ' cm'], ['head', 'Head size', '%']]) {
+    const i = el('input', { type: 'range', id: 'o-' + k, min: CM.RANGE[k][0], max: CM.RANGE[k][1] }), o = el('output', { id: 'n-' + k });
+    i.oninput = () => { S[k] = +i.value; change(); }; i.dataset.unit = unit;
+    $('sizes').append(el('label', {}, label + ' ', o, i));
+  }
+  function show() {
+    for (const [k, , dye] of ROWS) { $('o-' + k).value = S[k]; if (dye) { document.querySelectorAll(`[data-${dye}]`).forEach(b => b.setAttribute('aria-pressed', b.dataset[dye] === S[dye])); if (S[dye]) $('c-' + dye).value = '#' + S[dye]; } }
+    for (const k of ['build', 'tall', 'head']) { $('o-' + k).value = S[k]; $('n-' + k).textContent = S[k] + $('o-' + k).dataset.unit; }
+    document.querySelectorAll('#clips button').forEach(b => b.setAttribute('aria-pressed', !!clip && b.dataset.clip === clip.name));
+  }
+
+  // ---- drawing
+  const VS = `attribute vec3 p,n;attribute vec2 t;attribute vec4 c,j,w;uniform mat4 B[19];uniform mat4 V;uniform vec2 S;uniform vec3 L;varying vec2 u;varying vec3 l;
+void main(){mat4 m=B[int(j.x)]*w.x+B[int(j.y)]*w.y+B[int(j.z)]*w.z+B[int(j.w)]*w.w;vec4 q=V*(m*vec4(p,1.));if(S.x>0.)q.xy=floor(q.xy/q.w*S+.5)/S*q.w;gl_Position=q;u=t;l=c.rgb*(.78+.62*max(0.,dot(normalize(mat3(m)*n),L)));}`;
+  const FS = `precision mediump float;uniform sampler2D T;varying vec2 u;varying vec3 l;void main(){gl_FragColor=vec4(pow(pow(texture2D(T,u).rgb,vec3(2.2))*l,vec3(.4545)),1.);}`;
+  const GV = `attribute vec2 a;uniform mat4 V;varying vec2 g;void main(){g=a*3.;gl_Position=V*vec4(g.x,0.,g.y,1.);}`;
+  const GF = `precision mediump float;varying vec2 g;uniform float z,r;void main(){vec2 q=floor(vec2(g.x,g.y+z)/.5);float d=length(g);float k=mod(q.x+q.y,2.);vec3 c=mix(vec3(.13,.13,.25),vec3(.17,.17,.31),k);c*=mix(.45,1.,smoothstep(.12*r,.42*r,length(g*vec2(1.,1.1))));gl_FragColor=vec4(mix(c,vec3(.055,.06,.12),smoothstep(.7,2.6,d)),1.);}`;
+  const program = (v, f) => { const P = gl.createProgram(); for (const [k, s] of [[gl.VERTEX_SHADER, v], [gl.FRAGMENT_SHADER, f]]) { const o = gl.createShader(k); gl.shaderSource(o, s); gl.compileShader(o); if (!gl.getShaderParameter(o, gl.COMPILE_STATUS)) throw Error(gl.getShaderInfoLog(o)); gl.attachShader(P, o); } gl.linkProgram(P); return P; };
+  function setup() {
+    gl = view.getContext('webgl', { antialias: true, preserveDrawingBuffer: true });
+    if (!gl) return false;
+    G.p = program(VS, FS); G.g = program(GV, GF); G.b = {}; G.tex = gl.createTexture();
+    for (const k of ['p', 'n', 't', 'c', 'j', 'w', 'i', 'a']) G.b[k] = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, G.b.a); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
+    gl.enable(gl.DEPTH_TEST);
+    return true;
+  }
+  function load() {
+    for (const [k, a] of [['p', M.pos], ['n', M.nrm], ['t', M.uv], ['c', M.col], ['j', M.joint], ['w', M.weight]]) { gl.bindBuffer(gl.ARRAY_BUFFER, G.b[k]); gl.bufferData(gl.ARRAY_BUFFER, a, gl.DYNAMIC_DRAW); }
+    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, G.b.i); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, M.index, gl.DYNAMIC_DRAW);
+    gl.bindTexture(gl.TEXTURE_2D, G.tex); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, M.wide * 64, M.high * 64, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(M.skin.buffer));
+    for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.NEAREST], [gl.TEXTURE_MAG_FILTER, gl.NEAREST], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, v);
+  }
+  function draw(time, w = view.width, h = view.height, bare = false) {
+    const ps1 = $('ps1').checked, top = S.tall / 100 * 1.02 + 0.02, eye = top * 0.52, fov = 0.62, far = Math.max(top * 0.545, 0.54 * h / w) / Math.tan(fov / 2) + 0.3;
+    const cy = Math.cos(yaw), sy = Math.sin(yaw), tilt = 0.13, ct = Math.cos(tilt), st = Math.sin(tilt), f = 1 / Math.tan(fov / 2);
+    // turn the person, look slightly down, then the perspective
+    const R = [cy, st * sy, -ct * sy, 0, 0, ct, st, 0, sy, -st * cy, ct * cy, 0, 0, -eye * ct, -eye * st - far, 1];
+    const P = [f * h / w, 0, 0, 0, 0, f, 0, 0, 0, 0, -1.02, -1, 0, 0, -0.202, 0], V = new Float32Array(16);
+    for (let c = 0; c < 4; c++) for (let r = 0; r < 4; r++) for (let k = 0; k < 4; k++) V[c * 4 + r] += P[k * 4 + r] * R[c * 4 + k];
+    gl.viewport(0, 0, w, h); gl.clearColor(...(bare ? [0, 0, 0, 0] : [0.055, 0.06, 0.12, 1])); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+    if (!bare) {
+      gl.useProgram(G.g); gl.disable(gl.CULL_FACE); gl.depthMask(false);
+      gl.uniformMatrix4fv(gl.getUniformLocation(G.g, 'V'), false, V);
+      gl.uniform1f(gl.getUniformLocation(G.g, 'z'), ({ walk_loop: 0.95, run_loop: 4.25 }[clip.name] || 0) * M.H * time % 1); gl.uniform1f(gl.getUniformLocation(G.g, 'r'), M.H);
+      const l = gl.getAttribLocation(G.g, 'a'); gl.bindBuffer(gl.ARRAY_BUFFER, G.b.a); gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l, 2, gl.FLOAT, false, 0, 0); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); gl.disableVertexAttribArray(l);
+      gl.depthMask(true);
+    }
+    gl.useProgram(G.p); gl.enable(gl.CULL_FACE);
+    const u = k => gl.getUniformLocation(G.p, k), long = clip.time[clip.keys - 1], at = once ? Math.min(time, long) : time % long;
+    gl.uniformMatrix4fv(u('V'), false, V); gl.uniformMatrix4fv(u('B[0]') || u('B'), false, new Float32Array(CM.pose(D, M, clip, at).flat()));
+    gl.uniform2f(u('S'), ps1 ? w / 2 : 0, h / 2); const lx = 0.45, lz = 0.65; gl.uniform3f(u('L'), lx * cy - lz * sy, 0.6, lx * sy + lz * cy);
+    for (const [k, n, type, norm] of [['p', 3, gl.FLOAT], ['n', 3, gl.FLOAT], ['t', 2, gl.FLOAT], ['c', 4, gl.UNSIGNED_BYTE, true], ['j', 4, gl.UNSIGNED_BYTE, false], ['w', 4, gl.UNSIGNED_BYTE, true]]) { const l = gl.getAttribLocation(G.p, k); gl.bindBuffer(gl.ARRAY_BUFFER, G.b[k]); gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l, n, type, !!norm, 0, 0); }
+    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, G.b.i); gl.bindTexture(gl.TEXTURE_2D, G.tex); gl.drawElements(gl.TRIANGLES, M.tris * 3, gl.UNSIGNED_SHORT, 0);
+    for (const k of ['p', 'n', 't', 'c', 'j', 'w']) gl.disableVertexAttribArray(gl.getAttribLocation(G.p, k));
+  }
+  let last = 0;
+  function frame(now) {
+    requestAnimationFrame(frame);
+    const dt = Math.min(0.1, (now - last) / 1000); last = now;
+    if (!t0) t0 = now;
+    let time = (now - t0) / 1000;
+    if (once && time > clip.time[clip.keys - 1] + (clip.name === 'death' ? 1.6 : 0.25)) { play('idle_loop'); time = 0; }
+    if (spin && !held) yaw += dt * 0.5;
+    const r = view.clientWidth, h = $('ps1').checked ? 300 : Math.round(view.clientHeight * Math.min(2, devicePixelRatio || 1)), w = Math.round(h * r / view.clientHeight);
+    if (!r) return;
+    if (view.width !== w || view.height !== h) { view.width = w; view.height = h; }
+    draw(time);
+  }
+  function play(name) { clip = D.clips.find(c => c.name === name); once = !name.endsWith('_loop'); t0 = 0; show(); }
+
+  // ---- changes and files
+  function make(s) { const m = CM.assemble(D, s); m.skin = CM.paint(D, tiles, m.cells, s, m.wide, m.high); return m; }
+  function change() {
+    M = make(S); show(); if (gl) load();
+    if (count++) history.replaceState(null, '', '#' + CM.write(S));
+    $('facts').textContent = `${M.tris} triangles, one ${M.wide * 64} x ${M.high * 64} texture, ${M.joints.length} bones. Walks at ${(0.95 * M.H).toFixed(2)} m/s and runs at ${(4.25 * M.H).toFixed(2)} m/s without sliding feet.`;
+  }
+  const file = () => ($('name').value.normalize('NFD').toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '') || 'character').slice(0, 40);
+  const png = async m => { const c = el('canvas', { width: m.wide * 64, height: m.high * 64 }); c.getContext('2d').putImageData(new ImageData(m.skin, c.width, c.height), 0, 0); return new Uint8Array(await (await new Promise(r => c.toBlob(r, 'image/png'))).arrayBuffer()); };
+  const save = (name, data, type) => { const a = el('a', { href: URL.createObjectURL(new Blob([data], { type })), download: name }); a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 60000); say(`${name} is ready, ${Math.round(data.length / 1000)} KB.`); };
+  const BASE = 'https://noham677.github.io/psx-tools/ps1-character-maker/#';
+  async function crowd(n) {
+    const out = [], names = [...NAMES].sort(() => Math.random() - 0.5).slice(0, n), links = [];
+    for (const who of names) { const s = CM.random(), m = make(s), k = who.toLowerCase(); out.push([k + '.glb', CM.glb(D, m, await png(m), k)]); links.push(`${k}.glb  ${BASE}${CM.write(s)}`); }
+    out.push(['READ-ME.txt', new TextEncoder().encode(`${n} PS1-style characters, rigged, with the clips idle_loop, walk_loop, run_loop, interact, hit and death.\n\nGodot 4: drop the files in your project. The clips are in the AnimationPlayer and the loops already loop.\nBlender: File > Import > glTF 2.0.\nUnity: add the free package glTFast (com.unity.cloud.gltfast), or convert to FBX with Blender.\n\nThey are yours: use them in any project, free or paid, with no credit.\n\nChange one of them:\n${links.join('\n')}\n`)]);
+    return zip(out);
+  }
+  $('fresh').onclick = () => { S = CM.random(); $('name').value = NAMES[Math.floor(Math.random() * NAMES.length)]; change(); };
+  $('glb').onclick = async () => save(file() + '.glb', CM.glb(D, M, await png(M), file()), 'model/gltf-binary');
+  $('png').onclick = async () => save(file() + '.png', await png(M), 'image/png');
+  $('ten').onclick = async () => { $('ten').disabled = true; save('ps1_people.zip', await crowd(10), 'application/zip'); $('ten').disabled = false; };
+  $('link').onclick = async () => { history.replaceState(null, '', '#' + CM.write(S)); try { await navigator.clipboard.writeText(location.href); say('Link copied. It opens this exact person.'); } catch { say('Copy the address of this page: it opens this exact person.'); } };
+  $('spin').onchange = () => { spin = $('spin').checked; };
+  view.onpointerdown = e => { held = e.clientX; view.setPointerCapture(e.pointerId); };
+  view.onpointermove = e => { if (held === null) return; yaw += (e.clientX - held) / view.clientWidth * 5; held = e.clientX; spin = $('spin').checked = false; };
+  view.onpointerup = view.onpointercancel = () => { held = null; };
+  view.onkeydown = e => { const d = { ArrowLeft: -0.15, ArrowRight: 0.15 }[e.key]; if (d) { e.preventDefault(); yaw += d; spin = $('spin').checked = false; } };
+  addEventListener('hashchange', () => { S = CM.read(location.hash); change(); view.scrollIntoView({ block: 'center' }); });
+
+  try {
+    const [bin, pic] = await Promise.all([fetch('../files/charmaker.bin.gz').then(async r => { if (!r.ok) throw Error(r.status); const b = await r.arrayBuffer(), h = new Uint8Array(b, 0, 2); return h[0] === 0x1f && h[1] === 0x8b ? new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer() : b; }), createImageBitmap(await (await fetch('../img/charmaker.png')).blob(), { colorSpaceConversion: 'none', premultiplyAlpha: 'none' })]);
+    const c = el('canvas', { width: 512, height: 1024 }), x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(pic, 0, 0);
+    tiles = x.getImageData(0, 0, 512, 1024).data; D = CM.parse(bin);
+  } catch (e) { say('The pieces did not load (' + e.message + '). Reload the page, or try another browser.'); return; }
+  clip = D.clips.find(c => c.name === 'idle_loop');
+  $('clips').append(...D.clips.map(c => { const b = el('button', { type: 'button', textContent: c.name.replace('_loop', ''), onclick: () => play(c.name) }); b.dataset.clip = c.name; return b; }));
+  const ok = setup();
+  change();
+  for (const k of ['glb', 'png', 'ten', 'fresh', 'link']) $(k).disabled = false;
+  if (ok) requestAnimationFrame(frame); else say('The preview needs WebGL. The downloads work without it.');
+  window.charmaker = { CM, get S() { return S; }, set S(s) { S = s; change(); }, make, png, crowd, draw, play, look: a => { yaw = a; spin = false; }, get M() { return M; }, D };   // for the tests
+})();
+
+</script>
+<div class="text">
+<h2>Start from one of these</h2>
+<p>Click a picture to open that person in the maker.</p>
+</div>
+<div class="people">
+<figure><a href="#face=guard&amp;hair=short&amp;hat=police&amp;top=uniform&amp;bottom=slacks&amp;shoes=shoe&amp;cs=cf9670&amp;ch=1c1a1c&amp;build=95&amp;tall=180"><img src="../img/maker-night_shift.jpg" width="300" height="400" loading="lazy" alt="Security guard with a police cap, a thin moustache and a blue uniform, PS1 style"></a><figcaption>Night shift</figcaption></figure>
+<figure><a href="#face=maya&amp;hair=ponytail&amp;top=plaid&amp;bottom=cargo&amp;shoes=workboot&amp;back=bag&amp;ct=7d2320&amp;ch=a5672f&amp;tall=170"><img src="../img/maker-hiker.jpg" width="300" height="400" loading="lazy" alt="Woman with a ponytail, a red plaid shirt, cargo trousers and a blue backpack, PS1 style"></a><figcaption>Hiker</figcaption></figure>
+<figure><a href="#hat=bag&amp;top=suit&amp;bottom=slacks&amp;shoes=shoe&amp;ct=1f2126&amp;cb=1f2126&amp;build=20&amp;tall=196"><img src="../img/maker-bagman.jpg" width="300" height="400" loading="lazy" alt="Tall man in a grey suit with a paper bag on his head, PS1 style"></a><figcaption>Paper bag</figcaption></figure>
+<figure><a href="#face=mech&amp;hair=short&amp;hat=hardhat&amp;gear=beard&amp;top=overall&amp;bottom=work&amp;shoes=workboot&amp;cx=c9a23c&amp;cs=8f5b3a&amp;ch=1c1a1c&amp;build=110&amp;tall=178"><img src="../img/maker-mechanic.jpg" width="300" height="400" loading="lazy" alt="Bearded man in blue overalls with a yellow hard hat, PS1 style"></a><figcaption>Mechanic</figcaption></figure>
+<figure><a href="#face=tough&amp;hair=mohawk&amp;top=leather&amp;bottom=jeans&amp;ch=b0558a&amp;cb=1f2126&amp;build=10&amp;tall=172"><img src="../img/maker-punk.jpg" width="300" height="400" loading="lazy" alt="Angry punk with a pink mohawk, a leather jacket and red sneakers, PS1 style"></a><figcaption>Punk</figcaption></figure>
+<figure><a href="#face=gran&amp;hair=bun&amp;gear=glasses&amp;top=cardigan&amp;bottom=dress&amp;shoes=shoe&amp;ch=e4e0d6&amp;ct=4b6b35&amp;build=70&amp;tall=156"><img src="../img/maker-grandma.jpg" width="300" height="400" loading="lazy" alt="Old woman with a grey bun, glasses, a green cardigan and a long floral skirt, PS1 style"></a><figcaption>Grandmother</figcaption></figure>
+<figure><a href="#face=dead&amp;hair=thin&amp;top=tank&amp;bottom=shorts&amp;shoes=bare&amp;cs=8fa08a&amp;ch=3b2a20&amp;build=0&amp;tall=176"><img src="../img/maker-patient.jpg" width="300" height="400" loading="lazy" alt="Pale man with sunken eyes, a dirty tank top, torn shorts and bare feet, PS1 style"></a><figcaption>Patient zero</figcaption></figure>
+<figure><a href="#face=girl&amp;hair=bob&amp;gear=mask&amp;top=overall&amp;bottom=work&amp;shoes=sneaker&amp;ct=5d8a94&amp;cb=5d8a94&amp;cf=d9d6cc&amp;ch=1c1a1c&amp;cs=f2cdb0&amp;tall=168&amp;build=25"><img src="../img/maker-nurse.jpg" width="300" height="400" loading="lazy" alt="Woman with a bob, a medical mask and pale blue overalls, PS1 style"></a><figcaption>Night nurse</figcaption></figure>
+<figure><a href="#face=student&amp;hair=afro&amp;top=sweater&amp;bottom=jeans&amp;cs=66402a&amp;ch=1c1a1c&amp;ct=c0632a&amp;cf=d9d6cc&amp;tall=171"><img src="../img/maker-student.jpg" width="300" height="400" loading="lazy" alt="Young woman with an afro, a striped sweater and jeans, PS1 style"></a><figcaption>Exchange student</figcaption></figure>
+<figure><a href="#face=priest&amp;hair=bald&amp;gear=glasses&amp;top=suit&amp;bottom=slacks&amp;shoes=shoe&amp;ct=6b4a30&amp;cb=6b4a30&amp;cs=e3b08c&amp;build=140&amp;tall=182"><img src="../img/maker-boss.jpg" width="300" height="400" loading="lazy" alt="Heavy bald man with glasses and a brown suit, PS1 style"></a><figcaption>The boss</figcaption></figure>
+<figure><a href="#face=teen&amp;hair=messy&amp;top=hoodie&amp;bottom=shorts&amp;back=bag&amp;ct=c9a23c&amp;ch=6b472c&amp;tall=128&amp;head=128&amp;build=0"><img src="../img/maker-kid.jpg" width="300" height="400" loading="lazy" alt="Small child with a big head, a yellow hoodie, shorts and a school bag, PS1 style"></a><figcaption>Lost kid</figcaption></figure>
+<figure><a href="#face=girl&amp;hair=pigtails&amp;hat=cap&amp;top=jacket&amp;bottom=track&amp;ct=2f6f6b&amp;cb=2f6f6b&amp;cx=d9d6cc&amp;cf=d9d6cc&amp;cs=b57a52&amp;ch=3b2a20&amp;tall=165&amp;build=20"><img src="../img/maker-runner.jpg" width="300" height="400" loading="lazy" alt="Woman with pigtails, a baseball cap and a green tracksuit, PS1 style"></a><figcaption>Runner</figcaption></figure>
+</div>
+<div class="text">
+<h2>What is in the file</h2>
+<ul>
+<li><strong>The model:</strong> 780 to 1,400 triangles, in metres, with a T-pose as rest pose. The soft shading is in the vertex colours.</li>
+<li><strong>The skeleton:</strong> 18 bones with plain names (hips, spine, chest, upperarm_l, hand_r...). A skirt adds one more.</li>
+<li><strong>Six clips:</strong> idle_loop, walk_loop, run_loop, interact, hit and death. They stay in place, so your code moves the character. The speeds that keep the feet from sliding are written under the preview, and they change with the height.</li>
+<li><strong>One small texture</strong> in 15-bit colour, already inside the GLB. You can also download it alone and paint over it.</li>
+</ul>
+<h2>Put it in your game</h2>
+</div>
+<div class="table"><table>
+<tr><th>Engine</th><th>How</th></tr>
+<tr><td>Godot 4</td><td>Drop the GLB in your project. The clips are in the AnimationPlayer as idle, walk, run, interact, hit and death. The first three already loop</td></tr>
+<tr><td>Blender</td><td>File &gt; Import &gt; glTF 2.0. Each clip is an action</td></tr>
+<tr><td>Unity</td><td>Unity can't read a GLB alone. Add its free package glTFast (<code>com.unity.cloud.gltfast</code>), or open the GLB in Blender and export an FBX</td></tr>
+<tr><td>three.js, Babylon.js</td><td>The usual GLTFLoader or SceneLoader</td></tr>
+</table></div>
+<div class="text">
+<p>I test the files in Godot 4 and in Blender. Tell me if another engine doesn't like them.</p>
+<h2>Walk around with your character</h2>
+<p>This is a whole third-person walk for Godot. Put it on a CharacterBody3D, with a CollisionShape3D and your GLB as children:</p>
+<div class="file"><span>maker_walk.gd</span><button class="copy" type="button">Copy</button></div>
+<pre tabindex="0"><code class="gdscript">extends CharacterBody3D
+
+@export var walk := 0.92      # the two speeds written under the preview
+@export var run := 4.13
+
+@onready var anim: AnimationPlayer = find_children("*", "AnimationPlayer", true, false)[0]
+
+
+func _physics_process(delta: float) -&gt; void:
+	var keys := Input.get_vector("ui_left", "ui_right", "ui_up", "ui_down")
+	var camera := get_viewport().get_camera_3d()
+	var way := Vector3(keys.x, 0, keys.y).rotated(Vector3.UP, camera.global_rotation.y)
+	var speed := 0.0
+	if way.length() &gt; 0.1:
+		var running := Input.is_key_pressed(KEY_SHIFT)
+		speed = run if running else walk
+		anim.play("run" if running else "walk", 0.15)
+		rotation.y = rotate_toward(rotation.y, atan2(way.x, way.z), 10.0 * delta)
+	else:
+		anim.play("idle", 0.15)
+	velocity = way.normalized() * speed + Vector3.UP * (velocity.y - 12.0 * delta)
+	move_and_slide()</code></pre>
+<h2>Questions</h2>
+<h3>Can I use the characters in a commercial game?</h3>
+<p>Yes, in anything you like, with no credit. Please don't sell the pieces again as a character pack or a character maker.</p>
+<h3>Is this an AI generator?</h3>
+<p>No. I made about forty pieces (hair, hats, tops, trousers, skirts) on one skeleton, and the page puts them together and dyes the textures. Nothing is sent anywhere. The link holds every choice, so you can share a person or come back to change one.</p>
+<h3>How do I fill a street?</h3>
+<p>"10 random people" gives you a zip with ten different ones. Press it again for ten more.</p>
+<h3>Can they hold something?</h3>
+<p>Yes. In Godot, add a BoneAttachment3D under the Skeleton3D, pick <code>hand_r</code>, and put the thing under it.</p>
+<h2>Need more than six clips?</h2>
+<p><a href="https://noham677.gumroad.com/l/psx-horror-characters">PSX Horror Characters</a> has eight people made by hand, with outfits that aren't in the maker (trench coat, lab coat, cassock). They have 16 clips each: sneak, crouch, cower, sit, talk, pick up, walk with a flashlight and more. It also comes with five things to hold, FBX files, a Unity package and a Godot project. The skeleton is the same, so those 16 clips also move the people you make here (keep the height at 179 cm, or their feet leave the floor a little). One of them, Eli, is <a href="../free-ps1-character/">free</a>.</p>
+<p>They need somewhere to walk: there are <a href="../free-psx-assets/">free PSX assets</a>, a <a href="../model-maker/">model maker</a> for crates and barrels, and <a href="../free-horror-skybox/">horror skies</a>.</p>
+</div>
+
+</main>
+<footer><div class="wrap">
+<p>Made by Noham677: <a href="https://noham677.itch.io">asset packs on itch.io</a>, <a href="https://noham677.gumroad.com">Gumroad</a>, <a href="https://bsky.app/profile/noham677.bsky.social">Bluesky</a>.</p>
+<p>No cookies and no trackers on these pages. The tools, the assets and the code were written with the help of an AI; no AI image, sound or 3D generator was used.</p>
+</div></footer>
+<script>
+document.querySelectorAll(".copy").forEach(b => b.onclick = async () => {
+  await navigator.clipboard.writeText(b.parentNode.nextElementSibling.textContent);
+  b.textContent = "Copied"; setTimeout(() => b.textContent = "Copy", 1500);
+});
+</script>
+</body>
+</html>
