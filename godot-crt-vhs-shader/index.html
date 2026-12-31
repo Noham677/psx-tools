@@ -1,0 +1,393 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CRT and VHS shader for Godot 4, with a live preview</title>
+<meta name="description" content="Free CRT and VHS shaders for Godot 4. Move the sliders in your browser, try them on your own screenshot, then copy the code. Scan lines, curve, tape noise.">
+<link rel="canonical" href="https://noham677.github.io/psx-tools/godot-crt-vhs-shader/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="CRT and VHS shader for Godot 4, with a live preview">
+<meta property="og:description" content="Free CRT and VHS shaders for Godot 4. Move the sliders in your browser, try them on your own screenshot, then copy the code. Scan lines, curve, tape noise.">
+<meta property="og:url" content="https://noham677.github.io/psx-tools/godot-crt-vhs-shader/">
+<meta property="og:image" content="https://noham677.github.io/psx-tools/img/og-crt.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#14152a">
+<link rel="icon" href="../img/icon.png">
+<link rel="stylesheet" href="../style.css">
+
+</head>
+<body>
+<nav><div class="wrap">
+<a href="../">PSX Skybox Maker</a>
+<a href="../panorama-to-cubemap/">Cubemap converter</a>
+<a href="../sky-generator/">Sky generator</a>
+<a href="../space-skybox-generator/">Space generator</a>
+<a href="../sky-viewer/">Sky viewer</a>
+<a href="../texture-maker/">Texture maker</a>
+<a href="../model-maker/">Model maker</a>
+<a href="../ps1-filter/">PS1 filter</a>
+<a href="../ps1-look/">PS1 look</a>
+<a href="../godot-ps1-skybox/">Godot</a>
+<a href="../unity-ps1-skybox/">Unity</a>
+<a href="../blender-ps1-look/">Blender</a>
+<a href="../free-psx-assets/">Free assets</a>
+<a href="../free-psx-skyboxes/">Free skyboxes</a>
+</div></nav>
+<main class="wrap">
+<h1>CRT and VHS shader for Godot 4</h1>
+<p class="lead text">Two free screen shaders: an old television, and an old tape. The picture below runs the same code as your game. Move the sliders, drop in your own screenshot, and copy the shader once you like it.</p>
+<div class="lab" id="lab">
+<div class="lab-view"><canvas id="lab-c" width="960" height="720" aria-label="The picture with the shader on it. Press and hold to see it without the shader."></canvas><p class="lab-hint" id="lab-hint">Press and hold: without the shader</p></div>
+<div class="sky-bar" role="group" aria-label="Shader"><button type="button" class="btn plain" data-fx="crt">CRT</button><button type="button" class="btn plain" data-fx="vhs">VHS</button><button type="button" class="btn plain" data-fx="both">VHS on a CRT</button></div>
+<div class="lab-pics" id="lab-pics" role="group" aria-label="Picture"></div>
+<p class="lab-own"><label>Try it on your own screenshot: <input type="file" id="lab-file" accept="image/*"></label> <span class="dim">It stays in your browser.</span></p>
+<div class="sliders" id="lab-sliders"></div>
+<p><button type="button" class="btn" id="lab-copy">Copy the shader with these values</button><button type="button" class="btn plain" id="lab-save">Save the .gdshader file</button><button type="button" class="btn plain" id="lab-reset">Reset</button></p>
+<p class="dim" id="lab-msg" role="status"></p>
+</div>
+<script>
+// Runs the real .gdshader files of the page in WebGL 2: sliders come from their hint_range lines.
+(() => {
+  const SRC = {"crt": "// CRT screen for Godot 4: bent glass, scan lines, phosphor stripes and glow.\n// Put it on a full-rect ColorRect inside a CanvasLayer. By Noham677, free for any project.\nshader_type canvas_item;\n\nuniform sampler2D screen : hint_screen_texture, repeat_disable, filter_linear;\n/** Picture lines on the tube. 240 for a PS1 or a SNES game. */\nuniform float lines : hint_range(120.0, 480.0, 1.0) = 240.0;\n/** How dark the gap between two lines gets. */\nuniform float scan_lines : hint_range(0.0, 1.0) = 0.6;\n/** Red, green and blue stripes, one screen pixel wide. */\nuniform float phosphor : hint_range(0.0, 1.0) = 0.35;\n/** Sideways blur of the beam, in pixels of the old picture. */\nuniform float softness : hint_range(0.0, 1.5) = 0.5;\n/** Light that spreads around bright things. */\nuniform float glow : hint_range(0.0, 1.0) = 0.35;\n/** Bend of the glass. 0 is a flat screen. */\nuniform float curve : hint_range(0.0, 0.3) = 0.1;\n/** Darker corners. */\nuniform float vignette : hint_range(0.0, 1.0) = 0.35;\n/** Lines and stripes eat light: this gives it back. */\nuniform float brightness : hint_range(0.5, 2.5) = 1.5;\n\nvec3 to_light(vec3 c) {\n\treturn pow(max(c, vec3(0.0)), vec3(2.2));\n}\n\n// One line of the picture, blurred sideways only, like a beam that can't switch fast enough.\nvec3 beam(float x, float row, float px) {\n\tvec3 sum = vec3(0.0);\n\tfloat total = 0.0;\n\tfor (int i = -2; i <= 2; i++) {\n\t\tfloat k = exp(-0.7 * float(i * i));\n\t\tvec2 uv = vec2(x + float(i) * 0.6 * softness * px, (row + 0.5) / lines);\n\t\tsum += to_light(textureLod(screen, clamp(uv, 0.0, 1.0), 0.0).rgb) * k;\n\t\ttotal += k;\n\t}\n\treturn sum / total;\n}\n\nvoid fragment() {\n\tfloat aspect = SCREEN_PIXEL_SIZE.y / SCREEN_PIXEL_SIZE.x;\n\tvec2 p = SCREEN_UV * 2.0 - 1.0;\n\tp *= 1.0 + curve * p.yx * p.yx;\n\tvec2 uv = p * 0.5 + 0.5;\n\tfloat px = 1.0 / (lines * aspect);\n\n\t// The two nearest lines. A bright line is fatter than a dark one.\n\tfloat y = uv.y * lines - 0.5;\n\tfloat row = floor(y);\n\tfloat d = y - row;\n\tvec3 a = beam(uv.x, row, px);\n\tvec3 b = beam(uv.x, row + 1.0, px);\n\tvec3 wide_a = mix(vec3(0.34), vec3(0.62), sqrt(min(a, vec3(1.0))));\n\tvec3 wide_b = mix(vec3(0.34), vec3(0.62), sqrt(min(b, vec3(1.0))));\n\tvec3 lit = a * exp(-pow(vec3(d) / wide_a, vec3(2.0))) + b * exp(-pow(vec3(1.0 - d) / wide_b, vec3(2.0)));\n\t// Under 2 screen pixels per line there is no room for a gap: fade it out instead of making a moire.\n\tfloat room = smoothstep(1.6, 2.6, 1.0 / (SCREEN_PIXEL_SIZE.y * lines));\n\tvec3 color = mix(mix(a, b, smoothstep(0.0, 1.0, d)), lit, scan_lines * room);\n\n\t// Glow: a ring of 12 wide samples.\n\tvec3 halo = vec3(0.0);\n\tfor (int i = 0; i < 12; i++) {\n\t\tfloat t = float(i) * 2.39996;\n\t\tfloat r = 1.5 + float(i) * 0.6;\n\t\thalo += to_light(textureLod(screen, clamp(uv + vec2(cos(t) * px, sin(t) / lines) * r, 0.0, 1.0), 0.0).rgb);\n\t}\n\tcolor += halo / 12.0 * glow * 0.6;\n\n\tfloat stripe = mod(floor(FRAGCOORD.x), 3.0);\n\tvec3 mask = vec3(stripe < 0.5 ? 1.0 : 0.0, stripe > 0.5 && stripe < 1.5 ? 1.0 : 0.0, stripe > 1.5 ? 1.0 : 0.0);\n\tcolor *= mix(vec3(1.0), mask * 1.6 + 0.4, phosphor);\n\n\tcolor *= brightness * (1.0 - vignette * smoothstep(0.35, 1.9, dot(p, p)));\n\tvec2 edge = smoothstep(vec2(0.0), vec2(0.006), uv) * smoothstep(vec2(0.0), vec2(0.006), 1.0 - uv);\n\tcolor *= mix(1.0, edge.x * edge.y, step(0.001, curve));\n\tCOLOR = vec4(pow(clamp(color, 0.0, 1.0), vec3(1.0 / 2.2)), 1.0);\n}\n", "vhs": "// VHS tape for Godot 4: smeared colours, wobbling lines, tape noise and a band of static.\n// Put it on a full-rect ColorRect inside a CanvasLayer. By Noham677, free for any project.\nshader_type canvas_item;\n\nuniform sampler2D screen : hint_screen_texture, repeat_disable, filter_linear;\n/** Picture lines on the tape. */\nuniform float lines : hint_range(120.0, 480.0, 1.0) = 240.0;\n/** How far the colours run to the right of things. */\nuniform float smear : hint_range(0.0, 1.0) = 0.5;\n/** Loss of detail sideways. */\nuniform float softness : hint_range(0.0, 1.0) = 0.5;\n/** Lines that don't start at the same place. */\nuniform float wobble : hint_range(0.0, 1.0) = 0.3;\n/** Grain, stronger in the dark. */\nuniform float grain : hint_range(0.0, 1.0) = 0.25;\n/** White scratches and the band of static that climbs the picture. */\nuniform float tracking : hint_range(0.0, 1.0) = 0.35;\n/** The torn lines at the bottom, where the heads of the recorder switch. */\nuniform float torn_bottom : hint_range(0.0, 1.0) = 0.5;\n/** Faded blacks and colours. */\nuniform float wear : hint_range(0.0, 1.0) = 0.4;\n\nconst mat3 TO_YIQ = mat3(vec3(0.299, 0.596, 0.211), vec3(0.587, -0.274, -0.523), vec3(0.114, -0.322, 0.312));\nconst mat3 TO_RGB = mat3(vec3(1.0, 1.0, 1.0), vec3(0.956, -0.272, -1.106), vec3(0.621, -0.647, 1.703));\n\nfloat hash(vec2 p) {\n\tvec3 q = fract(vec3(p.xyx) * 0.1031);\n\tq += dot(q, q.yzx + 33.33);\n\treturn fract((q.x + q.y) * q.z);\n}\n\nfloat noise(vec2 p) {\n\tvec2 i = floor(p);\n\tvec2 f = p - i;\n\tf = f * f * (3.0 - 2.0 * f);\n\treturn mix(mix(hash(i), hash(i + vec2(1.0, 0.0)), f.x), mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), f.x), f.y);\n}\n\nvec3 tape(vec2 uv) {\n\treturn TO_YIQ * textureLod(screen, clamp(uv, 0.0, 1.0), 0.0).rgb;\n}\n\nvoid fragment() {\n\tfloat aspect = SCREEN_PIXEL_SIZE.y / SCREEN_PIXEL_SIZE.x;\n\tfloat px = 1.0 / (lines * aspect);\n\tfloat frame = floor(mod(TIME, 60.0) * 30.0);\n\tfloat row = floor(SCREEN_UV.y * lines);\n\tvec2 uv = vec2(SCREEN_UV.x, (row + 0.5) / lines);\n\n\t// Every line starts a little early or late.\n\tfloat shift = (noise(vec2(row * 0.09, frame * 0.23)) - 0.5) * 3.0 + (hash(vec2(row, frame)) - 0.5) * 0.9;\n\tshift *= wobble;\n\t// The band of static climbs the screen in about 7 seconds, then waits.\n\tfloat band_y = 1.25 - fract(TIME / 9.0) * 1.6;\n\tfloat band = tracking * smoothstep(0.09, 0.0, abs(uv.y - band_y));\n\tshift += band * (noise(vec2(row * 0.6, frame)) - 0.3) * 26.0;\n\t// The last lines are pushed to the side.\n\tfloat torn = torn_bottom * smoothstep(1.0 - 9.0 / lines, 1.0, uv.y);\n\tshift += torn * (26.0 + 14.0 * noise(vec2(row * 0.5, frame * 0.7)));\n\tuv.x += shift * px;\n\n\t// Brightness keeps some detail, colour keeps almost none and arrives late.\n\tvec3 c = vec3(0.0);\n\tfloat total = 0.0;\n\tfor (int i = -2; i <= 2; i++) {\n\t\tfloat k = exp(-0.5 * float(i * i));\n\t\tc.x += tape(uv + vec2(float(i) * softness * px, 0.0)).x * k;\n\t\ttotal += k;\n\t}\n\tc.x /= total;\n\tfloat sharp = tape(uv - vec2(3.0 * px, 0.0)).x;\n\tc.x += (c.x - sharp) * 0.25 * softness;\n\ttotal = 0.0;\n\tfor (int i = 0; i < 12; i++) {\n\t\tfloat k = exp(-0.16 * float(i));\n\t\tc.yz += tape(uv - vec2((float(i) - 1.0) * 1.3 * smear * px, 0.0)).yz * k;\n\t\ttotal += k;\n\t}\n\tc.yz /= total;\n\n\t// Grain on the brightness, in short dashes, and slow stains on the colour.\n\tvec2 g = vec2(floor(SCREEN_UV.x / px * 0.6), row);\n\tc.x += (hash(g + frame * vec2(17.0, 31.0)) - 0.5) * 0.28 * grain * (1.15 - c.x);\n\tc.yz += (vec2(noise(vec2(uv.x * 30.0, row * 0.2 + frame)), noise(vec2(uv.x * 30.0 + 40.0, row * 0.2 + frame))) - 0.5) * 0.12 * grain;\n\t// White scratches: short, on a few lines, and everywhere in the band.\n\tfloat dash = noise(vec2(SCREEN_UV.x / px * 0.12 + hash(vec2(row, frame)) * 90.0, row * 7.0 + frame * 3.0));\n\tfloat rare = step(1.0 - 0.012 * tracking, hash(vec2(row * 1.7, frame + 9.0)));\n\tc.x += smoothstep(0.72, 0.95, dash) * (rare * 0.8 + band * 1.1 + torn * 0.7);\n\tc.yz *= 1.0 - 0.7 * band;\n\n\tc.x = mix(c.x, 0.07 + c.x * 0.86, wear);\n\tc.yz *= 1.0 - 0.35 * wear;\n\tc += vec3(0.0, 0.012, 0.006) * wear;\n\tCOLOR = vec4(clamp(TO_RGB * c, 0.0, 1.0), 1.0);\n}\n"}, PICS = [["../img/lab-ward.png", "A hospital ward, 320 x 240"], ["../img/lab-yard.png", "A graveyard at dusk, 320 x 240"], ["../img/lab-corridor.png", "A corridor with a flashlight, 320 x 240"], ["../img/lab-castle.jpg", "A castle at dusk, high resolution"]];
+  const $ = id => document.getElementById(id), cv = $("lab-c");
+  const gl = cv.getContext("webgl2", {antialias: false, preserveDrawingBuffer: true});
+  if (!gl) { $("lab-msg").textContent = "This preview needs WebGL 2. The shaders below work without it."; return; }
+  const RE = /\/\*\*\s*(.*?)\s*\*\/\s*uniform float (\w+) : hint_range\(([^)]*)\) = ([\d.]+);/g;
+  const vals = {}, info = {}, prog = {}, loc = {};
+  const VERT = "#version 300 es\nin vec2 a;out vec2 suv;void main(){suv=vec2(a.x*.5+.5,.5-a.y*.5);gl_Position=vec4(a,0.,1.);}";
+  const shader = (t, s) => { const o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o); if (!gl.getShaderParameter(o, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(o)); return o; };
+  for (const k in SRC) {
+    info[k] = [...SRC[k].matchAll(RE)].map(m => ({text: m[1], name: m[2], r: m[3].split(",").map(Number), def: +m[4]}));
+    vals[k] = Object.fromEntries(info[k].map(u => [u.name, u.def]));
+    const body = SRC[k].replace("shader_type canvas_item;", "").replace(/ : hint_[^=;]*/g, "").replace(/(uniform float \w+)\s*=\s*[\d.]+;/g, "$1;").replace("void fragment()", "void main()").replace(/\bFRAGCOORD\b/g, "gl_FragCoord");
+    const f = "#version 300 es\nprecision highp float;precision highp int;in vec2 suv;out vec4 COLOR;uniform vec2 SCREEN_PIXEL_SIZE;uniform float TIME;\n#define SCREEN_UV suv\n" + body;
+    const p = prog[k] = gl.createProgram();
+    gl.attachShader(p, shader(gl.VERTEX_SHADER, VERT)); gl.attachShader(p, shader(gl.FRAGMENT_SHADER, f)); gl.bindAttribLocation(p, 0, "a"); gl.linkProgram(p);
+    if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p));
+    loc[k] = n => gl.getUniformLocation(p, n);
+  }
+  const plain = gl.createProgram();
+  gl.attachShader(plain, shader(gl.VERTEX_SHADER, VERT)); gl.attachShader(plain, shader(gl.FRAGMENT_SHADER, "#version 300 es\nprecision highp float;in vec2 suv;out vec4 c;uniform sampler2D screen;void main(){c=vec4(texture(screen,suv).rgb,1.);}"));
+  gl.bindAttribLocation(plain, 0, "a"); gl.linkProgram(plain);
+  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+  gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+  const tex = () => { const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); for (const [a, b] of [[gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE], [gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR]]) gl.texParameteri(gl.TEXTURE_2D, a, b); return t; };
+  const pic = tex(), mid = tex(), fbo = gl.createFramebuffer();
+  let fx = "crt", raw = false, ready = false, ratio = 4 / 3, source = null, seen = true;
+  // The picture is drawn first at the size of the canvas, with hard pixels, as the game window would be.
+  const load = src => { const im = new Image(); im.onload = () => { source = im; ratio = Math.min(2.4, Math.max(.6, im.naturalWidth / im.naturalHeight)); size(true); }; im.src = src; };
+  const size = force => {
+    if (!source) return;
+    const w = Math.max(320, Math.min(1600, Math.round(cv.clientWidth * Math.min(2, devicePixelRatio || 1)))), h = Math.round(w / ratio);
+    if (!force && w === cv.width && h === cv.height) return;
+    cv.style.aspectRatio = ratio; cv.width = w; cv.height = h;
+    const c = document.createElement("canvas"); c.width = w; c.height = h;
+    const x = c.getContext("2d"); x.imageSmoothingEnabled = source.naturalWidth > w; x.imageSmoothingQuality = "high"; x.drawImage(source, 0, 0, w, h);
+    gl.bindTexture(gl.TEXTURE_2D, pic); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, c);
+    gl.bindTexture(gl.TEXTURE_2D, mid); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, w, h, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+    ready = true;
+  };
+  const pass = (k, from) => {
+    const p = k ? prog[k] : plain; gl.useProgram(p); gl.bindTexture(gl.TEXTURE_2D, from);
+    if (k) { gl.uniform2f(loc[k]("SCREEN_PIXEL_SIZE"), 1 / cv.width, 1 / cv.height); gl.uniform1f(loc[k]("TIME"), clock()); for (const n in vals[k]) gl.uniform1f(loc[k](n), vals[k][n]); }
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+  };
+  let fixed = null; const clock = () => fixed === null ? performance.now() / 1000 : fixed;
+  const draw = () => {
+    if (!ready) return;
+    gl.viewport(0, 0, cv.width, cv.height);
+    if (raw) { gl.bindFramebuffer(gl.FRAMEBUFFER, null); return pass(null, pic); }
+    if (fx === "both") {
+      gl.bindFramebuffer(gl.FRAMEBUFFER, fbo); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, mid, 0); pass("vhs", pic);
+      // The first pass is stored upside down in the texture: turn it back while it is copied to the picture of the second.
+      gl.bindFramebuffer(gl.FRAMEBUFFER, null); flipCopy(); return pass("crt", back);
+    }
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null); pass(fx, pic);
+  };
+  const back = tex(), fbo2 = gl.createFramebuffer(); let bw = 0, bh = 0;
+  const flipCopy = () => {
+    if (bw !== cv.width || bh !== cv.height) { bw = cv.width; bh = cv.height; gl.bindTexture(gl.TEXTURE_2D, back); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, bw, bh, 0, gl.RGBA, gl.UNSIGNED_BYTE, null); }
+    gl.bindFramebuffer(gl.FRAMEBUFFER, fbo2); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, back, 0); pass(null, mid); gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+  };
+  const names = () => fx === "both" ? ["vhs", "crt"] : [fx];
+  const sliders = () => {
+    const box = $("lab-sliders"); box.textContent = "";
+    for (const k of names()) for (const u of info[k]) {
+      const l = document.createElement("label"), s = document.createElement("span"), o = document.createElement("output"), i = document.createElement("input");
+      i.type = "range"; [i.min, i.max] = u.r; i.step = u.r[2] || .01; i.value = vals[k][u.name]; o.value = +vals[k][u.name].toFixed(2); l.title = u.text;
+      s.textContent = (fx === "both" ? k.toUpperCase() + " " : "") + u.name.replace(/_/g, " ");
+      i.oninput = () => { vals[k][u.name] = +i.value; o.value = +(+i.value).toFixed(2); draw(); };
+      l.append(s, i, o); box.append(l);
+    }
+  };
+  const code = k => SRC[k].replace(RE, (all, t, n, r, d) => { let v = String(vals[k][n]); if (!v.includes(".")) v += ".0"; return all.slice(0, all.lastIndexOf("= ") + 2) + v + ";"; });
+  const pick = k => { fx = k; for (const b of document.querySelectorAll("[data-fx]")) b.setAttribute("aria-pressed", b.dataset.fx === k); sliders(); draw(); $("lab-save").textContent = k === "both" ? "Save both .gdshader files" : "Save " + k + ".gdshader"; $("lab-copy").hidden = k === "both"; $("lab-msg").textContent = ""; };
+  for (const b of document.querySelectorAll("[data-fx]")) b.onclick = () => pick(b.dataset.fx);
+  const pics = $("lab-pics");
+  PICS.forEach(([src, name], n) => { const b = document.createElement("button"); b.type = "button"; b.setAttribute("aria-label", name); b.title = name; const im = new Image(96, 72); im.alt = ""; im.src = src; b.append(im); b.onclick = () => { load(src); for (const x of pics.children) x.setAttribute("aria-pressed", x === b); }; b.setAttribute("aria-pressed", !n); pics.append(b); });
+  $("lab-file").onchange = e => { const f = e.target.files[0]; if (f) { load(URL.createObjectURL(f)); for (const x of pics.children) x.setAttribute("aria-pressed", false); } };
+  const hold = v => e => { raw = v; draw(); };
+  cv.addEventListener("pointerdown", hold(true)); for (const n of ["pointerup", "pointerleave", "pointercancel"]) cv.addEventListener(n, hold(false));
+  $("lab-copy").onclick = async () => { try { await navigator.clipboard.writeText(code(fx)); $("lab-msg").textContent = "Copied. In Godot: new ShaderMaterial, new Shader, paste."; } catch { $("lab-msg").textContent = "Your browser blocked the copy: use the Save button."; } };
+  $("lab-save").onclick = () => names().forEach((k, n) => setTimeout(() => { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([code(k)], {type: "text/plain"})); a.download = k + ".gdshader"; a.click(); }, n * 400));
+  $("lab-reset").onclick = () => { for (const k of names()) for (const u of info[k]) vals[k][u.name] = u.def; sliders(); draw(); };
+  new IntersectionObserver(e => { seen = e[0].isIntersecting; }).observe(cv);
+  const still = matchMedia("(prefers-reduced-motion: reduce)");
+  const tick = () => { size(false); if (seen && fx !== "crt" && !still.matches) draw(); requestAnimationFrame(tick); };
+  addEventListener("resize", () => { size(false); draw(); });
+  load(PICS[0][0]); pick("crt");
+  const wait = setInterval(() => { if (ready) { clearInterval(wait); draw(); } }, 50);
+  requestAnimationFrame(tick);
+  window.__lab = {pick, draw, vals, code, load, time: t => { fixed = t; draw(); }, ready: () => ready};
+})();
+
+</script>
+<div class="text">
+<h2>Put it in your game</h2>
+<ol>
+<li>Add a <code>CanvasLayer</code> to your main scene, with a <code>ColorRect</code> in it.</li>
+<li>Give the ColorRect the <strong>Full Rect</strong> anchor preset, and set <strong>Mouse &gt; Filter</strong> to <code>Ignore</code>. Otherwise it swallows every click.</li>
+<li>Under Material, choose <strong>New ShaderMaterial</strong>, then <strong>New Shader</strong>, and paste the code.</li>
+</ol>
+<p>The settings are now under <strong>Shader Parameters</strong>, with the same names as the sliders.</p>
+<p>Or take the ready project, with one scene per effect to drag into yours:</p>
+<p><a class="cta" href="../files/godot-crt-vhs.zip" download>Download the Godot project (zip, 279 KB)</a></p>
+<p>I ran it in Godot 4.8 with the Forward+ and Compatibility renderers, and both give the same picture. No account and no e-mail.</p>
+<h2>I don't see any scan lines</h2>
+<p>It's nearly always the size of the picture. A gap between two lines needs room: at least 2 screen pixels per line, so a window 480 pixels tall for 240 lines, and 720 or more to look good. Under that, the shader fades the lines out, because they'd turn into thick moving bands.</p>
+<p>The trap is a project set to 320 x 240 with the stretch mode <code>viewport</code>. The shader then only gets 240 rows of pixels, one per line. To keep both the low resolution and the CRT:</p>
+<ul>
+<li>set Stretch &gt; Mode to <code>canvas_items</code>;</li>
+<li>put your 3D scene in a <code>SubViewportContainer</code> with <strong>Stretch</strong> on and <strong>Stretch Shrink</strong> at 3 or 4, and <strong>Texture &gt; Filter</strong> at Nearest;</li>
+<li>leave the CanvasLayer with the shader outside of it, so it works on the full window.</li>
+</ul>
+<h2>A tape on an old TV</h2>
+<p>Use both, each in its own CanvasLayer, with the tape below the television: layer 99 for the VHS and 100 for the CRT. Godot gives the second shader the result of the first one. To keep a pause menu clean, put it in a CanvasLayer above 100.</p>
+<h2>Change it while the game runs</h2>
+<p>The effect says more when it reacts. Here the tape breaks up when a monster comes near:</p>
+</div>
+<div class="file"><span>tape_fear.gd</span><button class="copy" type="button">Copy</button></div>
+<pre tabindex="0"><code class="gdscript"># On the ColorRect that carries the VHS shader.
+extends ColorRect
+
+@export var player: Node3D
+@export var monster: Node3D
+## Distance where the picture starts to break up.
+@export var reach := 12.0
+
+
+func _process(_delta: float) -&gt; void:
+	var near := 1.0 - clampf(player.global_position.distance_to(monster.global_position) / reach, 0.0, 1.0)
+	var tape := material as ShaderMaterial
+	tape.set_shader_parameter("tracking", lerpf(0.1, 1.0, near))
+	tape.set_shader_parameter("wobble", lerpf(0.2, 1.0, near * near))
+	tape.set_shader_parameter("grain", lerpf(0.2, 0.8, near))</code></pre>
+<div class="text">
+<p>Some values to start from:</p>
+<div class="table"><table>
+<tr><th>For</th><th>Shader</th><th>Settings</th></tr>
+<tr><td>A clean arcade screen</td><td>CRT</td><td>scan lines 0.8, softness 0.2, curve 0.05, glow 0.5</td></tr>
+<tr><td>A small TV in a bedroom</td><td>CRT</td><td>curve 0.18, softness 0.9, vignette 0.6</td></tr>
+<tr><td>Text that stays readable</td><td>CRT</td><td>softness 0, phosphor 0.15, curve 0.04</td></tr>
+<tr><td>Found footage</td><td>VHS</td><td>the values as they are</td></tr>
+<tr><td>A tape copied ten times</td><td>VHS</td><td>smear 1, softness 1, wear 0.9, grain 0.5</td></tr>
+<tr><td>A security camera</td><td>VHS</td><td>wear 1, smear 0, tracking 0.15, torn bottom 0</td></tr>
+</table></div>
+<p>Give the player a switch to turn it off. Moving noise and wobbling lines tire some eyes, and a few people can't play with them.</p>
+</div>
+<div class="text"><h2>The CRT shader</h2></div>
+<div class="file"><span>crt.gdshader</span><button class="copy" type="button">Copy</button></div>
+<pre tabindex="0"><code class="glsl">// CRT screen for Godot 4: bent glass, scan lines, phosphor stripes and glow.
+// Put it on a full-rect ColorRect inside a CanvasLayer. By Noham677, free for any project.
+shader_type canvas_item;
+
+uniform sampler2D screen : hint_screen_texture, repeat_disable, filter_linear;
+/** Picture lines on the tube. 240 for a PS1 or a SNES game. */
+uniform float lines : hint_range(120.0, 480.0, 1.0) = 240.0;
+/** How dark the gap between two lines gets. */
+uniform float scan_lines : hint_range(0.0, 1.0) = 0.6;
+/** Red, green and blue stripes, one screen pixel wide. */
+uniform float phosphor : hint_range(0.0, 1.0) = 0.35;
+/** Sideways blur of the beam, in pixels of the old picture. */
+uniform float softness : hint_range(0.0, 1.5) = 0.5;
+/** Light that spreads around bright things. */
+uniform float glow : hint_range(0.0, 1.0) = 0.35;
+/** Bend of the glass. 0 is a flat screen. */
+uniform float curve : hint_range(0.0, 0.3) = 0.1;
+/** Darker corners. */
+uniform float vignette : hint_range(0.0, 1.0) = 0.35;
+/** Lines and stripes eat light: this gives it back. */
+uniform float brightness : hint_range(0.5, 2.5) = 1.5;
+
+vec3 to_light(vec3 c) {
+	return pow(max(c, vec3(0.0)), vec3(2.2));
+}
+
+// One line of the picture, blurred sideways only, like a beam that can't switch fast enough.
+vec3 beam(float x, float row, float px) {
+	vec3 sum = vec3(0.0);
+	float total = 0.0;
+	for (int i = -2; i &lt;= 2; i++) {
+		float k = exp(-0.7 * float(i * i));
+		vec2 uv = vec2(x + float(i) * 0.6 * softness * px, (row + 0.5) / lines);
+		sum += to_light(textureLod(screen, clamp(uv, 0.0, 1.0), 0.0).rgb) * k;
+		total += k;
+	}
+	return sum / total;
+}
+
+void fragment() {
+	float aspect = SCREEN_PIXEL_SIZE.y / SCREEN_PIXEL_SIZE.x;
+	vec2 p = SCREEN_UV * 2.0 - 1.0;
+	p *= 1.0 + curve * p.yx * p.yx;
+	vec2 uv = p * 0.5 + 0.5;
+	float px = 1.0 / (lines * aspect);
+
+	// The two nearest lines. A bright line is fatter than a dark one.
+	float y = uv.y * lines - 0.5;
+	float row = floor(y);
+	float d = y - row;
+	vec3 a = beam(uv.x, row, px);
+	vec3 b = beam(uv.x, row + 1.0, px);
+	vec3 wide_a = mix(vec3(0.34), vec3(0.62), sqrt(min(a, vec3(1.0))));
+	vec3 wide_b = mix(vec3(0.34), vec3(0.62), sqrt(min(b, vec3(1.0))));
+	vec3 lit = a * exp(-pow(vec3(d) / wide_a, vec3(2.0))) + b * exp(-pow(vec3(1.0 - d) / wide_b, vec3(2.0)));
+	// Under 2 screen pixels per line there is no room for a gap: fade it out instead of making a moire.
+	float room = smoothstep(1.6, 2.6, 1.0 / (SCREEN_PIXEL_SIZE.y * lines));
+	vec3 color = mix(mix(a, b, smoothstep(0.0, 1.0, d)), lit, scan_lines * room);
+
+	// Glow: a ring of 12 wide samples.
+	vec3 halo = vec3(0.0);
+	for (int i = 0; i &lt; 12; i++) {
+		float t = float(i) * 2.39996;
+		float r = 1.5 + float(i) * 0.6;
+		halo += to_light(textureLod(screen, clamp(uv + vec2(cos(t) * px, sin(t) / lines) * r, 0.0, 1.0), 0.0).rgb);
+	}
+	color += halo / 12.0 * glow * 0.6;
+
+	float stripe = mod(floor(FRAGCOORD.x), 3.0);
+	vec3 mask = vec3(stripe &lt; 0.5 ? 1.0 : 0.0, stripe &gt; 0.5 &amp;&amp; stripe &lt; 1.5 ? 1.0 : 0.0, stripe &gt; 1.5 ? 1.0 : 0.0);
+	color *= mix(vec3(1.0), mask * 1.6 + 0.4, phosphor);
+
+	color *= brightness * (1.0 - vignette * smoothstep(0.35, 1.9, dot(p, p)));
+	vec2 edge = smoothstep(vec2(0.0), vec2(0.006), uv) * smoothstep(vec2(0.0), vec2(0.006), 1.0 - uv);
+	color *= mix(1.0, edge.x * edge.y, step(0.001, curve));
+	COLOR = vec4(pow(clamp(color, 0.0, 1.0), vec3(1.0 / 2.2)), 1.0);
+}</code></pre>
+<div class="text"><h2>The VHS shader</h2></div>
+<div class="file"><span>vhs.gdshader</span><button class="copy" type="button">Copy</button></div>
+<pre tabindex="0"><code class="glsl">// VHS tape for Godot 4: smeared colours, wobbling lines, tape noise and a band of static.
+// Put it on a full-rect ColorRect inside a CanvasLayer. By Noham677, free for any project.
+shader_type canvas_item;
+
+uniform sampler2D screen : hint_screen_texture, repeat_disable, filter_linear;
+/** Picture lines on the tape. */
+uniform float lines : hint_range(120.0, 480.0, 1.0) = 240.0;
+/** How far the colours run to the right of things. */
+uniform float smear : hint_range(0.0, 1.0) = 0.5;
+/** Loss of detail sideways. */
+uniform float softness : hint_range(0.0, 1.0) = 0.5;
+/** Lines that don't start at the same place. */
+uniform float wobble : hint_range(0.0, 1.0) = 0.3;
+/** Grain, stronger in the dark. */
+uniform float grain : hint_range(0.0, 1.0) = 0.25;
+/** White scratches and the band of static that climbs the picture. */
+uniform float tracking : hint_range(0.0, 1.0) = 0.35;
+/** The torn lines at the bottom, where the heads of the recorder switch. */
+uniform float torn_bottom : hint_range(0.0, 1.0) = 0.5;
+/** Faded blacks and colours. */
+uniform float wear : hint_range(0.0, 1.0) = 0.4;
+
+const mat3 TO_YIQ = mat3(vec3(0.299, 0.596, 0.211), vec3(0.587, -0.274, -0.523), vec3(0.114, -0.322, 0.312));
+const mat3 TO_RGB = mat3(vec3(1.0, 1.0, 1.0), vec3(0.956, -0.272, -1.106), vec3(0.621, -0.647, 1.703));
+
+float hash(vec2 p) {
+	vec3 q = fract(vec3(p.xyx) * 0.1031);
+	q += dot(q, q.yzx + 33.33);
+	return fract((q.x + q.y) * q.z);
+}
+
+float noise(vec2 p) {
+	vec2 i = floor(p);
+	vec2 f = p - i;
+	f = f * f * (3.0 - 2.0 * f);
+	return mix(mix(hash(i), hash(i + vec2(1.0, 0.0)), f.x), mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), f.x), f.y);
+}
+
+vec3 tape(vec2 uv) {
+	return TO_YIQ * textureLod(screen, clamp(uv, 0.0, 1.0), 0.0).rgb;
+}
+
+void fragment() {
+	float aspect = SCREEN_PIXEL_SIZE.y / SCREEN_PIXEL_SIZE.x;
+	float px = 1.0 / (lines * aspect);
+	float frame = floor(mod(TIME, 60.0) * 30.0);
+	float row = floor(SCREEN_UV.y * lines);
+	vec2 uv = vec2(SCREEN_UV.x, (row + 0.5) / lines);
+
+	// Every line starts a little early or late.
+	float shift = (noise(vec2(row * 0.09, frame * 0.23)) - 0.5) * 3.0 + (hash(vec2(row, frame)) - 0.5) * 0.9;
+	shift *= wobble;
+	// The band of static climbs the screen in about 7 seconds, then waits.
+	float band_y = 1.25 - fract(TIME / 9.0) * 1.6;
+	float band = tracking * smoothstep(0.09, 0.0, abs(uv.y - band_y));
+	shift += band * (noise(vec2(row * 0.6, frame)) - 0.3) * 26.0;
+	// The last lines are pushed to the side.
+	float torn = torn_bottom * smoothstep(1.0 - 9.0 / lines, 1.0, uv.y);
+	shift += torn * (26.0 + 14.0 * noise(vec2(row * 0.5, frame * 0.7)));
+	uv.x += shift * px;
+
+	// Brightness keeps some detail, colour keeps almost none and arrives late.
+	vec3 c = vec3(0.0);
+	float total = 0.0;
+	for (int i = -2; i &lt;= 2; i++) {
+		float k = exp(-0.5 * float(i * i));
+		c.x += tape(uv + vec2(float(i) * softness * px, 0.0)).x * k;
+		total += k;
+	}
+	c.x /= total;
+	float sharp = tape(uv - vec2(3.0 * px, 0.0)).x;
+	c.x += (c.x - sharp) * 0.25 * softness;
+	total = 0.0;
+	for (int i = 0; i &lt; 12; i++) {
+		float k = exp(-0.16 * float(i));
+		c.yz += tape(uv - vec2((float(i) - 1.0) * 1.3 * smear * px, 0.0)).yz * k;
+		total += k;
+	}
+	c.yz /= total;
+
+	// Grain on the brightness, in short dashes, and slow stains on the colour.
+	vec2 g = vec2(floor(SCREEN_UV.x / px * 0.6), row);
+	c.x += (hash(g + frame * vec2(17.0, 31.0)) - 0.5) * 0.28 * grain * (1.15 - c.x);
+	c.yz += (vec2(noise(vec2(uv.x * 30.0, row * 0.2 + frame)), noise(vec2(uv.x * 30.0 + 40.0, row * 0.2 + frame))) - 0.5) * 0.12 * grain;
+	// White scratches: short, on a few lines, and everywhere in the band.
+	float dash = noise(vec2(SCREEN_UV.x / px * 0.12 + hash(vec2(row, frame)) * 90.0, row * 7.0 + frame * 3.0));
+	float rare = step(1.0 - 0.012 * tracking, hash(vec2(row * 1.7, frame + 9.0)));
+	c.x += smoothstep(0.72, 0.95, dash) * (rare * 0.8 + band * 1.1 + torn * 0.7);
+	c.yz *= 1.0 - 0.7 * band;
+
+	c.x = mix(c.x, 0.07 + c.x * 0.86, wear);
+	c.yz *= 1.0 - 0.35 * wear;
+	c += vec3(0.0, 0.012, 0.006) * wear;
+	COLOR = vec4(clamp(TO_RGB * c, 0.0, 1.0), 1.0);
+}</code></pre>
+<div class="text">
+<p>Both are free for any project, sold or not, with no credit to write.</p>
+<h2>What goes under it</h2>
+<p>For a whole game in that style, the <a href="../godot-ps1-starter/">free PS1 starter project</a> has the low resolution, the shaking vertices, the fog and a flashlight already set up. The <a href="../godot-ps1-skybox/">PS1 guide</a> explains each step, and there are <a href="../free-godot-skyboxes/">free skies for Godot</a>, <a href="../free-psx-horror-textures/">free horror textures</a> and a <a href="../godot-backrooms/">Backrooms generator</a> that looks very much at home on a tape.</p>
+</div>
+
+</main>
+<footer><div class="wrap">
+<p>Made by Noham677: <a href="https://noham677.itch.io">asset packs on itch.io</a>, <a href="https://noham677.gumroad.com">Gumroad</a>, <a href="https://bsky.app/profile/noham677.bsky.social">Bluesky</a>.</p>
+<p>No cookies and no trackers on these pages. The tools, the assets and the code were written with the help of an AI; no AI image, sound or 3D generator was used.</p>
+</div></footer>
+<script>
+document.querySelectorAll(".copy").forEach(b => b.onclick = async () => {
+  await navigator.clipboard.writeText(b.parentNode.nextElementSibling.textContent);
+  b.textContent = "Copied"; setTimeout(() => b.textContent = "Copy", 1500);
+});
+</script>
+</body>
+</html>

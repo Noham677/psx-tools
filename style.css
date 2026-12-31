@@ -123,3 +123,13 @@ footer{border-top:1px solid var(--line);margin-top:72px;padding:28px 0 48px;colo
 .font-row input[type=radio]{width:18px;height:18px}
 .font-row input[type=color]{width:44px;height:36px;padding:2px;background:var(--deep);border:2px solid var(--line)}
 .font-row .btn{margin:0}
+.lab{max-width:980px}
+.lab-view{position:relative;max-width:820px;margin:0 0 14px;border:2px solid var(--line);background:#000}
+.lab-view canvas{display:block;width:100%;aspect-ratio:4/3;cursor:pointer;touch-action:pan-y}
+.lab-hint{position:absolute;right:12px;bottom:8px;margin:0;font:16px/1.5 "Retro Pixel",sans-serif;color:#fff;text-shadow:2px 2px 0 #000;pointer-events:none}
+.lab .btn[aria-pressed=true]{color:#211018;background:var(--rose)}
+.lab-pics{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 10px}
+.lab-pics button{padding:0;border:2px solid var(--line);background:none;cursor:pointer;line-height:0}
+.lab-pics button[aria-pressed=true]{border-color:var(--rose)}
+.lab-pics img{display:block;width:96px;height:72px;object-fit:cover}
+.lab .sliders output{float:right;color:var(--cream)}
