@@ -336,13 +336,13 @@ const SkyMaker = (() => {
   function join(parts) { const out = new Uint8Array(parts.reduce((s, p) => s + p.length, 0)); let o = 0; for (const p of parts) { out.set(p, o); o += p.length; } return out; }
   const deflate = async b => new Uint8Array(await new Response(new Blob([b]).stream().pipeThrough(new CompressionStream("deflate"))).arrayBuffer());
 
-  async function png(idx, w, pal) {
+  async function png(idx, w, pal, alpha) {                              // alpha : opacité de chaque couleur, facultatif
     const h = idx.length / w, raw = new Uint8Array((w + 1) * h);
     for (let y = 0; y < h; y++) raw.set(idx.subarray(y * w, (y + 1) * w), y * (w + 1) + 1);
     const be = v => Uint8Array.of(v >>> 24, v >>> 16, v >>> 8, v);
     const chunk = (type, data) => { const body = join([text(type), data]); return join([be(data.length), body, be(crc32(body))]); };
     return join([Uint8Array.of(137, 80, 78, 71, 13, 10, 26, 10), chunk("IHDR", join([be(w), be(h), Uint8Array.of(8, 3, 0, 0, 0)])),
-                 chunk("PLTE", Uint8Array.from(pal.flat())), chunk("IDAT", await deflate(raw)), chunk("IEND", new Uint8Array(0))]);
+                 chunk("PLTE", Uint8Array.from(pal.flat())), ...(alpha ? [chunk("tRNS", alpha)] : []), chunk("IDAT", await deflate(raw)), chunk("IEND", new Uint8Array(0))]);
   }
 
   function zip(files, date = new Date()) {

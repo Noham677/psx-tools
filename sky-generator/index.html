@@ -442,11 +442,11 @@ uniform vec3 seed, hor, glow, light, shade, land, sun; uniform float clouds, det
 const float R = 42., LOW = 1., TOP = 1.75;
 float shape(vec3 p, int n) {
   float h = (length(p + vec3(0., R, 0.)) - R - LOW) / (TOP - LOW), body = smoothstep(0., .18, h) * smoothstep(1., .35, h);
-  if (body <= 0.) return 0.;
-  vec3 k = p * vec3(.62, .8, .62) + seed; float s = fbm(k * .33 + 9., 2) * .7 + fbm(k, 3) - mix(.42, -.32, clouds);
-  if (s < -.22) return 0.;
-  s += (fbm(k * 3.7 + 3., n) * .62 + .3 * fbm(k * 13., 3)) * detail;
-  return clamp(s * 6.5, 0., 1.) * body;
+  if (body > 0.) {
+    vec3 k = p * vec3(.62, .8, .62) + seed; float s = fbm(k * .33 + 9., 2) * .7 + fbm(k, 3) - mix(.42, -.32, clouds);
+    if (s >= -.22) body *= clamp((s + (fbm(k * 3.7 + 3., n) * .62 + .3 * fbm(k * 13., 3)) * detail) * 6.5, 0., 1.); else body = 0.;
+  }
+  return body;
 }
 float shell(float y, float h) { return sqrt(R * R * y * y + 2. * R * h + h * h) - R * y; }
 void main() {
@@ -457,7 +457,8 @@ void main() {
     for (int i = 0; i < steps && sum.a < .985; i++, t += step_) {
       vec3 p = v * t; float k = shape(p, 4);
       if (k <= .003) continue;
-      float block = shape(p + to * .13, 3) + shape(p + to * .34, 2) + .7 * shape(p + to * .7, 2), lit = exp(-block * 1.25), far = 1. - exp(-max(t - 1.6, 0.) * .2);
+      float block = 0.; for (int j = 0; j < 3 * one; j++) block += (j == 2 ? .7 : 1.) * shape(p + to * (j == 0 ? .13 : j == 1 ? .34 : .7), j == 0 ? 3 : 2);
+      float lit = exp(-block * 1.25), far = 1. - exp(-max(t - 1.6, 0.) * .2);
       vec3 c = mix(shade, light, clamp(lit * 1.1, 0., 1.)) + glow * lit * (.5 * pow(side, 10.) + .1 * pow(side, 3.));
       c = mix(c, haze, far * .88); float al = (1. - exp(-k * step_ * 9.)) * (1. - .55 * far);
       sum += vec4(c, 1.) * al * (1. - sum.a);
@@ -466,7 +467,7 @@ void main() {
   vec2 w = v.xz / max(length(v.xz), 1e-4); float rise = v.y / max(length(v.xz), 1e-4);
   vec3 floor_ = mix(haze, land, .25 + .75 * smoothstep(.0, -.35, v.y)); float under = smoothstep(pix, -pix, v.y);
   sum = vec4(floor_, 1.) * under + sum * (1. - under);
-  for (int i = 0; i < 4; i++) {
+  for (int i = 0; i < 4 * one; i++) {
     float k = float(i), f = 1.6 + 1.3 * k, n = fbm(vec3(w * f, k * 7.3) + seed.zxy, 8), ridge = .32 - abs(fbm(vec3(w * f * .9, k * 3.1) + seed.yzx, 7)) * 1.5;
     float top = hills * 1.55 * ((.2 - .04 * k) * (ridge + .35) + .16 * n * (1. - .12 * k)) - .012 * k - .004, in_ = smoothstep(top + pix, top - pix, rise) * step(.001, hills);
     vec3 c = mix(haze, land, .2 + .24 * k); c = mix(c, haze, .35 * smoothstep(.02, -.03, rise) * (1. - .25 * k)); c = mix(c, floor_, smoothstep(-.02, -.3, rise));
@@ -499,7 +500,7 @@ const sky_mode = {
 const START = "sky";
 // Générateur de ciels : tout est calculé dans la direction regardée, donc sans couture ni pôle étiré. Deux modes : l'espace (ici) et le ciel (site/skygen-sky.js).
 // Repère de site/cubemap.js : haut = +y, centre du panorama = -z, droite du centre = +x. Testé par tools/spacegen/test.py.
-(() => {
+(async () => {
   const $ = id => document.getElementById(id), view = $("view"), ctx = view.getContext("2d");
   const board = document.createElement("canvas"), gl = board.getContext("webgl2", { antialias: false, alpha: false, preserveDrawingBuffer: true });
   const say = t => { $("say").textContent = t; };
@@ -520,19 +521,21 @@ vec3 dir(vec2 c) {
   if (flat_ == 1) { float a = c.x * PI, b = -c.y * PI * .5; return vec3(sin(a) * cos(b), sin(b), -cos(a) * cos(b)); }
   return normalize(f + c.x * slope.x * r + c.y * slope.y * d);
 }`;
+  // Bruit de Perlin : les pentes viennent d'une table (texture 3D). Calculées dans le shader, Windows mettait 80 s à le compiler (31/12).
   const NOISE = `
-uvec3 pcg(uvec3 v) { v = v * 1664525u + 1013904223u; v.x += v.y * v.z; v.y += v.z * v.x; v.z += v.x * v.y; v ^= v >> 16u; v.x += v.y * v.z; v.y += v.z * v.x; v.z += v.x * v.y; return v; }
-float corner(ivec3 i, ivec3 c, vec3 t) { return dot(vec3(pcg(uvec3(i + c + 32768))) * (2. / 4294967295.) - 1., t - vec3(c)); }
+uniform highp sampler3D grad;
+float corner(ivec3 i, ivec3 c, vec3 t) { return dot(texelFetch(grad, (i + c) & 63, 0).rgb * 2. - 1., t - vec3(c)); }
 float noise(vec3 p) {
   vec3 l = floor(p), t = p - l, u = t * t * t * (t * (t * 6. - 15.) + 10.); ivec3 i = ivec3(l);
   return mix(mix(mix(corner(i, ivec3(0, 0, 0), t), corner(i, ivec3(1, 0, 0), t), u.x), mix(corner(i, ivec3(0, 1, 0), t), corner(i, ivec3(1, 1, 0), t), u.x), u.y),
              mix(mix(corner(i, ivec3(0, 0, 1), t), corner(i, ivec3(1, 0, 1), t), u.x), mix(corner(i, ivec3(0, 1, 1), t), corner(i, ivec3(1, 1, 1), t), u.x), u.y), u.z);
 }`, FBM = `
-float fbm(vec3 p, int n) { float s = 0., a = .5; for (int k = 0; k < n; k++) { s += a * noise(p); p = p.yzx * 2.03 + 17.17; a *= .53; } return s; }`;
+uvec3 pcg(uvec3 v) { v = v * 1664525u + 1013904223u; v.x += v.y * v.z; v.y += v.z * v.x; v.z += v.x * v.y; v ^= v >> 16u; v.x += v.y * v.z; v.y += v.z * v.x; v.z += v.x * v.y; return v; }
+uniform int one;   // vaut 1 : le compilateur de Windows ne peut plus déplier les boucles, ce qui lui prenait une minute
+float fbm(vec3 p, int n) { float s = 0., a = .5; for (int k = 0; k < n * one; k++) { s += a * noise(p); p = p.yzx * 2.03 + 17.17; a *= .53; } return s; }`;
   // Bruit lu dans une petite texture 3D : dix fois plus léger à compiler et à calculer, pour les nuages.
   const SOFT = `
 uniform highp sampler3D vol;
-uvec3 pcg(uvec3 v) { v = v * 1664525u + 1013904223u; v.x += v.y * v.z; v.y += v.z * v.x; v.z += v.x * v.y; v ^= v >> 16u; v.x += v.y * v.z; v.y += v.z * v.x; v.z += v.x * v.y; return v; }
 float noise(vec3 p) { vec3 l = floor(p), u = p - l; u = u * u * u * (u * (u * 6. - 15.) + 10.); return textureLod(vol, (l + u + .5) / 32., 0.).r * 1.24 - .62; }`;
   const FULL = "#version 300 es\nin vec2 p; out vec2 q; void main() { q = p; gl_Position = vec4(p, 0., 1.); }";
   const GAS = `
@@ -598,11 +601,9 @@ void main() {
 in vec2 q; out vec4 o;
 uniform vec3 seed, centre, sun, a, b, c; uniform mat3 tilt; uniform float size, solid, dim, rough; uniform int kind;
 vec4 rings(vec3 v, float s, out float dist) {
-  vec3 n = tilt[1]; float t = dot(centre, n) / dot(v, n); dist = t;
-  vec3 at = v * t - centre; float e = length(at) / s, w = min(fwidth(e), .2);
-  if (t <= 0.) return vec4(0.);
-  float in_ = smoothstep(1.38 - w, 1.38 + w, e) * smoothstep(2.35 + w, 2.35 - w, e);
-  if (in_ <= 0.) return vec4(0.);
+  vec3 n = tilt[1]; float q = dot(v, n), t = dot(centre, n) / (abs(q) < 1e-5 ? 1e-5 : q); dist = t;
+  vec3 at = v * t - centre; float e = min(length(at) / s, 9.), w = clamp(fwidth(e), 1e-5, .2);
+  float in_ = smoothstep(1.38 - w, 1.38 + w, e) * (1. - smoothstep(2.35 - w, 2.35 + w, e)) * step(0., t);
   float k = .55 + .9 * noise(vec3(e * 9., seed.xy)) + .5 * noise(vec3(e * 31., seed.yz)); k *= smoothstep(.0, .03 + w, abs(e - 1.93) - .02);
   float along = dot(at, sun), far = length(at - sun * along) / s, lit = along < 0. ? smoothstep(.96, 1.04, far) : 1.;
   return vec4(mix(b, c, .5 + noise(vec3(e * 14., 3., 1.))) * (.12 + .88 * lit) * .95, clamp(k, 0., 1.) * in_ * .85);
@@ -639,17 +640,18 @@ void main() {
   o = vec4(k.rgb * dim, k.a * solid);
 }`;
 
-  function program(vs, fs) {
+  const later = gl.getExtension("KHR_parallel_shader_compile"), wait = ms => new Promise(done => setTimeout(done, ms));
+  function start(vs, fs) {                                                 // compile sans rien demander : la carte graphique travaille en parallèle
     const p = gl.createProgram();
-    for (const [t, s] of [[gl.VERTEX_SHADER, vs], [gl.FRAGMENT_SHADER, fs]]) {
-      const h = gl.createShader(t);
-      gl.shaderSource(h, s); gl.compileShader(h);
-      if (!gl.getShaderParameter(h, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(h));
-      gl.attachShader(p, h);
-    }
+    for (const [t, s] of [[gl.VERTEX_SHADER, vs], [gl.FRAGMENT_SHADER, fs]]) { const h = gl.createShader(t); gl.shaderSource(h, s); gl.compileShader(h); gl.attachShader(p, h); }
     gl.bindAttribLocation(p, 0, "p"); gl.bindAttribLocation(p, 1, "star"); gl.bindAttribLocation(p, 2, "tint");
     gl.linkProgram(p);
-    if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p));
+    return p;
+  }
+  async function program(p) {
+    if (!p) return null;
+    while (later && !gl.isContextLost() && !gl.getProgramParameter(p, later.COMPLETION_STATUS_KHR)) await wait(30);
+    if (!gl.getProgramParameter(p, gl.LINK_STATUS)) { say("Sorry, this graphics card can't draw the sky. Try another browser."); throw new Error([gl.getProgramInfoLog(p), ...gl.getAttachedShaders(p).map(h => gl.getShaderInfoLog(h))].join(" ")); }
     const at = {};
     for (let i = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS); i--;) { const n = gl.getActiveUniform(p, i).name; at[n.replace("[0]", "")] = gl.getUniformLocation(p, n); }
     return { p, at };
@@ -675,10 +677,22 @@ void main() {
       gl.uniformMatrix3fv(u.turn, false, sky.turn); gl.uniform1f(u.gas, S.gas / 100); gl.uniform1f(u.sharp, S.contrast / 100); gl.uniform1f(u.milky, S.milky / 100); gl.uniform1f(u.sunOn, S.sun);
     } };
   const M = START === "space" ? space_mode : sky_mode, SLIDERS = Object.keys(M.sliders);
-  const backP = program(FULL, COMMON + NOISE + FBM + M.back), frontP = M.front && program(FULL, COMMON + SOFT + FBM + M.front), starP = program(STARV, STARF), worldP = program(FULL, WORLD);
+  say("Getting your graphics card ready. The first time takes a few seconds.");
+  const jobs = [start(FULL, COMMON + NOISE + FBM + M.back), M.front && start(FULL, COMMON + SOFT + FBM + M.front), start(STARV, STARF), start(FULL, WORLD)];
+  await wait(0);
+  const backP = await program(jobs[0]), frontP = await program(jobs[1]), starP = await program(jobs[2]), worldP = await program(jobs[3]);
+  say("");
   const quad = gl.createBuffer(), stars = gl.createBuffer();
   gl.bindBuffer(gl.ARRAY_BUFFER, quad); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
   gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+  {
+    const slope = random("slopes"), table = Uint8Array.from({ length: 786432 }, () => slope() * 256);
+    gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_3D, gl.createTexture()); gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
+    gl.texImage3D(gl.TEXTURE_3D, 0, gl.RGB8, 64, 64, 64, 0, gl.RGB, gl.UNSIGNED_BYTE, table);
+    for (const k of [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER]) gl.texParameteri(gl.TEXTURE_3D, k, gl.NEAREST);
+    for (const p of [backP, frontP, worldP]) if (p) { gl.useProgram(p.p); if (p.at.grad) gl.uniform1i(p.at.grad, 1); if (p.at.one) gl.uniform1i(p.at.one, 1); }
+    gl.activeTexture(gl.TEXTURE0);
+  }
   if (frontP) {
     const grain = random("noise"), cube = Uint8Array.from({ length: 32768 }, () => grain() * 256);
     gl.bindTexture(gl.TEXTURE_3D, gl.createTexture()); gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1); gl.texImage3D(gl.TEXTURE_3D, 0, gl.R8, 32, 32, 32, 0, gl.RED, gl.UNSIGNED_BYTE, cube);
