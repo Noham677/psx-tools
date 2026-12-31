@@ -440,8 +440,8 @@ void main(){mat4 m=B[int(j.x)]*w.x+B[int(j.y)]*w.y+B[int(j.z)]*w.z+B[int(j.w)]*w
   $('fresh').onclick = () => { S = CM.random(); $('name').value = NAMES[Math.floor(Math.random() * NAMES.length)]; change(); };
   $('glb').onclick = async () => save(file() + '.glb', CM.glb(D, M, await png(M), file()), 'model/gltf-binary');
   $('png').onclick = async () => save(file() + '.png', await png(M), 'image/png');
-  $('ten').onclick = async () => { $('ten').disabled = true; save('ps1_people.zip', await crowd(10), 'application/zip'); $('ten').disabled = false; };
-  $('link').onclick = async () => { history.replaceState(null, '', '#' + CM.write(S)); try { await navigator.clipboard.writeText(location.href); say('Link copied. It opens this exact person.'); } catch { say('Copy the address of this page: it opens this exact person.'); } };
+  $('ten').onclick = async () => { $('ten').disabled = true; say('Making 10 people...'); save('ps1_people.zip', await crowd(10), 'application/zip'); $('ten').disabled = false; };
+  $('link').onclick = async () => { history.replaceState(null, '', '#' + CM.write(S)); try { await navigator.clipboard.writeText(BASE + CM.write(S)); say('Link copied. It opens this exact person.'); } catch { say(BASE + CM.write(S)); } };
   $('spin').onchange = () => { spin = $('spin').checked; };
   view.onpointerdown = e => { held = e.clientX; view.setPointerCapture(e.pointerId); };
   view.onpointermove = e => { if (held === null) return; yaw += (e.clientX - held) / view.clientWidth * 5; held = e.clientX; spin = $('spin').checked = false; };
