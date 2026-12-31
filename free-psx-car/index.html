@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Free PSX car and street props, low poly PS1 style (GLB, FBX)</title>
+<meta name="description" content="A free low-poly car in PS1 style, with a hydrant, a bench, a bin and a traffic cone. GLB and FBX for Godot, Unity, Unreal and Blender, and a town at night to walk in.">
+<link rel="canonical" href="https://noham677.github.io/psx-tools/free-psx-car/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Free PSX car and street props, low poly PS1 style (GLB, FBX)">
+<meta property="og:description" content="A free low-poly car in PS1 style, with a hydrant, a bench, a bin and a traffic cone. GLB and FBX for Godot, Unity, Unreal and Blender, and a town at night to walk in.">
+<meta property="og:url" content="https://noham677.github.io/psx-tools/free-psx-car/">
+<meta property="og:image" content="https://noham677.github.io/psx-tools/img/og-car.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#14152a">
+<link rel="icon" href="../img/icon.png">
+<link rel="stylesheet" href="../style.css">
+
+</head>
+<body>
+<nav><div class="wrap">
+<a href="../">PSX Skybox Maker</a>
+<a href="../panorama-to-cubemap/">Cubemap converter</a>
+<a href="../sky-generator/">Sky generator</a>
+<a href="../space-skybox-generator/">Space generator</a>
+<a href="../sky-viewer/">Sky viewer</a>
+<a href="../texture-maker/">Texture maker</a>
+<a href="../model-maker/">Model maker</a>
+<a href="../ps1-character-maker/">Character maker</a>
+<a href="../ps1-filter/">PS1 filter</a>
+<a href="../ps1-look/">PS1 look</a>
+<a href="../godot-ps1-skybox/">Godot</a>
+<a href="../unity-ps1-skybox/">Unity</a>
+<a href="../blender-ps1-look/">Blender</a>
+<a href="../free-psx-assets/">Free assets</a>
+<a href="../free-psx-skyboxes/">Free skyboxes</a>
+</div></nav>
+<main class="wrap">
+<h1>Free PSX car, and a street to park it in</h1>
+<p class="lead text">A rusty red saloon of 678 triangles, a hydrant, a bench, a bin and a traffic cone, made for retro horror games. Walk down the street they come from first: it runs in your browser.</p>
+<div class="game" id="game" style="background-image:url(../img/night-play.jpg)"><button type="button" class="btn" id="play">Walk in the street</button><a class="btn" href="../play/night-street/">Open it in a full window</a></div>
+<p>Click the picture, then W A S D or the arrows, Shift to run, and the mouse. On a phone, the left half walks and the right half looks around. About 5 MB to load, once. No sound, and nothing jumps at you.</p>
+<script>
+document.getElementById("play").onclick = () => {
+  const f = document.createElement("iframe");
+  f.src = "../play/night-street/"; f.title = "Night street demo"; f.allow = "fullscreen; autoplay";
+  document.getElementById("game").replaceChildren(f); f.focus();
+};
+</script>
+<div class="quad">
+<figure><img src="../img/prop-car_red.png" width="480" height="480" alt="Car, 678 triangles, PS1-style 3D model"><figcaption>Car, 678 triangles</figcaption></figure>
+<figure><img src="../img/prop-hydrant.png" width="480" height="480" alt="Hydrant, 304, PS1-style 3D model"><figcaption>Hydrant, 304</figcaption></figure>
+<figure><img src="../img/prop-bench.png" width="480" height="480" alt="Bench, 156, PS1-style 3D model"><figcaption>Bench, 156</figcaption></figure>
+<figure><img src="../img/prop-trash_can.png" width="480" height="480" alt="Bin, 142, PS1-style 3D model"><figcaption>Bin, 142</figcaption></figure>
+<figure><img src="../img/prop-traffic_cone.png" width="480" height="480" alt="Traffic cone, 40, PS1-style 3D model"><figcaption>Traffic cone, 40</figcaption></figure>
+</div>
+<div class="text">
+<p><a class="cta" href="../files/psx-night-street-free-sampler.zip" download>Download the five models (zip, 1.2 MB)</a></p>
+<p>No account and no e-mail. Free for commercial games.</p>
+<h2>What's in the zip</h2>
+<div class="table"><table>
+<tr><th>Folder</th><th>For</th></tr>
+<tr><td><code>glb</code></td><td>Godot, Unreal and Blender. The texture is inside each file</td></tr>
+<tr><td><code>fbx</code></td><td>Unity, Unreal and Maya. Without the texture</td></tr>
+<tr><td><code>textures</code></td><td>One picture of 512 x 512 that the five models share</td></tr>
+</table></div>
+<p>1 unit is 1 metre: the car is 4.5 m long and 1.4 m high. The pivot is on the ground, in the middle.</p>
+<h2>Put the car in your engine</h2>
+<ul>
+<li><strong>Godot 4:</strong> drop the GLB in the project. The pixels stay sharp and the shading is already there.</li>
+<li><strong>Unity:</strong> import the FBX and the PNG, set the texture to Point (no filter) with no compression, and give it to the material. The soft shading is in the vertex colours, which the standard shaders ignore. A <a href="../unity-ps1-shader/">free PS1 shader</a> shows them.</li>
+<li><strong>Unreal:</strong> texture group 2D Pixels, no mipmaps, and multiply the texture by a Vertex Color node.</li>
+<li><strong>Blender:</strong> import the GLB. Everything is set.</li>
+</ul>
+<p>The car is one mesh, so the wheels don't turn. It is a car to hide behind, not one to drive.</p>
+<h2>Light a street at night like this one</h2>
+<p>The demo has 725 pieces and 21 small lights. These are its settings, for Godot 4 with the Compatibility renderer:</p>
+<div class="table"><table>
+<tr><th>What</th><th>Setting</th></tr>
+<tr><td>Sky and fog</td><td>The same dark blue for both, <code>#1b2233</code>, fog density 0.028</td></tr>
+<tr><td>Ambient light</td><td>Blue, weak: <code>#5c698f</code>, energy 0.55</td></tr>
+<tr><td>Moon</td><td>One directional light, energy 0.35, no shadows</td></tr>
+<tr><td>Street lamps</td><td>Orange <code>#ffc27a</code>, range 12.5 m, 5 m above the ground</td></tr>
+<tr><td>Shop and signs</td><td>A small light of the colour of the sign, range 5 m, in front of it</td></tr>
+<tr><td>Windows</td><td>No light at all: only a glow map in the Emission slot</td></tr>
+</table></div>
+<p>Two or three of the lamps flicker. Leave a dark gap between two lamps: the player looks there first.</p>
+<h2>Licence</h2>
+<p>Free for commercial and personal projects (games, films, renders), changed or not, with no credit. The one thing you can't do is sell or share the models themselves as an asset pack. They were built by scripts written with the help of an AI coding assistant. No AI image or 3D generator was used.</p>
+<h2>The rest of the street</h2>
+<p>Everything you see in the demo is in <a href="https://noham677.gumroad.com/l/psx-night-street">PSX Night Street Kit</a> ($9.99): 82 models, with four more vehicles, the shops and the buildings, the road, the phone booth, the bus stop, fences and roofs. The street itself is in it, as a Unity scene and as a Godot project.</p>
+<p>Free things that go with it: <a href="../free-low-poly-people/">8 people</a> who can <a href="../godot-npc-wander/">walk around by themselves</a>, <a href="../free-psx-street-textures/">8 street textures</a>, a <a href="../free-psx-monster/">monster</a>, <a href="../free-psx-trees/">dead trees</a> and <a href="../free-horror-sounds/">horror sounds</a>.</p>
+</div>
+
+</main>
+<footer><div class="wrap">
+<p>Made by Noham677: <a href="https://noham677.itch.io">asset packs on itch.io</a>, <a href="https://noham677.gumroad.com">Gumroad</a>, <a href="https://bsky.app/profile/noham677.bsky.social">Bluesky</a>.</p>
+<p>No cookies and no trackers on these pages. The tools, the assets and the code were written with the help of an AI; no AI image, sound or 3D generator was used.</p>
+</div></footer>
+<script>
+document.querySelectorAll(".copy").forEach(b => b.onclick = async () => {
+  await navigator.clipboard.writeText(b.parentNode.nextElementSibling.textContent);
+  b.textContent = "Copied"; setTimeout(() => b.textContent = "Copy", 1500);
+});
+</script>
+</body>
+</html>
