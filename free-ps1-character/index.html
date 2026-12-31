@@ -93,7 +93,7 @@ func _physics_process(delta: float) -&gt; void:
 <h2>Put the flashlight in his hand</h2>
 <p>Add a BoneAttachment3D under the Skeleton3D, choose the bone <code>hand_r</code>, and put the thing under it. Turning it the right way by hand is slow, so <code>character.gd</code> in the zip does it for you: <code>c.hold(load("res://glb/item_flashlight.glb").instantiate())</code>.</p>
 <h2>Someone else</h2>
-<p>The <a href="../ps1-character-maker/">PS1 character maker</a> gives you other people with six of these clips: pick a face, hair, clothes and colours in your browser, and download a GLB. It has the same skeleton, so Eli's clips fit them too. To fill a street, take the <a href="../godot-npc-wander/">8 free people who walk around by themselves</a> in Godot.</p>
+<p>The <a href="../ps1-character-maker/">PS1 character maker</a> gives you other people with six of these clips: pick a face, hair, clothes and colours in your browser, and download a GLB. It has the same skeleton, so Eli's clips fit them too. To fill a street, take the <a href="../godot-npc-wander/">8 free people who walk around by themselves</a> in Godot, or <a href="../unity-npc-wander/">in Unity</a>.</p>
 <h2>Good to know</h2>
 <ul>
 <li>Each part follows one bone, as on the first PlayStation. The joints are hard on purpose.</li>

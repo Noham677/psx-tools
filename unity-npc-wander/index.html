@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NPCs that wander in Unity (free script and 8 animated people)</title>
+<meta name="description" content="A Unity NavMeshAgent script for NPCs that walk around, stop, look around, avoid each other and turn to the player. Free package with 8 Humanoid people.">
+<link rel="canonical" href="https://noham677.github.io/psx-tools/unity-npc-wander/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="NPCs that wander in Unity (free script and 8 animated people)">
+<meta property="og:description" content="A Unity NavMeshAgent script for NPCs that walk around, stop, look around, avoid each other and turn to the player. Free package with 8 Humanoid people.">
+<meta property="og:url" content="https://noham677.github.io/psx-tools/unity-npc-wander/">
+<meta property="og:image" content="https://noham677.github.io/psx-tools/img/og-unity-npc.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#14152a">
+<link rel="icon" href="../img/icon.png">
+<link rel="stylesheet" href="../style.css">
+
+</head>
+<body>
+<nav><div class="wrap">
+<a href="../">PSX Skybox Maker</a>
+<a href="../panorama-to-cubemap/">Cubemap converter</a>
+<a href="../sky-generator/">Sky generator</a>
+<a href="../space-skybox-generator/">Space generator</a>
+<a href="../sky-viewer/">Sky viewer</a>
+<a href="../texture-maker/">Texture maker</a>
+<a href="../model-maker/">Model maker</a>
+<a href="../ps1-character-maker/">Character maker</a>
+<a href="../ps1-filter/">PS1 filter</a>
+<a href="../ps1-look/">PS1 look</a>
+<a href="../godot-ps1-skybox/">Godot</a>
+<a href="../unity-ps1-skybox/">Unity</a>
+<a href="../blender-ps1-look/">Blender</a>
+<a href="../free-psx-assets/">Free assets</a>
+<a href="../free-psx-skyboxes/">Free skyboxes</a>
+</div></nav>
+<main class="wrap">
+<h1>NPCs that wander in Unity</h1>
+<p class="lead text">People who cross the street, stop, look around and go on make an empty level feel lived in. Here's a short script for a NavMeshAgent, a way to build the NavMesh when the scene starts, and eight animated people to start with.</p>
+<figure><video src="../img/unity-npc.mp4" poster="../img/unity-npc-1.jpg" width="960" height="540" controls playsinline preload="none" aria-label="Eight low poly people walk around a small street, avoid the walls and each other, and three of them stop to wave at the camera"></video><figcaption>Eight people, one script. Click someone and they wave at you. No sound.</figcaption></figure>
+<div class="text">
+<p><a class="cta" href="../files/unity-wandering-npcs.zip" download>Download the package (zip, 2.1 MB)</a></p>
+<p>No account and no e-mail. Import it in a 3D project, open the scene <code>Noham677/WanderingNPCs/Demo/WanderingNPCs_Demo</code> and press Play. Tested in Unity 2022.3 on Windows, in Built-in and in URP. I haven't tried it in Unity 6.</p>
+<h2>1. What an NPC is made of</h2>
+<p>Each of the 8 prefabs has four components:</p>
+<ul>
+<li><strong>Animator</strong>, with one state per clip and no transitions. The script fades from one to the other by name.</li>
+<li><strong>Nav Mesh Agent</strong>, which finds the way and walks around the walls. It's off in the prefab, and the script turns it on.</li>
+<li><strong>Capsule Collider</strong>, so a ray or an overlap test can find the person</li>
+<li><strong>Wandering Npc</strong>, the script</li>
+</ul>
+<h2>2. The script</h2>
+<p>It has two states. Standing, the person plays a clip and waits. When the time runs out, they pick a random point in their area and walk there.</p>
+<div class="file"><span>WanderingNpc.cs</span><button class="copy" type="button">Copy</button></div>
+<pre tabindex="0"><code class="csharp">using UnityEngine;
+using UnityEngine.AI;
+
+/// &lt;summary&gt;
+/// Walks to a random place on the NavMesh, stops for a while, and goes on.
+/// Needs an Animator whose states have the names of the clips: walk, idle, look_around...
+/// &lt;/summary&gt;
+[RequireComponent(typeof(NavMeshAgent), typeof(Animator))]
+public class WanderingNpc : MonoBehaviour
+{
+    [Tooltip("Width and depth of its area in metres, around the place where it starts.")]
+    public Vector2 area = new Vector2(16f, 8f);
+    [Tooltip("Ground speed of the walk clip, in metres per second.")]
+    public float walkSpeed = 0.95f;
+    [Tooltip("Shortest and longest stop, in seconds.")]
+    public Vector2 stop = new Vector2(2f, 7f);
+    [Tooltip("One of these plays at each stop.")]
+    public string[] stopClips = { "idle", "look_around", "arms_crossed" };
+
+    private NavMeshAgent agent;
+    private Animator animator;
+    private NavMeshPath path;
+    private Vector3 home;
+    private Transform friend;       // someone to look at while it stands still
+    private float wait, stuck;
+    private bool walking;
+
+    private void Start()
+    {
+        agent = GetComponent&lt;NavMeshAgent&gt;();
+        animator = GetComponent&lt;Animator&gt;();
+        path = new NavMeshPath();
+        home = transform.position;
+        agent.enabled = true;                 // off in the prefab: the NavMesh may be built when the scene starts
+        agent.speed = walkSpeed;
+        Stay();
+        wait = Random.Range(0.1f, 3f);        // they don't all leave at once
+    }
+
+    private void Update()
+    {
+        if (!walking)
+        {
+            if (friend != null) Turn(friend.position - transform.position);
+            wait -= Time.deltaTime;
+            if (wait &lt;= 0f) Go();
+            return;
+        }
+        float speed = agent.velocity.magnitude;
+        animator.speed = Mathf.Clamp(speed / walkSpeed, 0.3f, 1.3f);      // slower steps when the agent slows down: the feet don't slide
+        stuck = speed &lt; walkSpeed * 0.2f ? stuck + Time.deltaTime : 0f;
+        if (!agent.pathPending &amp;&amp; agent.remainingDistance &lt; 0.3f || stuck &gt; 1.5f) Stay();
+    }
+
+    private void Go()
+    {
+        friend = null;
+        for (int i = 0; i &lt; 10; i++)
+        {
+            Vector3 p = home + new Vector3(Random.Range(-0.5f, 0.5f) * area.x, 0f, Random.Range(-0.5f, 0.5f) * area.y);
+            if (!NavMesh.SamplePosition(p, out NavMeshHit hit, 1f, NavMesh.AllAreas)) continue;                  // inside a house
+            if (!agent.CalculatePath(hit.position, path) || path.status != NavMeshPathStatus.PathComplete) continue;   // on a roof, behind a fence
+            agent.SetPath(path);
+            stuck = 0f;
+            walking = true;
+            animator.CrossFadeInFixedTime("walk", 0.2f);
+            return;
+        }
+        Stay();
+    }
+
+    private void Stay()
+    {
+        walking = false;
+        if (agent.isOnNavMesh) agent.ResetPath();
+        wait = Random.Range(stop.x, stop.y);
+        animator.speed = 1f;
+        animator.CrossFadeInFixedTime(stopClips[Random.Range(0, stopClips.Length)], 0.2f);
+    }
+
+    /// &lt;summary&gt;Stops, turns to someone and plays a clip: npc.Greet(player.transform, "talk", 4f)&lt;/summary&gt;
+    public void Greet(Transform who, string clip = "wave", float seconds = 2f)
+    {
+        Stay();
+        friend = who;
+        wait = seconds;
+        animator.CrossFadeInFixedTime(clip, 0.2f);
+    }
+
+    private void Turn(Vector3 way)
+    {
+        way.y = 0f;
+        if (way.sqrMagnitude &lt; 0.01f) return;
+        transform.rotation = Quaternion.RotateTowards(transform.rotation, Quaternion.LookRotation(way), 230f * Time.deltaTime);
+    }
+}</code></pre>
+<p>Two checks matter when it picks a point. <code>SamplePosition</code> skips the points that fall inside a house. <code>CalculatePath</code> skips the ones that can't be reached, like a flat roof, which is also a place to walk for the NavMesh.</p>
+<h2>3. A NavMesh without a package</h2>
+<p>This script builds it from the colliders when the scene starts. Put the floor and the walls under one object and add it there:</p>
+<div class="file"><span>NavMeshOnStart.cs</span><button class="copy" type="button">Copy</button></div>
+<pre tabindex="0"><code class="csharp">using System.Collections.Generic;
+using UnityEngine;
+using UnityEngine.AI;
+
+/// &lt;summary&gt;
+/// Builds the NavMesh from the colliders under this object when the scene starts. No package and no baked file.
+/// Good for small or generated levels. For a big one, bake it in the editor and remove this script.
+/// &lt;/summary&gt;
+[DefaultExecutionOrder(-100)]
+public class NavMeshOnStart : MonoBehaviour
+{
+    [Tooltip("Room to keep between the walls and the people, in metres.")]
+    public float radius = 0.4f;
+    public float height = 1.8f;
+
+    private NavMeshDataInstance instance;
+
+    private void OnEnable()
+    {
+        var sources = new List&lt;NavMeshBuildSource&gt;();
+        NavMeshBuilder.CollectSources(transform, ~0, NavMeshCollectGeometry.PhysicsColliders, 0, new List&lt;NavMeshBuildMarkup&gt;(), sources);
+        var bounds = new Bounds(transform.position, Vector3.one);
+        foreach (var c in GetComponentsInChildren&lt;Collider&gt;()) bounds.Encapsulate(c.bounds);
+        bounds.Expand(2f);
+
+        NavMeshBuildSettings settings = NavMesh.GetSettingsByID(0);      // 0 is the "Humanoid" agent type
+        settings.agentRadius = radius;
+        settings.agentHeight = height;
+        settings.agentClimb = 0.2f;
+        NavMeshData data = NavMeshBuilder.BuildNavMeshData(settings, sources, new Bounds(bounds.center - transform.position, bounds.size), transform.position, Quaternion.identity);
+        instance = NavMesh.AddNavMeshData(data, transform.position, Quaternion.identity);
+    }
+
+    private void OnDisable() { instance.Remove(); }
+}</code></pre>
+<p>It's handy for small levels and for the ones your code generates. For a big level, bake the NavMesh in the editor and leave this script out: in Unity 2022.3, that's the AI Navigation package and its NavMesh Surface component.</p>
+<p>Unity creates the agents before any script runs, and it complains in the console when there's no NavMesh under their feet yet. That's why the agent is off in the prefab and turned on in <code>Start</code>.</p>
+<h2>4. Feet that don't slide</h2>
+<p>The walk clip stays in place and the agent moves the body, so the two speeds have to match. For these people it's 0.95 m/s at a height of 1.79 m, and a smaller person takes smaller steps: 0.83 m/s for the grandmother. The value is already set in each prefab.</p>
+<p>The agent also slows down when it starts, stops or lets someone pass. The script gives the same change to <code>animator.speed</code>, so the steps slow down too.</p>
+<h2>5. Talk to them</h2>
+<p><code>Greet</code> stops someone, turns them to you and plays a clip:</p>
+<div class="file"><span>NpcTalk.cs</span><button class="copy" type="button">Copy</button></div>
+<pre tabindex="0"><code class="csharp">// On your player. Call it from your own input code, for example when the interact key goes down.
+void TalkToSomeone()
+{
+    foreach (Collider c in Physics.OverlapSphere(transform.position, 1.8f))
+    {
+        var npc = c.GetComponentInParent&lt;WanderingNpc&gt;();
+        if (npc == null) continue;
+        npc.Greet(transform, "talk", 4f);
+        break;
+    }
+}</code></pre>
+<h2>6. Your own people</h2>
+<p>The clips are Humanoid, so they work on any model with a Humanoid rig. Give it the controller <code>Npc</code>, the script and an agent that is turned off. The <a href="../ps1-character-maker/">PS1 character maker</a> makes more people in the same style, but as GLB files: Unity needs a package like glTFast to open them.</p>
+<h2>Licence</h2>
+<p>The scripts are yours, do what you want with them. The eight people, their clips, the shader and the textures are free in commercial and personal projects, changed or not, with no credit. The one thing you can't do is sell or share those files on their own or in an asset pack. They were made by code, and no AI image, 3D or animation generator was used.</p>
+<h2>A whole town</h2>
+<p>These eight come from <a href="https://noham677.gumroad.com/l/psx-townsfolk">PSX Townsfolk</a>, $9.99: 48 people with 26 clips each. They also sit on benches, talk, call and text on a phone, lean on walls, carry boxes, dance and clap.</p>
+<p>They need a place to live: a <a href="../unity-ps1-starter/">PS1-style starter for Unity</a> with 20 props, <a href="../free-psx-horror-textures/">free textures</a> (three of them are on the walls here), a <a href="../unity-ps1-shader/">PS1 shader</a> and <a href="../unity-fixed-cameras/">fixed cameras</a>. There's also <a href="../godot-npc-wander/">the same guide for Godot 4</a>.</p>
+</div>
+
+</main>
+<footer><div class="wrap">
+<p>Made by Noham677: <a href="https://noham677.itch.io">asset packs on itch.io</a>, <a href="https://noham677.gumroad.com">Gumroad</a>, <a href="https://bsky.app/profile/noham677.bsky.social">Bluesky</a>.</p>
+<p>No cookies and no trackers on these pages. The tools, the assets and the code were written with the help of an AI; no AI image, sound or 3D generator was used.</p>
+</div></footer>
+<script>
+document.querySelectorAll(".copy").forEach(b => b.onclick = async () => {
+  await navigator.clipboard.writeText(b.parentNode.nextElementSibling.textContent);
+  b.textContent = "Copied"; setTimeout(() => b.textContent = "Copy", 1500);
+});
+</script>
+</body>
+</html>
