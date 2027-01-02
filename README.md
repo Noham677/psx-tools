@@ -34,6 +34,9 @@ The files are in [`code/`](code). Use them in any project, free or paid, without
 | [`code/godot/npc.gd`](code/godot/npc.gd) | NPCs that wander, stop, step aside and turn to the player, Godot 4 | [NPCs that wander in Godot 4](https://noham677.github.io/psx-tools/godot-npc-wander/) |
 | [`code/unity/WanderingNpc.cs`](code/unity/WanderingNpc.cs) | The same with a NavMeshAgent, Unity | [NPCs that wander in Unity](https://noham677.github.io/psx-tools/unity-npc-wander/) |
 | [`code/unity/NavMeshOnStart.cs`](code/unity/NavMeshOnStart.cs) | Builds a NavMesh from the colliders when the scene starts, no package, Unity | [NPCs that wander in Unity](https://noham677.github.io/psx-tools/unity-npc-wander/) |
+| [`code/unity/SkySwitcher.cs`](code/unity/SkySwitcher.cs), [`SkyFade.shader`](code/unity/SkyFade.shader) | Changes, turns and fades the skybox at runtime, Unity (Built-in and URP) | [Change the sky in Unity](https://noham677.github.io/psx-tools/unity-change-skybox/) |
+| [`code/godot/flicker_light.gd`](code/godot/flicker_light.gd) | A light that flickers: a pattern of letters, or a flame, Godot 4 | [Flickering light](https://noham677.github.io/psx-tools/flickering-light/) |
+| [`code/unity/FlickerLight.cs`](code/unity/FlickerLight.cs) | The same for Unity | [Flickering light](https://noham677.github.io/psx-tools/flickering-light/) |
 | [`code/godot/crt.gdshader`](code/godot/crt.gdshader), [`vhs.gdshader`](code/godot/vhs.gdshader) | An old TV and a worn tape on the whole screen, Godot 4 | [CRT and VHS shaders](https://noham677.github.io/psx-tools/godot-crt-vhs-shader/) |
 | [`code/animated`](code/animated) | Plays a 4 x 4 sprite sheet on a wall or a screen, Godot 4 and Unity | [Animated textures](https://noham677.github.io/psx-tools/animated-textures/) |
 | [`code/day-night`](code/day-night) | Day/night cycle that fades between three skies, Godot 4 and Unity | [Day/night cycle](https://noham677.github.io/psx-tools/day-night-skybox/) |
