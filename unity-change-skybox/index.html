@@ -1,0 +1,345 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Change, rotate and fade a skybox in Unity (C# script)</title>
+<meta name="description" content="Change the skybox at runtime in Unity: one line for the sky, one for the light. Then rotate it, fade between two skies, use a solid colour, and fix a skybox that doesn&#x27;t show.">
+<link rel="canonical" href="https://noham677.github.io/psx-tools/unity-change-skybox/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Change, rotate and fade a skybox in Unity (C# script)">
+<meta property="og:description" content="Change the skybox at runtime in Unity: one line for the sky, one for the light. Then rotate it, fade between two skies, use a solid colour, and fix a skybox that doesn&#x27;t show.">
+<meta property="og:url" content="https://noham677.github.io/psx-tools/unity-change-skybox/">
+<meta property="og:image" content="https://noham677.github.io/psx-tools/img/og-change-skybox.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#14152a">
+<link rel="icon" href="../img/icon.png">
+<link rel="stylesheet" href="../style.css">
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "Article", "headline": "Change the skybox in Unity from a script", "url": "https://noham677.github.io/psx-tools/unity-change-skybox/", "description": "Change the skybox at runtime in Unity: one line for the sky, one for the light. Then rotate it, fade between two skies, use a solid colour, and fix a skybox that doesn't show.", "image": "https://noham677.github.io/psx-tools/img/og-change-skybox.jpg", "author": {"@type": "Organization", "name": "Noham677", "url": "https://noham677.itch.io", "sameAs": ["https://noham677.gumroad.com", "https://bsky.app/profile/noham677.bsky.social"]}, "isAccessibleForFree": true, "inLanguage": "en", "mainEntityOfPage": "https://noham677.github.io/psx-tools/unity-change-skybox/", "datePublished": "2027-01-02", "dateModified": "2027-01-02", "publisher": {"@type": "Organization", "name": "Noham677", "url": "https://noham677.itch.io", "sameAs": ["https://noham677.gumroad.com", "https://bsky.app/profile/noham677.bsky.social"]}}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "PSX tools", "item": "https://noham677.github.io/psx-tools/"}, {"@type": "ListItem", "position": 2, "name": "Change the skybox from a script in Unity", "item": "https://noham677.github.io/psx-tools/unity-change-skybox/"}]}]}</script>
+</head>
+<body>
+<nav><div class="wrap">
+<a href="../">PSX Skybox Maker</a>
+<a href="../panorama-to-cubemap/">Cubemap converter</a>
+<a href="../sky-generator/">Sky generator</a>
+<a href="../space-skybox-generator/">Space generator</a>
+<a href="../sky-viewer/">Sky viewer</a>
+<a href="../texture-maker/">Texture maker</a>
+<a href="../model-maker/">Model maker</a>
+<a href="../ps1-character-maker/">Character maker</a>
+<a href="../ps1-filter/">PS1 filter</a>
+<a href="../ps1-look/">PS1 look</a>
+<a href="../godot-ps1-skybox/">Godot</a>
+<a href="../unity-ps1-skybox/">Unity</a>
+<a href="../blender-ps1-look/">Blender</a>
+<a href="../free-psx-assets/">Free assets</a>
+<a href="../free-psx-skyboxes/">Free skyboxes</a>
+</div></nav>
+<main class="wrap">
+<p class="crumbs"><a href="../">PSX tools</a> / Change the skybox from a script in Unity</p>
+<h1>Change the skybox in Unity from a script</h1>
+<p class="lead text">One line changes the sky. A second line makes the light follow. This page has both, then a sky that turns, a fade between two skies, and what to check when the skybox doesn't show.</p>
+<div class="blend" id="blend"><img src="../img/switch-day.jpg" width="1280" height="720" alt="An open phone booth and a rusty car in front of a cornfield, under a pale yellow sky"><img src="../img/switch-dusk.jpg" width="1280" height="720" alt="The same place at dusk: red sky, the car and the booth are dark red"><img src="../img/switch-night.jpg" width="1280" height="720" alt="The same place at night: stars, and only a little blue light"></div>
+<p class="blend-row"><label>Day to night <input type="range" id="hour" min="0" max="2" step="0.01" value="0"></label></p>
+<script>
+{const pics = document.querySelectorAll("#blend img"), hour = document.getElementById("hour");
+const show = () => pics.forEach((p, i) => p.style.opacity = i ? Math.min(1, Math.max(0, hour.value - i + 1)) : 1);
+hour.oninput = show; show();}
+</script>
+<div class="text">
+<p>Drag the slider. There is no lamp and no sun in this scene: all the light on the car comes from the skybox, so it changes with the picture.</p>
+<h2>Change the skybox at runtime</h2>
+</div>
+<pre tabindex="0"><code>using UnityEngine;
+
+public class SkySwitch : MonoBehaviour
+{
+    public Material night;      // a skybox material, dragged here in the Inspector
+
+    public void NightFalls()
+    {
+        RenderSettings.skybox = night;
+        DynamicGI.UpdateEnvironment();
+    }
+}</code></pre>
+<div class="text">
+<p>Without the second line, the sky changes but your objects keep the light of the old one. It only matters if <strong>Window &gt; Rendering &gt; Lighting &gt; Environment &gt; Environment Lighting &gt; Source</strong> is on Skybox, which is the default.</p>
+<p>No sky at hand? Here are <a href="../free-unity-skyboxes/">23 free skyboxes for Unity</a>, with their materials made.</p>
+<h2>Change the sky to a solid colour</h2>
+<p>That one is a setting of the camera, not of the scene. The same lines work in the Built-in pipeline and in URP:</p>
+</div>
+<pre tabindex="0"><code>Camera.main.clearFlags = CameraClearFlags.SolidColor;
+Camera.main.backgroundColor = new Color(0.1f, 0.1f, 0.15f);
+
+// and back to the sky
+Camera.main.clearFlags = CameraClearFlags.Skybox;</code></pre>
+<div class="text">
+<h2>Rotate the skybox</h2>
+<p>Unity's skybox materials have a <code>_Rotation</code> in degrees (all except Procedural, which has nothing to turn):</p>
+</div>
+<pre tabindex="0"><code>RenderSettings.skybox.SetFloat("_Rotation", Time.time * 0.5f % 360);</code></pre>
+<div class="text">
+<p>There is a trap. <code>RenderSettings.skybox</code> is the material of your project, not a copy, so the rotation is still there after you press Stop. The script below works on a copy.</p>
+<p><code>_Rotation</code> goes around the horizon only. To tilt the sky, use the shader below: it has a <strong>Tilt</strong> slider.</p>
+<h2>Fade between two skyboxes</h2>
+<p>A skybox slot holds one material, so there is no built-in fade. There are two ways around it, and this script has both, along with the cut and the rotation:</p>
+<ul>
+<li><strong>Through black:</strong> <code>FadeThroughBlack(sky)</code> lowers the exposure to 0, changes the sky, and brings it back. It works with every skybox shader of Unity.</li>
+<li><strong>A real fade:</strong> <code>Fade(sky)</code> uses a shader that holds both pictures. The two materials must use <code>Skybox/Panoramic</code>, with pictures twice as wide as they are high.</li>
+</ul>
+</div>
+<div class="file"><span>SkySwitcher.cs</span><button class="copy" type="button">Copy</button></div>
+<pre tabindex="0"><code class="csharp">using System.Collections;
+using UnityEngine;
+
+/// &lt;summary&gt;Changes, turns and fades the skybox of the scene. Put one of these in the scene.&lt;/summary&gt;
+public class SkySwitcher : MonoBehaviour
+{
+    [Tooltip("Degrees per second. 0: the sky stands still.")]
+    public float turn = 0.5f;
+    [Tooltip("SkyFade.shader. Only used by Fade.")]
+    public Shader fadeShader;
+
+    Material sky;           // a copy: the material in your project is never touched
+    float start, spin;      // the rotation of the material, and what we added to it
+    Material goal;          // where a running fade is going
+    Coroutine job;
+
+    void Awake()
+    {
+        Use(RenderSettings.skybox);
+    }
+
+    void Update()
+    {
+        spin = Mathf.Repeat(spin + turn * Time.deltaTime, 360);
+        if (sky != null &amp;&amp; sky.HasProperty("_Rotation")) sky.SetFloat("_Rotation", Mathf.Repeat(start + spin, 360));
+    }
+
+    void OnDestroy()
+    {
+        if (sky != null) Destroy(sky);
+    }
+
+    /// &lt;summary&gt;A cut. Works with every skybox material.&lt;/summary&gt;
+    public void Change(Material next)
+    {
+        Stop();
+        Use(next);
+        DynamicGI.UpdateEnvironment();
+    }
+
+    /// &lt;summary&gt;Down to black, then up with the new sky. Works with every skybox shader of Unity.&lt;/summary&gt;
+    public void FadeThroughBlack(Material next, float seconds = 2)
+    {
+        Stop();
+        if (sky == null) Change(next);
+        else job = StartCoroutine(ThroughBlack(next, seconds / 2));
+    }
+
+    /// &lt;summary&gt;One sky melts into the other. Both materials use Skybox/Panoramic; any other goes through black.&lt;/summary&gt;
+    public void Fade(Material next, float seconds = 4)
+    {
+        Stop();
+        if (fadeShader == null || sky == null || !sky.HasProperty("_MainTex") || !next.HasProperty("_MainTex")) FadeThroughBlack(next, seconds);
+        else job = StartCoroutine(Melt(next, seconds));
+    }
+
+    void Stop()
+    {
+        if (job != null) StopCoroutine(job);
+        if (goal != null) Use(goal);        // a fade that is cut short jumps to its end
+        goal = null;
+    }
+
+    void Use(Material m)
+    {
+        if (m == null) return;
+        if (sky != null) Destroy(sky);
+        sky = new Material(m);
+        start = sky.HasProperty("_Rotation") ? sky.GetFloat("_Rotation") : 0;
+        if (sky.HasProperty("_Rotation")) sky.SetFloat("_Rotation", Mathf.Repeat(start + spin, 360));
+        RenderSettings.skybox = sky;
+    }
+
+    IEnumerator ThroughBlack(Material next, float seconds)
+    {
+        goal = next;
+        float from = sky.GetFloat("_Exposure"), to = next.GetFloat("_Exposure");
+        for (float t = 0; t &lt; 1; t += Time.deltaTime / seconds)
+        {
+            sky.SetFloat("_Exposure", Mathf.Lerp(from, 0, t));
+            yield return null;
+        }
+        Use(next);
+        for (float t = 0; t &lt; 1; t += Time.deltaTime / seconds)
+        {
+            sky.SetFloat("_Exposure", Mathf.Lerp(0, to, t));
+            yield return null;
+        }
+        sky.SetFloat("_Exposure", to);
+        goal = null;
+        DynamicGI.UpdateEnvironment();
+    }
+
+    IEnumerator Melt(Material next, float seconds)
+    {
+        goal = next;
+        var both = new Material(fadeShader);
+        both.SetTexture("_MainTex", sky.GetTexture("_MainTex"));
+        both.SetColor("_Tint", sky.GetColor("_Tint"));
+        both.SetFloat("_Exposure", sky.GetFloat("_Exposure"));
+        both.SetTexture("_MainTex2", next.GetTexture("_MainTex"));
+        both.SetColor("_Tint2", next.GetColor("_Tint"));
+        both.SetFloat("_Exposure2", next.GetFloat("_Exposure"));
+        both.SetFloat("_Rotation", sky.GetFloat("_Rotation"));
+        Destroy(sky);
+        sky = both;
+        RenderSettings.skybox = both;
+
+        float second = next.GetFloat("_Rotation"), light = 0;
+        for (float t = 0; t &lt; 1; t += Time.deltaTime / seconds)
+        {
+            both.SetFloat("_Blend", Mathf.SmoothStep(0, 1, t));
+            both.SetFloat("_Rotation2", Mathf.Repeat(second + spin, 360));
+            if (t &gt; light)          // the ambient light follows in ten steps, not on every frame
+            {
+                DynamicGI.UpdateEnvironment();
+                light += 0.1f;
+            }
+            yield return null;
+        }
+        Use(next);
+        goal = null;
+        DynamicGI.UpdateEnvironment();
+    }
+}</code></pre>
+<div class="file"><span>SkyFade.shader</span><button class="copy" type="button">Copy</button></div>
+<pre tabindex="0"><code class="hlsl">// Two panoramas (2:1 pictures) and a slider between them. Built-in pipeline and URP.
+// With Blend at 0 it gives the same picture as Skybox/Panoramic, and it can also tilt the sky.
+Shader "Skybox/Fade Two Panoramas"
+{
+    Properties
+    {
+        [NoScaleOffset] _MainTex ("Sky", 2D) = "grey" {}
+        _Tint ("Tint", Color) = (.5, .5, .5, .5)
+        [Gamma] _Exposure ("Exposure", Range(0, 8)) = 1
+        _Rotation ("Rotation", Range(0, 360)) = 0
+        [Space] [NoScaleOffset] _MainTex2 ("Second sky", 2D) = "grey" {}
+        _Tint2 ("Tint", Color) = (.5, .5, .5, .5)
+        [Gamma] _Exposure2 ("Exposure", Range(0, 8)) = 1
+        _Rotation2 ("Rotation", Range(0, 360)) = 0
+        [Space] _Blend ("Blend", Range(0, 1)) = 0
+        _Tilt ("Tilt", Range(-180, 180)) = 0
+    }
+    SubShader
+    {
+        Tags { "Queue" = "Background" "RenderType" = "Background" "PreviewType" = "Skybox" }
+        Cull Off ZWrite Off
+        Pass
+        {
+            CGPROGRAM
+            #pragma vertex vert
+            #pragma fragment frag
+            #include "UnityCG.cginc"
+
+            sampler2D _MainTex, _MainTex2;
+            half4 _MainTex_HDR, _MainTex2_HDR, _Tint, _Tint2;
+            half _Exposure, _Exposure2, _Blend;
+            float _Rotation, _Rotation2, _Tilt;
+
+            struct v2f
+            {
+                float4 pos : SV_POSITION;
+                float3 dir : TEXCOORD0;
+                UNITY_VERTEX_OUTPUT_STEREO
+            };
+
+            v2f vert(appdata_base v)
+            {
+                v2f o;
+                UNITY_SETUP_INSTANCE_ID(v);
+                UNITY_INITIALIZE_VERTEX_OUTPUT_STEREO(o);
+                o.pos = UnityObjectToClipPos(v.vertex);
+                o.dir = v.vertex.xyz;
+                return o;
+            }
+
+            float2 turn(float2 p, float degrees)
+            {
+                float s, c;
+                sincos(radians(degrees), s, c);
+                return float2(c * p.x + s * p.y, c * p.y - s * p.x);
+            }
+
+            half3 look(sampler2D sky, half4 hdr, float3 d, float rotation)
+            {
+                d.xz = turn(d.xz, rotation);
+                float2 uv = float2(0.5 - atan2(d.z, d.x) / UNITY_TWO_PI, 1 - acos(d.y) / UNITY_PI);
+                return DecodeHDR(tex2Dlod(sky, float4(uv, 0, 0)), hdr);      // mip 0: no line where the picture closes
+            }
+
+            half4 frag(v2f i) : SV_Target
+            {
+                float3 d = normalize(i.dir);
+                d.yz = turn(d.yz, _Tilt);
+                half3 a = look(_MainTex, _MainTex_HDR, d, _Rotation) * _Tint.rgb * _Exposure;
+                half3 b = look(_MainTex2, _MainTex2_HDR, d, _Rotation2) * _Tint2.rgb * _Exposure2;
+                return half4(lerp(a, b, _Blend) * unity_ColorSpaceDouble.rgb, 1);
+            }
+            ENDCG
+        }
+    }
+}</code></pre>
+<div class="text">
+<ol>
+<li>Put the two files in your project, and <code>SkySwitcher</code> on an empty object.</li>
+<li>Drag <code>SkyFade.shader</code> into its <strong>Fade Shader</strong> field. Don't skip this: a shader that nothing refers to is left out of the build.</li>
+<li>Call it from your own script: <code>switcher.Fade(nightSky, 6);</code></li>
+</ol>
+<p>I played the script in two empty Unity 2022.3 projects, Built-in and URP, and compared the pictures: with Blend at 0 the shader draws the same sky as Unity's own, and no frame of the fade jumps. A fade that you interrupt goes straight to its end, then the next one starts.</p>
+<p><code>DynamicGI.UpdateEnvironment()</code> took 3 to 6 ms on my PC. That's why the script calls it ten times during a fade and not on every frame.</p>
+<h2>Skybox not showing?</h2>
+<div class="table"><table>
+<tr><th>What you see</th><th>Why</th><th>What to change</th></tr>
+<tr><td>A solid colour in the Game view, the sky in the Scene view</td><td>The camera clears to a colour</td><td>Clear Flags (Background Type in URP): Skybox</td></tr>
+<tr><td>The sky in the Game view only</td><td>The Scene view hides it</td><td>Turn on Skybox in the effects menu of the Scene view's toolbar</td></tr>
+<tr><td>One camera shows another sky</td><td>It has a <code>Skybox</code> component, which wins over the scene</td><td>Remove it, or change its material</td></tr>
+<tr><td>The sky of a scene loaded with Additive doesn't come</td><td>Only the active scene gives its sky</td><td><code>SceneManager.SetActiveScene(...)</code></td></tr>
+<tr><td>Fine in the editor, pink or missing in the build</td><td>The shader or the material was found by name, and nothing refers to it</td><td>Put it in a public field</td></tr>
+<tr><td>The material can't take your picture</td><td>Panoramic wants a 2D texture, Cubemap wants a cube</td><td>Texture Shape, in the import settings of the picture</td></tr>
+<tr><td>Nothing at all in HDRP</td><td>HDRP ignores skybox materials</td><td>A Volume with an HDRI Sky</td></tr>
+</table></div>
+<p>A thin vertical line, or a blurry sky? That's the import of the picture: <a href="../free-unity-skyboxes/">two settings fix it</a>.</p>
+<h2>Skies that go together</h2>
+<p>A fade looks best when both skies show the same place. My free ones come in day, dusk and night:</p>
+</div>
+<div class="trio">
+<figure><a href="../free-unity-skyboxes/"><img src="../img/card-free-unity-skyboxes.jpg" width="480" height="252" loading="lazy" alt=""></a><figcaption><a href="../free-unity-skyboxes/">23 skies for Unity</a><br>One package, materials included</figcaption></figure>
+<figure><a href="../day-night-skybox/"><img src="../img/card-day-night-skybox.jpg" width="480" height="252" loading="lazy" alt=""></a><figcaption><a href="../day-night-skybox/">Day and night cycle</a><br>Three skies and the fog, on a clock</figcaption></figure>
+<figure><a href="../sky-generator/"><img src="../img/card-sky-generator.jpg" width="480" height="252" loading="lazy" alt=""></a><figcaption><a href="../sky-generator/">Skybox generator</a><br>Make your own day, sunset and night</figcaption></figure>
+</div>
+<div class="text">
+<p>The scripts are free, for commercial games too. You don't have to credit anyone.</p>
+</div>
+
+<aside class="more"><h2>Keep going</h2>
+<div class="quad">
+<figure><a href="../free-unity-skyboxes/"><img src="../img/card-free-unity-skyboxes.jpg" width="480" height="252" loading="lazy" alt=""></a><figcaption><a href="../free-unity-skyboxes/">23 free skyboxes for Unity</a></figcaption></figure>
+<figure><a href="../day-night-skybox/"><img src="../img/card-day-night-skybox.jpg" width="480" height="252" loading="lazy" alt=""></a><figcaption><a href="../day-night-skybox/">Day/night skybox cycle</a></figcaption></figure>
+<figure><a href="../flickering-light/"><img src="../img/card-flickering-light.jpg" width="480" height="252" loading="lazy" alt=""></a><figcaption><a href="../flickering-light/">Flickering light script for Godot and Unity</a></figcaption></figure>
+<figure><a href="../unity-ps1-skybox/"><img src="../img/card-unity-ps1-skybox.jpg" width="480" height="252" loading="lazy" alt=""></a><figcaption><a href="../unity-ps1-skybox/">PS1-style skybox in Unity</a></figcaption></figure>
+</div></aside>
+</main>
+<footer><div class="wrap">
+<p>Made by Noham677: <a href="https://noham677.itch.io">asset packs on itch.io</a>, <a href="https://noham677.gumroad.com">Gumroad</a>, <a href="https://bsky.app/profile/noham677.bsky.social">Bluesky</a>.</p>
+<p>No cookies and no trackers on these pages. The tools, the assets and the code were written with the help of an AI; no AI image, sound or 3D generator was used.</p>
+</div></footer>
+<script>
+document.querySelectorAll(".copy").forEach(b => b.onclick = async () => {
+  await navigator.clipboard.writeText(b.parentNode.nextElementSibling.textContent);
+  b.textContent = "Copied"; setTimeout(() => b.textContent = "Copy", 1500);
+});
+</script>
+</body>
+</html>

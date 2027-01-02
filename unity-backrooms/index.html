@@ -15,7 +15,7 @@
 <meta name="theme-color" content="#14152a">
 <link rel="icon" href="../img/icon.png">
 <link rel="stylesheet" href="../style.css">
-
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "Article", "headline": "Endless Backrooms generator for Unity", "url": "https://noham677.github.io/psx-tools/unity-backrooms/", "description": "One C# script builds an endless Backrooms level around the player in Unity: walls from a seed, no closed rooms, dead lamps, fog. Free package, Built-in and URP.", "image": "https://noham677.github.io/psx-tools/img/og-unity-backrooms.png", "author": {"@type": "Organization", "name": "Noham677", "url": "https://noham677.itch.io", "sameAs": ["https://noham677.gumroad.com", "https://bsky.app/profile/noham677.bsky.social"]}, "isAccessibleForFree": true, "inLanguage": "en", "mainEntityOfPage": "https://noham677.github.io/psx-tools/unity-backrooms/", "datePublished": "2026-12-28", "dateModified": "2027-01-02", "publisher": {"@type": "Organization", "name": "Noham677", "url": "https://noham677.itch.io", "sameAs": ["https://noham677.gumroad.com", "https://bsky.app/profile/noham677.bsky.social"]}}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "PSX tools", "item": "https://noham677.github.io/psx-tools/"}, {"@type": "ListItem", "position": 2, "name": "Endless Backrooms in Unity", "item": "https://noham677.github.io/psx-tools/unity-backrooms/"}]}]}</script>
 </head>
 <body>
 <nav><div class="wrap">
@@ -36,6 +36,7 @@
 <a href="../free-psx-skyboxes/">Free skyboxes</a>
 </div></nav>
 <main class="wrap">
+<p class="crumbs"><a href="../">PSX tools</a> / Endless Backrooms in Unity</p>
 <h1>Endless Backrooms generator for Unity</h1>
 <p class="lead text">One C# script builds level 0 around the player, in every direction, from a single number. Walk away for an hour, come back, and the same wall is still there.</p>
 <figure><video src="../img/unity-backrooms.mp4" poster="../img/urooms-start.png" width="640" height="480" controls playsinline preload="none" aria-label="A walk through yellow rooms under office ceiling lamps, until the power drops and a flashlight comes on"></video><figcaption>Ten seconds in level 333. No sound.</figcaption></figure>
@@ -68,7 +69,7 @@
 <p>A prefab for each wall would mean hundreds of objects around the player. Here, each square of 16 m is one mesh with four materials: wallpaper, carpet, ceiling, exit signs. On my computer a chunk takes 1.6 ms to build, with its colliders, and there's at most one per frame.</p>
 <p>One trap: Unity doesn't delete a mesh made by a script when you destroy its object. The memory then grows as long as the player walks. That's why <code>Remove</code> destroys the mesh first.</p>
 <h2>4. Light without lights</h2>
-<p>The light of the lamps is written in the vertex colours when the chunk is built, like on the PS1. The scene has no lamp at all: the <strong>ambient colour</strong> is the power of the whole level. To cut the power, <code>PowerDrops</code> only changes <code>RenderSettings.ambientLight</code>. The flashlight is the only real light, so it stands out in the dark.</p>
+<p>The light of the lamps is written in the vertex colours when the chunk is built, like on the PS1. The scene has no lamp at all: the <strong>ambient colour</strong> is the power of the whole level. To cut the power, <code>PowerDrops</code> only changes <code>RenderSettings.ambientLight</code>. The flashlight is the only real light, so it stands out in the dark. To make that one fail, use <a href="../flickering-light/">the flicker script</a>.</p>
 <h2>The script</h2>
 <div class="file"><span>Backrooms.cs</span><button class="copy" type="button">Copy</button></div>
 <pre tabindex="0"><code class="csharp">using System.Collections.Generic;
@@ -346,13 +347,20 @@ namespace Noham677.EndlessBackrooms
 <figure><img src="../img/kit-offices.png" width="320" height="240" loading="lazy" alt="A smiling mannequin in a black suit raises its arms in a dirty office hall"><figcaption>The Offices</figcaption></figure>
 </div>
 <div class="text">
-<h2>Licence</h2>
+<h2 id="licence">Licence</h2>
 <p>The scripts and the shader are free for any project, with no credit. So are the textures, the models, the sound and the scene, with one limit: don't sell or share those files on their own or in an asset pack.</p>
 <h2>More for your level</h2>
 <p>The wallpaper, the carpet and the ceiling are also <a href="../free-backrooms-textures/">on their own page</a>, up to 256 px. They come from <a href="https://noham677.itch.io/psx-horror-textures-2">PSX Horror Textures Vol. 2</a> ($2.99), which has the poolrooms, an asylum, a morgue and sewers. The chair and the locker come from the <a href="https://noham677.itch.io/psx-horror-3d-kits">PSX Horror 3D Kits</a>, 234 models for a hotel, a hospital, a school and a dead forest.</p>
 <p>For a monster that hunts, doors, notes and saves, there's the <a href="https://noham677.gumroad.com/l/retro-horror-template">Retro Horror Template</a> for Unity. Also free: <a href="../free-horror-sounds/">8 horror sounds</a>, the <a href="../unity-ps1-starter/">Unity horror starter</a> and <a href="../unity-fixed-cameras/">fixed camera angles</a>.</p>
 </div>
 
+<aside class="more"><h2>Keep going</h2>
+<div class="quad">
+<figure><a href="../flickering-light/"><img src="../img/card-flickering-light.jpg" width="480" height="252" loading="lazy" alt=""></a><figcaption><a href="../flickering-light/">Flickering light script for Godot and Unity</a></figcaption></figure>
+<figure><a href="../godot-backrooms/"><img src="../img/card-godot-backrooms.jpg" width="480" height="252" loading="lazy" alt=""></a><figcaption><a href="../godot-backrooms/">Endless Backrooms in Godot 4</a></figcaption></figure>
+<figure><a href="../free-backrooms-textures/"><img src="../img/card-free-backrooms-textures.jpg" width="480" height="252" loading="lazy" alt=""></a><figcaption><a href="../free-backrooms-textures/">Free Backrooms textures</a></figcaption></figure>
+<figure><a href="../unity-ps1-shader/"><img src="../img/card-unity-ps1-shader.jpg" width="480" height="252" loading="lazy" alt=""></a><figcaption><a href="../unity-ps1-shader/">Free PS1 shader for Unity</a></figcaption></figure>
+</div></aside>
 </main>
 <footer><div class="wrap">
 <p>Made by Noham677: <a href="https://noham677.itch.io">asset packs on itch.io</a>, <a href="https://noham677.gumroad.com">Gumroad</a>, <a href="https://bsky.app/profile/noham677.bsky.social">Bluesky</a>.</p>

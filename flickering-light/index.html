@@ -1,0 +1,243 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Flickering light script for Godot 4 and Unity</title>
+<meta name="description" content="A flickering light for a horror game: a dying tube, a bad contact or a flame. Try the patterns here, then copy the GDScript or the C# script. Free.">
+<link rel="canonical" href="https://noham677.github.io/psx-tools/flickering-light/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Flickering light script for Godot 4 and Unity">
+<meta property="og:description" content="A flickering light for a horror game: a dying tube, a bad contact or a flame. Try the patterns here, then copy the GDScript or the C# script. Free.">
+<meta property="og:url" content="https://noham677.github.io/psx-tools/flickering-light/">
+<meta property="og:image" content="https://noham677.github.io/psx-tools/img/og-flicker.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#14152a">
+<link rel="icon" href="../img/icon.png">
+<link rel="stylesheet" href="../style.css">
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "Article", "headline": "Flickering light script, for Godot 4 and Unity", "url": "https://noham677.github.io/psx-tools/flickering-light/", "description": "A flickering light for a horror game: a dying tube, a bad contact or a flame. Try the patterns here, then copy the GDScript or the C# script. Free.", "image": "https://noham677.github.io/psx-tools/img/og-flicker.jpg", "author": {"@type": "Organization", "name": "Noham677", "url": "https://noham677.itch.io", "sameAs": ["https://noham677.gumroad.com", "https://bsky.app/profile/noham677.bsky.social"]}, "isAccessibleForFree": true, "inLanguage": "en", "mainEntityOfPage": "https://noham677.github.io/psx-tools/flickering-light/", "datePublished": "2027-01-02", "dateModified": "2027-01-02", "publisher": {"@type": "Organization", "name": "Noham677", "url": "https://noham677.itch.io", "sameAs": ["https://noham677.gumroad.com", "https://bsky.app/profile/noham677.bsky.social"]}}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "PSX tools", "item": "https://noham677.github.io/psx-tools/"}, {"@type": "ListItem", "position": 2, "name": "Flickering light script for Godot and Unity", "item": "https://noham677.github.io/psx-tools/flickering-light/"}]}]}</script>
+</head>
+<body>
+<nav><div class="wrap">
+<a href="../">PSX Skybox Maker</a>
+<a href="../panorama-to-cubemap/">Cubemap converter</a>
+<a href="../sky-generator/">Sky generator</a>
+<a href="../space-skybox-generator/">Space generator</a>
+<a href="../sky-viewer/">Sky viewer</a>
+<a href="../texture-maker/">Texture maker</a>
+<a href="../model-maker/">Model maker</a>
+<a href="../ps1-character-maker/">Character maker</a>
+<a href="../ps1-filter/">PS1 filter</a>
+<a href="../ps1-look/">PS1 look</a>
+<a href="../godot-ps1-skybox/">Godot</a>
+<a href="../unity-ps1-skybox/">Unity</a>
+<a href="../blender-ps1-look/">Blender</a>
+<a href="../free-psx-assets/">Free assets</a>
+<a href="../free-psx-skyboxes/">Free skyboxes</a>
+</div></nav>
+<main class="wrap">
+<p class="crumbs"><a href="../">PSX tools</a> / Flickering light script for Godot and Unity</p>
+<h1>Flickering light script, for Godot 4 and Unity</h1>
+<p class="lead text">A dying tube, a bad contact, a flame. Try one on this corridor, write your own, then copy the script.</p>
+<div class="blend" id="hall"><img src="../img/flicker-off.jpg" width="1280" height="720" alt="The same corridor with the tube off: only a weak orange lamp at the far end"><img src="../img/flicker-on.jpg" width="1280" height="720" alt="A school corridor with blue lockers and a checkered floor, lit by a white tube on the ceiling"></div>
+<p class="blend-row"><button type="button" class="btn" data-p="mmmmmmamamammmmmmmmmamaaammmmaammmmmmmmm">Bad contact</button> <button type="button" class="btn" data-p="aaaaaaaamaaaaaaaaaaaaadmaaaaaaaaaaaaaaaaaakaaaaa">Almost dead</button> <button type="button" class="btn" data-p="aabcdefghijklmmmmlkjihgfedcba">Slow pulse</button> <button type="button" class="btn" data-p="">Flame</button> <button type="button" class="btn" id="steady">Stop</button></p>
+<p class="blend-row"><label>Your own pattern <input type="text" id="pattern" maxlength="80" spellcheck="false" autocomplete="off" value="mmmmmmamamammmmmmmmmamaaammmmaammmmmmmmm"></label></p>
+<p class="blend-row"><small>Careful, this picture flashes. It stays still until you press a button.</small></p>
+<script>
+{const on = document.querySelectorAll("#hall img")[1], box = document.getElementById("pattern");
+let text = null, from = 0, run = 0;
+const letter = t => { const c = text[Math.floor(t * 10) % text.length]; return (c.charCodeAt(0) - 97) / 12; };
+const flame = t => 1 - 0.45 * (0.5 + 0.5 * (0.5 * Math.sin(t * 6.1) + 0.3 * Math.sin(t * 13.7 + 1) + 0.2 * Math.sin(t * 29.3 + 2)));
+const draw = now => { const t = (now - from) / 1000; on.style.opacity = Math.min(1, text ? letter(t) : flame(t)); run = requestAnimationFrame(draw); };
+const play = p => { cancelAnimationFrame(run); text = p.toLowerCase().replace(/[^a-z]/g, ""); from = performance.now(); run = requestAnimationFrame(draw); };
+document.querySelectorAll("[data-p]").forEach(b => b.onclick = () => { if (b.dataset.p) box.value = b.dataset.p; play(b.dataset.p); });
+box.oninput = () => /[a-z]/i.test(box.value) && play(box.value);
+document.getElementById("steady").onclick = () => { cancelAnimationFrame(run); on.style.opacity = 1; };}
+</script>
+<div class="text">
+<h2>One letter, one brightness</h2>
+<p>Random numbers make a light that trembles all the time, and the player stops seeing it after a minute. A real bad tube is steady for a while, then misses twice, then goes dark for a second. That's easier to write than to compute, so the script reads a word:</p>
+<ul>
+<li><code>a</code> is off, <code>m</code> is the normal light, <code>z</code> is twice as bright.</li>
+<li>Ten letters go by every second, then the word starts again.</li>
+</ul>
+<p>The idea is from Quake, whose maps lit their lamps with words like these in 1996. A long run of <code>m</code> with a few <code>a</code> is a bad contact. The reverse is a lamp that is nearly dead. The alphabet up and down is an alarm.</p>
+<p>A flame never goes out completely and never repeats, so it has its own mode: three waves of different lengths, added together.</p>
+<h2>Godot 4</h2>
+</div>
+<div class="file"><span>flicker_light.gd</span><button class="copy" type="button">Copy</button></div>
+<pre tabindex="0"><code class="gdscript">class_name FlickerLight
+extends Node
+## Makes a light flicker. Add it as a child of an OmniLight3D, a SpotLight3D or a DirectionalLight3D.
+
+enum Kind { PATTERN, FLAME }
+
+@export var kind := Kind.PATTERN
+## One letter after the other: a = off, m = normal, z = twice as bright.
+@export var pattern := "mmmmmmamamammmmmmmmmamaaammmmaammmmmmmmm"
+@export var letters_per_second := 10.0
+## Flame only: 0 = steady, 1 = almost goes out.
+@export_range(0, 1) var depth := 0.45
+## The glowing mesh of the lamp, if there is one. Its emission follows.
+@export var lamp: MeshInstance3D
+## A looping hum, if there is one. It cuts out with the light.
+@export var hum: AudioStreamPlayer3D
+
+@onready var light: Light3D = get_parent()
+@onready var energy := light.light_energy
+@onready var time := randf() * 100.0        # two lamps never blink together
+var glow: BaseMaterial3D
+var glow_energy := 1.0
+
+
+func _ready() -&gt; void:
+	if lamp:
+		glow = lamp.get_active_material(0).duplicate()      # a copy: the other lamps keep theirs
+		lamp.material_override = glow
+		glow_energy = glow.emission_energy_multiplier
+
+
+func _process(delta: float) -&gt; void:
+	time += delta
+	var k := flame(time, depth) if kind == Kind.FLAME else letter(pattern, time * letters_per_second)
+	light.light_energy = energy * k
+	if glow:
+		glow.emission_energy_multiplier = glow_energy * k
+	if hum:
+		hum.volume_db = linear_to_db(maxf(k, 0.001))
+
+
+## The brightness of the letter at this place in the pattern: 0 for a, 1 for m, about 2 for z.
+static func letter(text: String, place: float) -&gt; float:
+	if text.is_empty():
+		return 1.0
+	return (text.to_lower().unicode_at(int(place) % text.length()) - 97) / 12.0
+
+
+## Three waves that never line up look random, and cost nothing.
+static func flame(t: float, deep: float) -&gt; float:
+	var wave := 0.5 * sin(t * 6.1) + 0.3 * sin(t * 13.7 + 1.0) + 0.2 * sin(t * 29.3 + 2.0)
+	return 1.0 - deep * (0.5 + 0.5 * wave)</code></pre>
+<div class="text">
+<ol>
+<li>Save it as <code>flicker_light.gd</code> in your project.</li>
+<li>Select your light, press <strong>Add Child Node</strong> and choose <code>FlickerLight</code>. It works under an <code>OmniLight3D</code>, a <code>SpotLight3D</code> or a <code>DirectionalLight3D</code>.</li>
+<li>If the lamp has a glowing mesh, put it in <strong>Lamp</strong>: its emission follows the light. A tube that stays white while the room goes dark is what gives a flicker away.</li>
+</ol>
+<h2>Unity</h2>
+</div>
+<div class="file"><span>FlickerLight.cs</span><button class="copy" type="button">Copy</button></div>
+<pre tabindex="0"><code class="csharp">using UnityEngine;
+
+/// &lt;summary&gt;Makes a light flicker. Put it on a Light (Mode: Realtime or Mixed).&lt;/summary&gt;
+[RequireComponent(typeof(Light))]
+public class FlickerLight : MonoBehaviour
+{
+    public enum Kind { Pattern, Flame }
+
+    public Kind kind = Kind.Pattern;
+    [Tooltip("One letter after the other: a = off, m = normal, z = twice as bright.")]
+    public string pattern = "mmmmmmamamammmmmmmmmamaaammmmaammmmmmmmm";
+    public float lettersPerSecond = 10;
+    [Range(0, 1), Tooltip("Flame only: 0 = steady, 1 = almost goes out.")]
+    public float depth = 0.45f;
+    [Tooltip("The glowing mesh of the lamp, if there is one. Its emission follows.")]
+    public Renderer lamp;
+    [Tooltip("A looping hum, if there is one. It cuts out with the light.")]
+    public AudioSource hum;
+
+    static readonly int Emission = Shader.PropertyToID("_EmissionColor");
+    Light source;
+    Material glow;
+    Color glowColor;
+    float intensity, volume, time;
+
+    void Awake()
+    {
+        source = GetComponent&lt;Light&gt;();
+        intensity = source.intensity;
+        time = Random.value * 100;              // two lamps never blink together
+        if (hum != null) volume = hum.volume;
+        if (lamp == null) return;
+        glow = lamp.material;                   // a copy: the other lamps keep theirs
+        glowColor = glow.GetColor(Emission);
+    }
+
+    void Update()
+    {
+        time += Time.deltaTime;
+        float k = kind == Kind.Flame ? Flame(time, depth) : Letter(pattern, time * lettersPerSecond);
+        source.intensity = intensity * k;
+        if (glow != null) glow.SetColor(Emission, glowColor * k);
+        if (hum != null) hum.volume = volume * Mathf.Min(k, 1);
+    }
+
+    void OnDestroy()
+    {
+        if (glow != null) Destroy(glow);
+    }
+
+    /// &lt;summary&gt;The brightness of the letter at this place in the pattern: 0 for a, 1 for m, about 2 for z.&lt;/summary&gt;
+    public static float Letter(string text, float place)
+    {
+        if (string.IsNullOrEmpty(text)) return 1;
+        return (char.ToLowerInvariant(text[(int)place % text.Length]) - 'a') / 12f;
+    }
+
+    /// &lt;summary&gt;Three waves that never line up look random, and cost nothing.&lt;/summary&gt;
+    public static float Flame(float t, float deep)
+    {
+        float wave = 0.5f * Mathf.Sin(t * 6.1f) + 0.3f * Mathf.Sin(t * 13.7f + 1) + 0.2f * Mathf.Sin(t * 29.3f + 2);
+        return 1 - deep * (0.5f + 0.5f * wave);
+    }
+}</code></pre>
+<div class="text">
+<ol>
+<li>Save it as <code>FlickerLight.cs</code> and put it on a Light.</li>
+<li>Drag the lamp's mesh into <strong>Lamp</strong>. Its material needs <strong>Emission</strong> ticked, in Standard or in URP's Lit.</li>
+</ol>
+<p>I tested both scripts with a program that reads the light on every frame: Godot 4.8, and Unity 2022.3 in Built-in and in URP.</p>
+<h2>If nothing flickers</h2>
+<div class="table"><table>
+<tr><th>What you see</th><th>Why</th><th>What to change</th></tr>
+<tr><td>The light never changes</td><td>It's baked in a lightmap</td><td>Unity: Mode, Realtime or Mixed. Godot: Bake Mode, Dynamic or Disabled</td></tr>
+<tr><td>All the lamps of a kind blink together</td><td>They share one material</td><td>Both scripts make a copy of it. Don't put the shared material back</td></tr>
+<tr><td>In URP, a light goes out when you walk</td><td>Too many lights on one object</td><td>URP asset, Additional Lights, Per Object Limit</td></tr>
+<tr><td>The room is dark but the tube still shines</td><td>The Lamp field is empty</td><td>Drag the mesh of the lamp into it</td></tr>
+</table></div>
+<h2>Two things that help</h2>
+<ul>
+<li><strong>Sound.</strong> A looping hum that cuts out with the light does half of the work. Put it in the <strong>Hum</strong> field and the script takes care of the volume.</li>
+<li><strong>An option to turn it off.</strong> Flashing light can trigger seizures, and the usual limit is three flashes a second. The bad contact above goes over it for a moment. Give players a setting that holds the light steady: an <code>m</code> alone as the pattern.</li>
+</ul>
+<h2>A place to put it</h2>
+</div>
+<div class="trio">
+<figure><a href="../godot-backrooms/"><img src="../img/card-godot-backrooms.jpg" width="480" height="252" loading="lazy" alt=""></a><figcaption><a href="../godot-backrooms/">Endless Backrooms, Godot</a><br>One script, rooms without end</figcaption></figure>
+<figure><a href="../unity-backrooms/"><img src="../img/card-unity-backrooms.jpg" width="480" height="252" loading="lazy" alt=""></a><figcaption><a href="../unity-backrooms/">Endless Backrooms, Unity</a><br>The same generator in C#</figcaption></figure>
+<figure><a href="../free-horror-sounds/"><img src="../img/card-free-horror-sounds.jpg" width="480" height="252" loading="lazy" alt=""></a><figcaption><a href="../free-horror-sounds/">Free horror sounds</a><br>8 sounds for a dark corridor</figcaption></figure>
+</div>
+<div class="text">
+<p>The corridor in the picture is built with my <a href="https://noham677.itch.io/psx-horror-3d-kits">PSX horror 3D kits</a>. The scripts are free, for commercial games too, and you don't have to credit anyone.</p>
+</div>
+
+<aside class="more"><h2>Keep going</h2>
+<div class="quad">
+<figure><a href="../free-horror-sounds/"><img src="../img/card-free-horror-sounds.jpg" width="480" height="252" loading="lazy" alt=""></a><figcaption><a href="../free-horror-sounds/">8 free horror sounds</a></figcaption></figure>
+<figure><a href="../godot-crt-vhs-shader/"><img src="../img/card-godot-crt-vhs-shader.jpg" width="480" height="252" loading="lazy" alt=""></a><figcaption><a href="../godot-crt-vhs-shader/">CRT and VHS shader for Godot 4</a></figcaption></figure>
+<figure><a href="../unity-change-skybox/"><img src="../img/card-unity-change-skybox.jpg" width="480" height="252" loading="lazy" alt=""></a><figcaption><a href="../unity-change-skybox/">Change the skybox from a script in Unity</a></figcaption></figure>
+<figure><a href="../godot-backrooms/"><img src="../img/card-godot-backrooms.jpg" width="480" height="252" loading="lazy" alt=""></a><figcaption><a href="../godot-backrooms/">Endless Backrooms in Godot 4</a></figcaption></figure>
+</div></aside>
+</main>
+<footer><div class="wrap">
+<p>Made by Noham677: <a href="https://noham677.itch.io">asset packs on itch.io</a>, <a href="https://noham677.gumroad.com">Gumroad</a>, <a href="https://bsky.app/profile/noham677.bsky.social">Bluesky</a>.</p>
+<p>No cookies and no trackers on these pages. The tools, the assets and the code were written with the help of an AI; no AI image, sound or 3D generator was used.</p>
+</div></footer>
+<script>
+document.querySelectorAll(".copy").forEach(b => b.onclick = async () => {
+  await navigator.clipboard.writeText(b.parentNode.nextElementSibling.textContent);
+  b.textContent = "Copied"; setTimeout(() => b.textContent = "Copy", 1500);
+});
+</script>
+</body>
+</html>

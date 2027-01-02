@@ -15,7 +15,7 @@
 <meta name="theme-color" content="#14152a">
 <link rel="icon" href="../img/icon.png">
 <link rel="stylesheet" href="../style.css">
-
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "Article", "headline": "Endless Backrooms generator for Godot 4", "url": "https://noham677.github.io/psx-tools/godot-backrooms/", "description": "One script builds an endless Backrooms level around the player in Godot 4: walls from a seed, no closed rooms, dead lamps, fog. Play it here, take the project.", "image": "https://noham677.github.io/psx-tools/img/og-godot-backrooms.png", "author": {"@type": "Organization", "name": "Noham677", "url": "https://noham677.itch.io", "sameAs": ["https://noham677.gumroad.com", "https://bsky.app/profile/noham677.bsky.social"]}, "isAccessibleForFree": true, "inLanguage": "en", "mainEntityOfPage": "https://noham677.github.io/psx-tools/godot-backrooms/", "datePublished": "2026-12-28", "dateModified": "2027-01-02", "publisher": {"@type": "Organization", "name": "Noham677", "url": "https://noham677.itch.io", "sameAs": ["https://noham677.gumroad.com", "https://bsky.app/profile/noham677.bsky.social"]}}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "PSX tools", "item": "https://noham677.github.io/psx-tools/"}, {"@type": "ListItem", "position": 2, "name": "Endless Backrooms in Godot 4", "item": "https://noham677.github.io/psx-tools/godot-backrooms/"}]}]}</script>
 </head>
 <body>
 <nav><div class="wrap">
@@ -36,6 +36,7 @@
 <a href="../free-psx-skyboxes/">Free skyboxes</a>
 </div></nav>
 <main class="wrap">
+<p class="crumbs"><a href="../">PSX tools</a> / Endless Backrooms in Godot 4</p>
 <h1>Endless Backrooms generator for Godot 4</h1>
 <p class="lead text">One script builds level 0 around the player, in every direction, from a single number. Walk away for an hour, come back, and the same wall is still there.</p>
 <div class="game" id="game" style="background-image:url(../img/backrooms-play.jpg)"><button type="button" class="btn" id="play">Walk in it here</button><a class="btn" href="../play/backrooms/">Open it in a full window</a></div>
@@ -68,7 +69,7 @@ document.getElementById("play").onclick = () => {
 <h2>4. Chunks</h2>
 <p>The level is built in squares of 16 m. Each frame, the script builds the nearest one that's missing, and deletes those that are too far. The fog hides the edge. A chunk takes about 6 ms on my computer, so there's at most one per frame.</p>
 <h2>5. Light without lights</h2>
-<p>Fifty ceiling lamps would be too many for a real light each. Instead, the light of the four nearest cells is written in the vertex colours when the wall is built, like on the PS1. The shader shows it as emission, and the flashlight, which is a real light, adds to it. When the power drops, one number in the shader goes down.</p>
+<p>Fifty ceiling lamps would be too many for a real light each. Instead, the light of the four nearest cells is written in the vertex colours when the wall is built, like on the PS1. The shader shows it as emission, and the flashlight, which is a real light, adds to it. When the power drops, one number in the shader goes down. For a few lamps that are real lights, there is <a href="../flickering-light/">a flicker script</a>.</p>
 <h2>The script</h2>
 <div class="file"><span>backrooms.gd</span><button class="copy" type="button">Copy</button></div>
 <pre tabindex="0"><code class="gdscript"># An endless Backrooms level made from one number. It builds chunks around the player and deletes the ones left behind.
@@ -285,7 +286,7 @@ func put(chunk: Node3D, scene: PackedScene, at: Vector3, turn: float) -&gt; void
 <li>No monster, no goal, no saved game. For Unity, there's <a href="https://noham677.gumroad.com/l/backrooms-kit">a kit with six levels and five monsters</a>.</li>
 <li>If the player can break or move things, you have to remember those changes yourself, in a dictionary by cell.</li>
 </ul>
-<h2>Licence</h2>
+<h2 id="licence">Licence</h2>
 <p>The code, the shaders and the scene are free for any project, with no credit. So are the textures, the models and the sounds, with one limit: don't sell or share those files on their own or in an asset pack.</p>
 <h2>More for your level</h2>
 <p>The wallpaper, the carpet and the ceiling are also <a href="../free-backrooms-textures/">on their own page</a>, up to 256 px. They come from <a href="https://noham677.itch.io/psx-horror-textures-2">PSX Horror Textures Vol. 2</a> ($2.99), which has the poolrooms, an asylum, a morgue and sewers. The chair and the locker come from the <a href="https://noham677.itch.io/psx-horror-3d-kits">PSX Horror 3D Kits</a>, 234 models for a hotel, a hospital, a school and a dead forest.</p>
@@ -293,6 +294,13 @@ func put(chunk: Node3D, scene: PackedScene, at: Vector3, turn: float) -&gt; void
 <p>To go further: a <a href="../godot-crt-vhs-shader/">VHS shader</a> for the found footage look, a <a href="../free-psx-monster/">free animated monster</a> and <a href="../ps1-character-maker/">someone for it to chase</a>, <a href="../free-horror-sounds/">8 free sounds</a>, the <a href="../godot-ps1-starter/">PS1 horror starter</a> for Godot, and <a href="../godot-fixed-cameras/">fixed camera angles</a> if you prefer third person.</p>
 </div>
 
+<aside class="more"><h2>Keep going</h2>
+<div class="quad">
+<figure><a href="../flickering-light/"><img src="../img/card-flickering-light.jpg" width="480" height="252" loading="lazy" alt=""></a><figcaption><a href="../flickering-light/">Flickering light script for Godot and Unity</a></figcaption></figure>
+<figure><a href="../unity-backrooms/"><img src="../img/card-unity-backrooms.jpg" width="480" height="252" loading="lazy" alt=""></a><figcaption><a href="../unity-backrooms/">Endless Backrooms in Unity</a></figcaption></figure>
+<figure><a href="../free-backrooms-textures/"><img src="../img/card-free-backrooms-textures.jpg" width="480" height="252" loading="lazy" alt=""></a><figcaption><a href="../free-backrooms-textures/">Free Backrooms textures</a></figcaption></figure>
+<figure><a href="../godot-crt-vhs-shader/"><img src="../img/card-godot-crt-vhs-shader.jpg" width="480" height="252" loading="lazy" alt=""></a><figcaption><a href="../godot-crt-vhs-shader/">CRT and VHS shader for Godot 4</a></figcaption></figure>
+</div></aside>
 </main>
 <footer><div class="wrap">
 <p>Made by Noham677: <a href="https://noham677.itch.io">asset packs on itch.io</a>, <a href="https://noham677.gumroad.com">Gumroad</a>, <a href="https://bsky.app/profile/noham677.bsky.social">Bluesky</a>.</p>

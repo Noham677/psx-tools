@@ -15,7 +15,7 @@
 <meta name="theme-color" content="#14152a">
 <link rel="icon" href="../img/icon.png">
 <link rel="stylesheet" href="../style.css">
-
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "Article", "headline": "A PS1-style skybox in Unity", "url": "https://noham677.github.io/psx-tools/unity-ps1-skybox/", "description": "Import a PS1-style skybox in Unity without blur or seams: an editor script builds the 6 Sided material, plus 240-line rendering for Built-in and URP.", "image": "https://noham677.github.io/psx-tools/img/og.png", "author": {"@type": "Organization", "name": "Noham677", "url": "https://noham677.itch.io", "sameAs": ["https://noham677.gumroad.com", "https://bsky.app/profile/noham677.bsky.social"]}, "isAccessibleForFree": true, "inLanguage": "en", "mainEntityOfPage": "https://noham677.github.io/psx-tools/unity-ps1-skybox/", "datePublished": "2026-12-24", "dateModified": "2027-01-02", "publisher": {"@type": "Organization", "name": "Noham677", "url": "https://noham677.itch.io", "sameAs": ["https://noham677.gumroad.com", "https://bsky.app/profile/noham677.bsky.social"]}}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "PSX tools", "item": "https://noham677.github.io/psx-tools/"}, {"@type": "ListItem", "position": 2, "name": "PS1-style skybox in Unity", "item": "https://noham677.github.io/psx-tools/unity-ps1-skybox/"}]}]}</script>
 </head>
 <body>
 <nav><div class="wrap">
@@ -36,6 +36,7 @@
 <a href="../free-psx-skyboxes/">Free skyboxes</a>
 </div></nav>
 <main class="wrap">
+<p class="crumbs"><a href="../">PSX tools</a> / PS1-style skybox in Unity</p>
 <h1>A PS1-style skybox in Unity</h1>
 <p class="lead text">Six small images, one material, and the import settings that keep the dither sharp. An editor script does the boring part.</p>
 <figure><img src="../img/unity-low.png" width="320" height="240" alt="Rusty metal and brick blocks under a dithered violet dusk sky, drawn on 240 lines"><figcaption>The scene on 240 lines, made with the two scripts below in Unity 2022.3 (Built-in render pipeline).</figcaption></figure>
@@ -155,12 +156,19 @@ public class LowRes : MonoBehaviour
 <tr><td>Low resolution but smooth edges in URP</td><td>Post Processing on, on the camera</td></tr>
 <tr><td>"Missing: Left" in the console</td><td>Select all six images before using the menu</td></tr>
 </table></div>
-<p>Next step: <a href="../day-night-skybox/">a day/night cycle</a>, with the fog that follows it.</p>
+<p>Next step: <a href="../unity-change-skybox/">change or fade the sky from a script</a>, or a whole <a href="../day-night-skybox/">day/night cycle</a>, with the fog that follows it.</p>
 <p>You can use this code in any project, free or paid, without credit.</p>
 <h2>The rest of the look</h2>
 <p>Vertex snapping and warped textures need a shader for your objects: copy the <a href="../unity-ps1-shader/">free PS1 shader for Unity</a>, one file for Built-in and URP. If you'd rather start from something that works, my <a href="https://noham677.gumroad.com/l/retro-horror-template">Retro Horror Template</a> (paid) has them for Built-in and URP, in a small finished horror game with full source. The <a href="https://noham677.gumroad.com/l/retro-horror-template-demo">Windows demo</a> is free.</p>
 </div>
 
+<aside class="more"><h2>Keep going</h2>
+<div class="quad">
+<figure><a href="../unity-change-skybox/"><img src="../img/card-unity-change-skybox.jpg" width="480" height="252" loading="lazy" alt=""></a><figcaption><a href="../unity-change-skybox/">Change the skybox from a script in Unity</a></figcaption></figure>
+<figure><a href="../free-unity-skyboxes/"><img src="../img/card-free-unity-skyboxes.jpg" width="480" height="252" loading="lazy" alt=""></a><figcaption><a href="../free-unity-skyboxes/">23 free skyboxes for Unity</a></figcaption></figure>
+<figure><a href="../unity-npc-wander/"><img src="../img/card-unity-npc-wander.jpg" width="480" height="252" loading="lazy" alt=""></a><figcaption><a href="../unity-npc-wander/">Wandering NPCs in Unity</a></figcaption></figure>
+<figure><a href="../flickering-light/"><img src="../img/card-flickering-light.jpg" width="480" height="252" loading="lazy" alt=""></a><figcaption><a href="../flickering-light/">Flickering light script for Godot and Unity</a></figcaption></figure>
+</div></aside>
 </main>
 <footer><div class="wrap">
 <p>Made by Noham677: <a href="https://noham677.itch.io">asset packs on itch.io</a>, <a href="https://noham677.gumroad.com">Gumroad</a>, <a href="https://bsky.app/profile/noham677.bsky.social">Bluesky</a>.</p>

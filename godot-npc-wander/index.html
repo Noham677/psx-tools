@@ -15,7 +15,7 @@
 <meta name="theme-color" content="#14152a">
 <link rel="icon" href="../img/icon.png">
 <link rel="stylesheet" href="../style.css">
-
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "Article", "headline": "NPCs that wander in Godot 4", "url": "https://noham677.github.io/psx-tools/godot-npc-wander/", "description": "A Godot 4 script for 3D NPCs that walk around walls, stop, look around, step aside for each other and turn to the player. Free project with 8 rigged people.", "image": "https://noham677.github.io/psx-tools/img/og-npc.jpg", "author": {"@type": "Organization", "name": "Noham677", "url": "https://noham677.itch.io", "sameAs": ["https://noham677.gumroad.com", "https://bsky.app/profile/noham677.bsky.social"]}, "isAccessibleForFree": true, "inLanguage": "en", "mainEntityOfPage": "https://noham677.github.io/psx-tools/godot-npc-wander/", "datePublished": "2026-12-31", "dateModified": "2026-12-31", "publisher": {"@type": "Organization", "name": "Noham677", "url": "https://noham677.itch.io", "sameAs": ["https://noham677.gumroad.com", "https://bsky.app/profile/noham677.bsky.social"]}}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "PSX tools", "item": "https://noham677.github.io/psx-tools/"}, {"@type": "ListItem", "position": 2, "name": "Wandering NPCs in Godot 4", "item": "https://noham677.github.io/psx-tools/godot-npc-wander/"}]}]}</script>
 </head>
 <body>
 <nav><div class="wrap">
@@ -36,6 +36,7 @@
 <a href="../free-psx-skyboxes/">Free skyboxes</a>
 </div></nav>
 <main class="wrap">
+<p class="crumbs"><a href="../">PSX tools</a> / Wandering NPCs in Godot 4</p>
 <h1>NPCs that wander in Godot 4</h1>
 <p class="lead text">People who cross the street, stop, look around and go on make an empty level feel lived in. Here's one script that does it, and a free project with eight animated people to start with.</p>
 <figure><video src="../img/npc.mp4" poster="../img/npc-1.jpg" width="960" height="540" controls playsinline preload="none" aria-label="Eight low poly people walk around a small street, avoid the walls and each other, and three of them stop to wave at the camera"></video><figcaption>Eight people, one script. Click someone and they wave at you. No sound.</figcaption></figure>
@@ -186,13 +187,20 @@ func _unhandled_input(event: InputEvent) -&gt; void:
 <p>The <a href="../ps1-character-maker/">PS1 character maker</a> makes more of them in your browser, for free: replace <code>Body</code> with your GLB. Its people have idle, walk, run, interact, hit and death, so set <strong>stop_clips</strong> to <code>idle</code> only and greet with <code>interact</code>. Any other model works too, if it has clips named <code>idle</code> and <code>walk</code> and looks toward +Z.</p>
 <h2>How many?</h2>
 <p>On my PC, 40 people take 2.5 ms per physics frame and 100 take about 9 ms. Everyone looks at everyone in <code>step_aside</code>, so the cost climbs fast. For a real crowd, stop the ones the player can't see with <code>set_physics_process(false)</code> and a VisibleOnScreenNotifier3D.</p>
-<h2>Licence</h2>
+<h2 id="licence">Licence</h2>
 <p>The scripts are yours, do what you want with them. The eight people are free for commercial and personal projects, changed or not, with no credit. The one thing you can't do is sell or share the models themselves as an asset pack. They were made by code, and no AI image, 3D or animation generator was used.</p>
 <h2>A whole town</h2>
 <p>These eight come from <a href="https://noham677.gumroad.com/l/psx-townsfolk">PSX Townsfolk</a>, $9.99: 48 people with 26 clips each. They also sit on benches, talk, call and text on a phone, lean on walls, carry boxes, dance and clap.</p>
 <p>They need a place to live: a <a href="../free-psx-car/">town at night</a>, an <a href="../free-psx-street-textures/">endless street</a>, a <a href="../godot-ps1-starter/">PS1-style starter for Godot</a>, <a href="../free-psx-props/">10 free props</a>, <a href="../free-psx-horror-textures/">free textures</a> (three of them are on the walls here) and <a href="../godot-fixed-cameras/">fixed cameras</a>. There's also <a href="../unity-npc-wander/">the same guide for Unity</a>.</p>
 </div>
 
+<aside class="more"><h2>Keep going</h2>
+<div class="quad">
+<figure><a href="../free-low-poly-people/"><img src="../img/card-free-low-poly-people.jpg" width="480" height="252" loading="lazy" alt=""></a><figcaption><a href="../free-low-poly-people/">Free low poly people</a></figcaption></figure>
+<figure><a href="../unity-npc-wander/"><img src="../img/card-unity-npc-wander.jpg" width="480" height="252" loading="lazy" alt=""></a><figcaption><a href="../unity-npc-wander/">Wandering NPCs in Unity</a></figcaption></figure>
+<figure><a href="../free-psx-street-textures/"><img src="../img/card-free-psx-street-textures.jpg" width="480" height="252" loading="lazy" alt=""></a><figcaption><a href="../free-psx-street-textures/">Free PSX street textures</a></figcaption></figure>
+<figure><a href="../godot-day-night-sky/"><img src="../img/card-godot-day-night-sky.jpg" width="480" height="252" loading="lazy" alt=""></a><figcaption><a href="../godot-day-night-sky/">Day/night sky add-on for Godot 4</a></figcaption></figure>
+</div></aside>
 </main>
 <footer><div class="wrap">
 <p>Made by Noham677: <a href="https://noham677.itch.io">asset packs on itch.io</a>, <a href="https://noham677.gumroad.com">Gumroad</a>, <a href="https://bsky.app/profile/noham677.bsky.social">Bluesky</a>.</p>

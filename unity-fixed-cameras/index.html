@@ -15,7 +15,7 @@
 <meta name="theme-color" content="#14152a">
 <link rel="icon" href="../img/icon.png">
 <link rel="stylesheet" href="../style.css">
-
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "Article", "headline": "Fixed camera angles and tank controls in Unity", "url": "https://noham677.github.io/psx-tools/unity-fixed-cameras/", "description": "Make a Resident Evil style camera in Unity: trigger zones that cut to a new angle, tank controls, modern controls that survive the cut. Code and free project.", "image": "https://noham677.github.io/psx-tools/img/og-unity-fixedcam.png", "author": {"@type": "Organization", "name": "Noham677", "url": "https://noham677.itch.io", "sameAs": ["https://noham677.gumroad.com", "https://bsky.app/profile/noham677.bsky.social"]}, "isAccessibleForFree": true, "inLanguage": "en", "mainEntityOfPage": "https://noham677.github.io/psx-tools/unity-fixed-cameras/", "datePublished": "2026-12-28", "dateModified": "2026-12-28", "publisher": {"@type": "Organization", "name": "Noham677", "url": "https://noham677.itch.io", "sameAs": ["https://noham677.gumroad.com", "https://bsky.app/profile/noham677.bsky.social"]}}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "PSX tools", "item": "https://noham677.github.io/psx-tools/"}, {"@type": "ListItem", "position": 2, "name": "Fixed cameras in Unity", "item": "https://noham677.github.io/psx-tools/unity-fixed-cameras/"}]}]}</script>
 </head>
 <body>
 <nav><div class="wrap">
@@ -36,6 +36,7 @@
 <a href="../free-psx-skyboxes/">Free skyboxes</a>
 </div></nav>
 <main class="wrap">
+<p class="crumbs"><a href="../">PSX tools</a> / Fixed cameras in Unity</p>
 <h1>Fixed camera angles and tank controls in Unity</h1>
 <p class="lead text">Many early survival horror games never let you move the camera. Here's how to do it in Unity with two short scripts and one camera, and a free project where it all works.</p>
 <figure><video src="../img/unity-fixedcam.mp4" poster="../img/ufixed-bed.png" width="640" height="480" controls playsinline preload="none" aria-label="A character with a flashlight walks from a foggy forest into an abandoned hospital ward, and the picture cuts between five camera angles"></video><figcaption>Five angles, one forest path, one ward. No sound.</figcaption></figure>
@@ -236,13 +237,20 @@ namespace Noham677.FixedCameras
 <li><strong>The character:</strong> no skeleton and no Animator. It's made of loose pieces that turn around their joints, and <code>WalkBody</code> swings them in a few steps, like many games of that time. For your own model, leave the <code>Walk Body</code> field empty and animate it your way.</li>
 <li><strong>The PS1 look:</strong> the small picture, the dither and the shaky vertices come from the <a href="../unity-ps1-shader/">PS1 shader for Unity</a>.</li>
 </ul>
-<h2>Licence</h2>
+<h2 id="licence">Licence</h2>
 <p>The scripts and the shader are free for any project, with no credit. So are the models, the textures and the scene, with one limit: don't sell or share those files on their own or in an asset pack.</p>
 <h2>Build the rest of the level</h2>
 <p>The forest and the ward come from the <a href="../unity-ps1-starter/">free Unity starter</a>, which has 20 props and a first-person player. For whole buildings, the <a href="https://noham677.itch.io/psx-horror-3d-kits">PSX Horror 3D Kits</a> have 234 models: a hotel, a hospital, a school and a dead forest. For monsters, doors, notes and saves, there's the <a href="https://noham677.gumroad.com/l/retro-horror-template">Retro Horror Template</a>.</p>
 <p>On Godot? Here's <a href="../godot-fixed-cameras/">the same thing for Godot 4</a>. To see fixed angles in a finished game, play <a href="../six-cameras/">Six Cameras</a>, free in your browser.</p>
 </div>
 
+<aside class="more"><h2>Keep going</h2>
+<div class="quad">
+<figure><a href="../godot-fixed-cameras/"><img src="../img/card-godot-fixed-cameras.jpg" width="480" height="252" loading="lazy" alt=""></a><figcaption><a href="../godot-fixed-cameras/">Fixed cameras in Godot 4</a></figcaption></figure>
+<figure><a href="../unity-npc-wander/"><img src="../img/card-unity-npc-wander.jpg" width="480" height="252" loading="lazy" alt=""></a><figcaption><a href="../unity-npc-wander/">Wandering NPCs in Unity</a></figcaption></figure>
+<figure><a href="../six-cameras/"><img src="../img/card-six-cameras.jpg" width="480" height="252" loading="lazy" alt=""></a><figcaption><a href="../six-cameras/">Six Cameras, a horror game</a></figcaption></figure>
+<figure><a href="../unity-ps1-shader/"><img src="../img/card-unity-ps1-shader.jpg" width="480" height="252" loading="lazy" alt=""></a><figcaption><a href="../unity-ps1-shader/">Free PS1 shader for Unity</a></figcaption></figure>
+</div></aside>
 </main>
 <footer><div class="wrap">
 <p>Made by Noham677: <a href="https://noham677.itch.io">asset packs on itch.io</a>, <a href="https://noham677.gumroad.com">Gumroad</a>, <a href="https://bsky.app/profile/noham677.bsky.social">Bluesky</a>.</p>

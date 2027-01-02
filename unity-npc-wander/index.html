@@ -15,7 +15,7 @@
 <meta name="theme-color" content="#14152a">
 <link rel="icon" href="../img/icon.png">
 <link rel="stylesheet" href="../style.css">
-
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "Article", "headline": "NPCs that wander in Unity", "url": "https://noham677.github.io/psx-tools/unity-npc-wander/", "description": "A Unity NavMeshAgent script for NPCs that walk around, stop, look around, avoid each other and turn to the player. Free package with 8 Humanoid people.", "image": "https://noham677.github.io/psx-tools/img/og-unity-npc.jpg", "author": {"@type": "Organization", "name": "Noham677", "url": "https://noham677.itch.io", "sameAs": ["https://noham677.gumroad.com", "https://bsky.app/profile/noham677.bsky.social"]}, "isAccessibleForFree": true, "inLanguage": "en", "mainEntityOfPage": "https://noham677.github.io/psx-tools/unity-npc-wander/", "datePublished": "2026-12-31", "dateModified": "2026-12-31", "publisher": {"@type": "Organization", "name": "Noham677", "url": "https://noham677.itch.io", "sameAs": ["https://noham677.gumroad.com", "https://bsky.app/profile/noham677.bsky.social"]}}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "PSX tools", "item": "https://noham677.github.io/psx-tools/"}, {"@type": "ListItem", "position": 2, "name": "Wandering NPCs in Unity", "item": "https://noham677.github.io/psx-tools/unity-npc-wander/"}]}]}</script>
 </head>
 <body>
 <nav><div class="wrap">
@@ -36,6 +36,7 @@
 <a href="../free-psx-skyboxes/">Free skyboxes</a>
 </div></nav>
 <main class="wrap">
+<p class="crumbs"><a href="../">PSX tools</a> / Wandering NPCs in Unity</p>
 <h1>NPCs that wander in Unity</h1>
 <p class="lead text">People who cross the street, stop, look around and go on make an empty level feel lived in. Here's a short script for a NavMeshAgent, a way to build the NavMesh when the scene starts, and eight animated people to start with.</p>
 <figure><video src="../img/unity-npc.mp4" poster="../img/unity-npc-1.jpg" width="960" height="540" controls playsinline preload="none" aria-label="Eight low poly people walk around a small street, avoid the walls and each other, and three of them stop to wave at the camera"></video><figcaption>Eight people, one script. Click someone and they wave at you. No sound.</figcaption></figure>
@@ -209,13 +210,20 @@ void TalkToSomeone()
 }</code></pre>
 <h2>6. Your own people</h2>
 <p>The clips are Humanoid, so they work on any model with a Humanoid rig. Give it the controller <code>Npc</code>, the script and an agent that is turned off. The <a href="../ps1-character-maker/">PS1 character maker</a> makes more people in the same style, but as GLB files: Unity needs a package like glTFast to open them.</p>
-<h2>Licence</h2>
+<h2 id="licence">Licence</h2>
 <p>The scripts are yours, do what you want with them. The eight people, their clips, the shader and the textures are free in commercial and personal projects, changed or not, with no credit. The one thing you can't do is sell or share those files on their own or in an asset pack. They were made by code, and no AI image, 3D or animation generator was used.</p>
 <h2>A whole town</h2>
 <p>These eight come from <a href="https://noham677.gumroad.com/l/psx-townsfolk">PSX Townsfolk</a>, $9.99: 48 people with 26 clips each. They also sit on benches, talk, call and text on a phone, lean on walls, carry boxes, dance and clap.</p>
 <p>They need a place to live: a <a href="../unity-ps1-starter/">PS1-style starter for Unity</a> with 20 props, <a href="../free-psx-horror-textures/">free textures</a> (three of them are on the walls here), a <a href="../unity-ps1-shader/">PS1 shader</a> and <a href="../unity-fixed-cameras/">fixed cameras</a>. There's also <a href="../godot-npc-wander/">the same guide for Godot 4</a>.</p>
 </div>
 
+<aside class="more"><h2>Keep going</h2>
+<div class="quad">
+<figure><a href="../free-low-poly-people/"><img src="../img/card-free-low-poly-people.jpg" width="480" height="252" loading="lazy" alt=""></a><figcaption><a href="../free-low-poly-people/">Free low poly people</a></figcaption></figure>
+<figure><a href="../godot-npc-wander/"><img src="../img/card-godot-npc-wander.jpg" width="480" height="252" loading="lazy" alt=""></a><figcaption><a href="../godot-npc-wander/">Wandering NPCs in Godot 4</a></figcaption></figure>
+<figure><a href="../ps1-character-maker/"><img src="../img/card-ps1-character-maker.jpg" width="480" height="252" loading="lazy" alt=""></a><figcaption><a href="../ps1-character-maker/">PS1 character creator</a></figcaption></figure>
+<figure><a href="../unity-change-skybox/"><img src="../img/card-unity-change-skybox.jpg" width="480" height="252" loading="lazy" alt=""></a><figcaption><a href="../unity-change-skybox/">Change the skybox from a script in Unity</a></figcaption></figure>
+</div></aside>
 </main>
 <footer><div class="wrap">
 <p>Made by Noham677: <a href="https://noham677.itch.io">asset packs on itch.io</a>, <a href="https://noham677.gumroad.com">Gumroad</a>, <a href="https://bsky.app/profile/noham677.bsky.social">Bluesky</a>.</p>
